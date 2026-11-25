@@ -1,0 +1,75 @@
+"""Pydantic v2 schemas for runtime JSON benchmark profiles."""
+
+from __future__ import annotations
+
+from collections import Counter
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Topology = Literal["star", "mesh", "tree", "chain", "blackboard", "debate"]
+ProviderName = Literal["mock", "ollama"]
+
+
+class _ConfigModel(BaseModel):
+    # Unknown keys are rejected so a typo in a profile fails loudly instead of
+    # silently running a benchmark with defaults.
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class ComputeConfig(_ConfigModel):
+    primary_model: str = Field(min_length=1)
+    fallback_model: str | None = None
+    provider: ProviderName = "mock"
+    base_url: str = "http://localhost:11434"
+    max_token_budget_per_session: int = Field(default=500_000, gt=0)
+
+
+class AgentExecutionParams(_ConfigModel):
+    temperature: float = Field(default=0.2, ge=0.0, le=2.0)
+    max_output_tokens: int = Field(default=1024, gt=0)
+
+
+class AgentProfile(_ConfigModel):
+    agent_id: str = Field(min_length=1, pattern=r"^[A-Za-z0-9_.-]+$")
+    role_persona: str = Field(min_length=1)
+    execution_parameters: AgentExecutionParams = Field(default_factory=AgentExecutionParams)
+    assigned_tools: list[str] = Field(default_factory=list)
+    assigned_skills: list[str] = Field(default_factory=list)
+
+
+class TelemetryConfig(_ConfigModel):
+    enabled: bool = True
+    db_path: str = "logs/telemetry_metrics.db"
+
+
+class FrameworkConfig(_ConfigModel):
+    project_id: str = Field(min_length=1)
+    active_domain_poc: str = Field(min_length=1)
+    selected_communication_topology: Topology
+    base_compute_layer: ComputeConfig
+    agent_swarm_factory: list[AgentProfile] = Field(min_length=1)
+    telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
+
+    @model_validator(mode="after")
+    def _unique_agent_ids(self) -> FrameworkConfig:
+        counts = Counter(p.agent_id for p in self.agent_swarm_factory)
+        duplicates = sorted(agent_id for agent_id, n in counts.items() if n > 1)
+        if duplicates:
+            raise ValueError(f"Duplicate agent_id(s) in agent_swarm_factory: {duplicates}")
+        return self
+
+    def get_agent_profile(self, agent_id: str) -> AgentProfile:
+        for profile in self.agent_swarm_factory:
+            if profile.agent_id == agent_id:
+                return profile
+        raise KeyError(f"No agent profile with agent_id '{agent_id}'")
+
+
+def load_config(path: str | Path) -> FrameworkConfig:
+    """Load and validate a JSON runtime profile."""
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Config file not found: {path.resolve()}")
+    return FrameworkConfig.model_validate_json(path.read_text(encoding="utf-8"))

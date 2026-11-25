@@ -1,0 +1,48 @@
+{
+  "project_id": "agent-bench-sprint1",
+  "active_domain_poc": "cybersecurity_recon",
+  "selected_communication_topology": "star",
+  "base_compute_layer": {
+    "primary_model": "llama3:8b",
+    "fallback_model": "llama3.2:3b",
+    "provider": "mock",
+    "base_url": "http://localhost:11434",
+    "max_token_budget_per_session": 500000
+  },
+  "agent_swarm_factory": [
+    {
+      "agent_id": "orchestrator",
+      "role_persona": "You are the lead coordinator. Break the objective into sub-tasks, delegate them to specialist agents, and merge their findings into one final answer.",
+      "execution_parameters": {
+        "temperature": 0.1,
+        "max_output_tokens": 1024
+      },
+      "assigned_tools": [],
+      "assigned_skills": []
+    },
+    {
+      "agent_id": "recon_analyst",
+      "role_persona": "You are a defensive security analyst performing authorised reconnaissance on an in-scope asset inventory.",
+      "execution_parameters": {
+        "temperature": 0.2,
+        "max_output_tokens": 768
+      },
+      "assigned_tools": ["dns_lookup", "port_inventory"],
+      "assigned_skills": ["recon_basic"]
+    },
+    {
+      "agent_id": "report_writer",
+      "role_persona": "You are a technical writer. Turn analyst findings into a concise, prioritised report for an engineering audience.",
+      "execution_parameters": {
+        "temperature": 0.4,
+        "max_output_tokens": 512
+      },
+      "assigned_tools": [],
+      "assigned_skills": []
+    }
+  ],
+  "telemetry": {
+    "enabled": true,
+    "db_path": "logs/telemetry_metrics.db"
+  }
+}
