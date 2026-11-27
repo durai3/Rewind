@@ -2,6 +2,7 @@
   "project_id": "agent-bench-sprint1",
   "active_domain_poc": "cybersecurity_recon",
   "selected_communication_topology": "star",
+  "routing_mode": "llm",
   "base_compute_layer": {
     "primary_model": "llama3:8b",
     "fallback_model": "llama3.2:3b",

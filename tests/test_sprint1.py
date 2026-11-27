@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import closing
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
@@ -80,7 +81,7 @@ def tracer_provider(db_path: Path) -> Iterator[TracerProvider]:
 
 
 def fetch_spans(db_path: Path, name: str | None = None) -> list[dict[str, Any]]:
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         conn.row_factory = sqlite3.Row
         sql = "SELECT * FROM spans" + (" WHERE name = ?" if name else "") + " ORDER BY start_time_ns"
         rows = conn.execute(sql, (name,) if name else ()).fetchall()
@@ -322,6 +323,7 @@ async def test_ollama_provider_extracts_real_token_metrics() -> None:
                 "messages": [{"role": "user", "content": "ping"}],
                 "stream": False,
                 "options": {"temperature": 0.3, "num_predict": 64},
+                "think": False,
             },
         }
     ]
@@ -606,7 +608,7 @@ def test_init_telemetry_creates_parent_dirs_and_schema(tmp_path: Path) -> None:
     provider = init_telemetry(db)
     try:
         assert db.is_file()
-        with sqlite3.connect(db) as conn:
+        with closing(sqlite3.connect(db)) as conn:
             columns = [r[1] for r in conn.execute("PRAGMA table_info(spans)")]
         assert columns == [
             "trace_id",
@@ -659,8 +661,9 @@ def test_setup_telemetry_respects_enabled_flag(tmp_path: Path) -> None:
 def test_exporter_reports_failure_on_sqlite_error(
     tracer_provider: TracerProvider, db_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         conn.execute("DROP TABLE spans")
+        conn.commit()
     with tracer_provider.get_tracer("test").start_as_current_span("lost"):
         pass
     assert "Failed to write 1 span(s)" in caplog.text

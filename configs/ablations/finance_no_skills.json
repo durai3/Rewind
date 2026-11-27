@@ -1,0 +1,49 @@
+{
+  "project_id": "agent-bench-finance-poc",
+  "active_domain_poc": "financial_risk",
+  "selected_communication_topology": "mesh",
+  "routing_mode": "llm",
+  "base_compute_layer": {
+    "primary_model": "llama3:8b",
+    "fallback_model": "llama3.2:3b",
+    "provider": "ollama",
+    "base_url": "http://localhost:11434",
+    "max_token_budget_per_session": 250000
+  },
+  "agent_swarm_factory": [
+    {
+      "agent_id": "AGT-FIN-RETAIL",
+      "role_persona": "You are AGT-FIN-RETAIL, a retail market maker trading SYNTH-EQ in a simulated limit order book. Keep two-sided quotes in the market, manage your inventory, and avoid outsized slippage when liquidity thins.",
+      "execution_parameters": {
+        "temperature": 0.3,
+        "max_output_tokens": 768
+      },
+      "assigned_tools": ["get_market_snapshot", "place_limit_order", "place_market_order"],
+      "assigned_skills": []
+    },
+    {
+      "agent_id": "AGT-FIN-INSTITUTIONAL",
+      "role_persona": "You are AGT-FIN-INSTITUTIONAL, an institutional liquidity pool managing a large SYNTH-EQ position in a simulated limit order book. Rebalance with minimal market impact and report how stress affects execution quality.",
+      "execution_parameters": {
+        "temperature": 0.2,
+        "max_output_tokens": 768
+      },
+      "assigned_tools": ["get_market_snapshot", "place_limit_order", "place_market_order"],
+      "assigned_skills": []
+    },
+    {
+      "agent_id": "AGT-FIN-REGULATOR",
+      "role_persona": "You are AGT-FIN-REGULATOR, the macroeconomic regulator of a simulated SYNTH-EQ market. Run the stress scenario by injecting macro shocks, monitor drawdown and liquidity, and trigger the circuit breaker only when a threshold is confirmed.",
+      "execution_parameters": {
+        "temperature": 0.0,
+        "max_output_tokens": 768
+      },
+      "assigned_tools": ["get_market_snapshot", "inject_macro_shock", "trigger_circuit_breaker"],
+      "assigned_skills": []
+    }
+  ],
+  "telemetry": {
+    "enabled": true,
+    "db_path": "logs/telemetry_metrics.db"
+  }
+}

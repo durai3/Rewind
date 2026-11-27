@@ -1,0 +1,588 @@
+{
+  "suite_id": "20261126T062716Z-d2ff8041",
+  "started_at_utc": "2026-11-26T06:27:16+00:00",
+  "finished_at_utc": "2026-11-26T06:27:22+00:00",
+  "provider": "mock",
+  "model": null,
+  "iterations": 2,
+  "domains": [
+    "security",
+    "finance",
+    "software"
+  ],
+  "topologies": [
+    "star"
+  ],
+  "routing_topologies": [
+    "star",
+    "tree"
+  ],
+  "db_path": "reports/thesis_ablations/thesis_ablations.db",
+  "skills": [
+    {
+      "domain": "security",
+      "with_skills": {
+        "arm": "with_skills",
+        "sweep_id": "7615a8296f824277aaafe86d746af989",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3191.0,
+        "latency_ms_mean": 6.154999999999999,
+        "usd_per_run": 0.0003383666666666667,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "without_skills": {
+        "arm": "without_skills",
+        "sweep_id": "ccbd2446cfa34c9ba27901bd681051f6",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 1467.0,
+        "latency_ms_mean": 6.54,
+        "usd_per_run": 0.00028090000000000005,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_change_pct": 117.51874573960464,
+      "usd_change_pct": 20.458051501127315
+    },
+    {
+      "domain": "finance",
+      "with_skills": {
+        "arm": "with_skills",
+        "sweep_id": "7615a8296f824277aaafe86d746af989",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3349.0,
+        "latency_ms_mean": 8.616499999999998,
+        "usd_per_run": 0.0003236333333333333,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "without_skills": {
+        "arm": "without_skills",
+        "sweep_id": "ccbd2446cfa34c9ba27901bd681051f6",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 1765.0,
+        "latency_ms_mean": 8.822500000000002,
+        "usd_per_run": 0.0002708333333333334,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_change_pct": 89.74504249291785,
+      "usd_change_pct": 19.495384615384587
+    },
+    {
+      "domain": "software",
+      "with_skills": {
+        "arm": "with_skills",
+        "sweep_id": "7615a8296f824277aaafe86d746af989",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3109.0,
+        "latency_ms_mean": 180.4555,
+        "usd_per_run": 0.0005636333333333333,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "without_skills": {
+        "arm": "without_skills",
+        "sweep_id": "ccbd2446cfa34c9ba27901bd681051f6",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 1922.0,
+        "latency_ms_mean": 183.812,
+        "usd_per_run": 0.0005240666666666668,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_change_pct": 61.7585848074922,
+      "usd_change_pct": 7.549930034346747
+    },
+    {
+      "domain": "overall",
+      "with_skills": {
+        "arm": "with_skills",
+        "sweep_id": "7615a8296f824277aaafe86d746af989",
+        "runs": 6,
+        "ok_runs": 6,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3216.3333333333335,
+        "latency_ms_mean": 65.07566666666666,
+        "usd_per_run": 0.0004085444444444444,
+        "accuracy_scores": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "without_skills": {
+        "arm": "without_skills",
+        "sweep_id": "ccbd2446cfa34c9ba27901bd681051f6",
+        "runs": 6,
+        "ok_runs": 6,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 1718.0,
+        "latency_ms_mean": 66.39150000000001,
+        "usd_per_run": 0.0003586000000000001,
+        "accuracy_scores": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_change_pct": 87.21381451299962,
+      "usd_change_pct": 13.927619755840572
+    }
+  ],
+  "routing": [
+    {
+      "domain": "security",
+      "topology": "star",
+      "llm": {
+        "arm": "llm",
+        "sweep_id": "0c77f0ddc83f4b5bb07d5d27b3a98bdf",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3191.0,
+        "latency_ms_mean": 7.4174999999999995,
+        "usd_per_run": 0.0003383666666666667,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "deterministic": {
+        "arm": "deterministic",
+        "sweep_id": "be42ea33ee7b4681b27c2d940590e452",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 770.0,
+        "latency_ms_mean": 3.0515,
+        "usd_per_run": 0.00011846666666666667,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_reduction_pct": 75.86963334377937,
+      "latency_reduction_pct": 58.860802157061,
+      "usd_savings_pct": 64.98867106688996
+    },
+    {
+      "domain": "security",
+      "topology": "tree",
+      "llm": {
+        "arm": "llm",
+        "sweep_id": "0c77f0ddc83f4b5bb07d5d27b3a98bdf",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3191.0,
+        "latency_ms_mean": 5.8955,
+        "usd_per_run": 0.0003383666666666667,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "deterministic": {
+        "arm": "deterministic",
+        "sweep_id": "be42ea33ee7b4681b27c2d940590e452",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 770.0,
+        "latency_ms_mean": 2.7375,
+        "usd_per_run": 0.00011846666666666667,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_reduction_pct": 75.86963334377937,
+      "latency_reduction_pct": 53.56627936561785,
+      "usd_savings_pct": 64.98867106688996
+    },
+    {
+      "domain": "finance",
+      "topology": "star",
+      "llm": {
+        "arm": "llm",
+        "sweep_id": "0c77f0ddc83f4b5bb07d5d27b3a98bdf",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3349.0,
+        "latency_ms_mean": 9.054,
+        "usd_per_run": 0.0003236333333333333,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "deterministic": {
+        "arm": "deterministic",
+        "sweep_id": "be42ea33ee7b4681b27c2d940590e452",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 1146.0,
+        "latency_ms_mean": 3.5885,
+        "usd_per_run": 0.000123,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_reduction_pct": 65.78083009853688,
+      "latency_reduction_pct": 60.365584272144915,
+      "usd_savings_pct": 61.99402616129363
+    },
+    {
+      "domain": "finance",
+      "topology": "tree",
+      "llm": {
+        "arm": "llm",
+        "sweep_id": "0c77f0ddc83f4b5bb07d5d27b3a98bdf",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3349.0,
+        "latency_ms_mean": 9.0845,
+        "usd_per_run": 0.0003236333333333333,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "deterministic": {
+        "arm": "deterministic",
+        "sweep_id": "be42ea33ee7b4681b27c2d940590e452",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 1146.0,
+        "latency_ms_mean": 3.6105,
+        "usd_per_run": 0.000123,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_reduction_pct": 65.78083009853688,
+      "latency_reduction_pct": 60.25648081897737,
+      "usd_savings_pct": 61.99402616129363
+    },
+    {
+      "domain": "software",
+      "topology": "star",
+      "llm": {
+        "arm": "llm",
+        "sweep_id": "0c77f0ddc83f4b5bb07d5d27b3a98bdf",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3109.0,
+        "latency_ms_mean": 186.3745,
+        "usd_per_run": 0.0005636333333333333,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "deterministic": {
+        "arm": "deterministic",
+        "sweep_id": "be42ea33ee7b4681b27c2d940590e452",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 948.0,
+        "latency_ms_mean": 177.9145,
+        "usd_per_run": 0.0002156,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_reduction_pct": 69.50788034737857,
+      "latency_reduction_pct": 4.5392475902014535,
+      "usd_savings_pct": 61.748181441835705
+    },
+    {
+      "domain": "software",
+      "topology": "tree",
+      "llm": {
+        "arm": "llm",
+        "sweep_id": "0c77f0ddc83f4b5bb07d5d27b3a98bdf",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3109.0,
+        "latency_ms_mean": 177.621,
+        "usd_per_run": 0.0005636333333333333,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "deterministic": {
+        "arm": "deterministic",
+        "sweep_id": "be42ea33ee7b4681b27c2d940590e452",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 948.0,
+        "latency_ms_mean": 176.8315,
+        "usd_per_run": 0.0002156,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_reduction_pct": 69.50788034737857,
+      "latency_reduction_pct": 0.444485730853899,
+      "usd_savings_pct": 61.748181441835705
+    },
+    {
+      "domain": "overall",
+      "topology": "overall",
+      "llm": {
+        "arm": "llm",
+        "sweep_id": "0c77f0ddc83f4b5bb07d5d27b3a98bdf",
+        "runs": 12,
+        "ok_runs": 12,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3216.3333333333335,
+        "latency_ms_mean": 65.90783333333333,
+        "usd_per_run": 0.0004085444444444444,
+        "accuracy_scores": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "deterministic": {
+        "arm": "deterministic",
+        "sweep_id": "be42ea33ee7b4681b27c2d940590e452",
+        "runs": 12,
+        "ok_runs": 12,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 954.6666666666666,
+        "latency_ms_mean": 61.28900000000001,
+        "usd_per_run": 0.00015235555555555557,
+        "accuracy_scores": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "accuracy_delta": 0.0,
+      "token_reduction_pct": 70.31816768577055,
+      "latency_reduction_pct": 7.008018773691525,
+      "usd_savings_pct": 62.7077157388017
+    }
+  ],
+  "memory": [
+    {
+      "domain": "security",
+      "baseline": {
+        "arm": "baseline",
+        "sweep_id": "3aaf6ee3977a44a2bca0b6fa36f485d5",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3191.0,
+        "latency_ms_mean": 6.3515,
+        "usd_per_run": 0.0003383666666666667,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "memory": {
+        "arm": "memory",
+        "sweep_id": "66040680b3a14a0298d629ffc1179c40",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3191.0,
+        "latency_ms_mean": 6.3934999999999995,
+        "usd_per_run": 0.0003383666666666667,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "lessons": 0,
+      "absolute_uplift": 0.0,
+      "percent_uplift": 0.0
+    },
+    {
+      "domain": "finance",
+      "baseline": {
+        "arm": "baseline",
+        "sweep_id": "3aaf6ee3977a44a2bca0b6fa36f485d5",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3349.0,
+        "latency_ms_mean": 8.9055,
+        "usd_per_run": 0.0003236333333333333,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "memory": {
+        "arm": "memory",
+        "sweep_id": "66040680b3a14a0298d629ffc1179c40",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3349.0,
+        "latency_ms_mean": 8.838000000000001,
+        "usd_per_run": 0.0003236333333333333,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "lessons": 0,
+      "absolute_uplift": 0.0,
+      "percent_uplift": 0.0
+    },
+    {
+      "domain": "software",
+      "baseline": {
+        "arm": "baseline",
+        "sweep_id": "3aaf6ee3977a44a2bca0b6fa36f485d5",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3109.0,
+        "latency_ms_mean": 179.12349999999998,
+        "usd_per_run": 0.0005636333333333333,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "memory": {
+        "arm": "memory",
+        "sweep_id": "66040680b3a14a0298d629ffc1179c40",
+        "runs": 2,
+        "ok_runs": 2,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3109.0,
+        "latency_ms_mean": 181.14600000000002,
+        "usd_per_run": 0.0005636333333333333,
+        "accuracy_scores": [
+          1.0,
+          1.0
+        ]
+      },
+      "lessons": 0,
+      "absolute_uplift": 0.0,
+      "percent_uplift": 0.0
+    },
+    {
+      "domain": "overall",
+      "baseline": {
+        "arm": "baseline",
+        "sweep_id": "3aaf6ee3977a44a2bca0b6fa36f485d5",
+        "runs": 6,
+        "ok_runs": 6,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3216.3333333333335,
+        "latency_ms_mean": 64.7935,
+        "usd_per_run": 0.0004085444444444444,
+        "accuracy_scores": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "memory": {
+        "arm": "memory",
+        "sweep_id": "66040680b3a14a0298d629ffc1179c40",
+        "runs": 6,
+        "ok_runs": 6,
+        "accuracy_mean": 1.0,
+        "tokens_mean": 3216.3333333333335,
+        "latency_ms_mean": 65.45916666666668,
+        "usd_per_run": 0.0004085444444444444,
+        "accuracy_scores": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "lessons": 0,
+      "absolute_uplift": 0.0,
+      "percent_uplift": 0.0
+    }
+  ],
+  "lessons": []
+}

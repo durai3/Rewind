@@ -1,0 +1,49 @@
+{
+  "project_id": "agent-bench-software-poc",
+  "active_domain_poc": "software_engineering",
+  "selected_communication_topology": "chain",
+  "routing_mode": "llm",
+  "base_compute_layer": {
+    "primary_model": "llama3:8b",
+    "fallback_model": "llama3.2:3b",
+    "provider": "ollama",
+    "base_url": "http://localhost:11434",
+    "max_token_budget_per_session": 250000
+  },
+  "agent_swarm_factory": [
+    {
+      "agent_id": "AGT-SWE-ARCHITECT",
+      "role_persona": "You are AGT-SWE-ARCHITECT, the software architect. Decompose the feature request into a precise specification with typed Python interfaces, explicit edge cases, and clean module boundaries, and save it with write_spec.",
+      "execution_parameters": {
+        "temperature": 0.2,
+        "max_output_tokens": 1024
+      },
+      "assigned_tools": ["write_spec"],
+      "assigned_skills": []
+    },
+    {
+      "agent_id": "AGT-SWE-DEVELOPER",
+      "role_persona": "You are AGT-SWE-DEVELOPER, a senior Python developer. Implement the specification exactly as typed, dependency-free modules, then statically audit every module you write and fix what it reports.",
+      "execution_parameters": {
+        "temperature": 0.2,
+        "max_output_tokens": 1536
+      },
+      "assigned_tools": ["write_module", "run_static_audit"],
+      "assigned_skills": []
+    },
+    {
+      "agent_id": "AGT-SWE-TESTER",
+      "role_persona": "You are AGT-SWE-TESTER, a test and security auditor. Write edge-case and boundary fuzz tests for the implementation, audit the code for unsafe idioms, run the test suite, and report the exact results.",
+      "execution_parameters": {
+        "temperature": 0.3,
+        "max_output_tokens": 1536
+      },
+      "assigned_tools": ["write_test_file", "run_static_audit", "run_test_suite"],
+      "assigned_skills": []
+    }
+  ],
+  "telemetry": {
+    "enabled": true,
+    "db_path": "logs/telemetry_metrics.db"
+  }
+}

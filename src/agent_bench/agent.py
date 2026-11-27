@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import inspect
+import json
+import re
 import uuid
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, ClassVar, Protocol, runtime_checkable
 
 from opentelemetry import trace
 from opentelemetry.trace import Status, StatusCode, Tracer, TracerProvider
@@ -14,15 +17,67 @@ from pydantic import BaseModel, Field
 from agent_bench.config import AgentProfile, FrameworkConfig
 from agent_bench.llm import BaseLLMProvider, ChatMessage, create_llm_provider
 from agent_bench.skills import SkillRegistry
+from agent_bench.tool_parser import ToolCall as ParsedToolCall
+from agent_bench.tool_parser import extract_tool_calls, locate_tool_calls
 
 PREVIEW_CHARS = 256
 TRACER_NAME = "agent_bench"
+TOOL_CALL_PREFIX = "TOOL_CALL"
+TOOL_RESULT_PREFIX = "TOOL_RESULT"
+MAX_TOOL_CALLS_PER_ACT = 8
+TOOL_OUTPUT_CHARS = 2000
 
 Tool = Callable[..., Any]
+
+# A tool parameter with this name is filled by the runtime with the calling
+# agent's id, overriding anything the model sends, so agents cannot act as
+# each other. It is hidden from the tool manifest.
+AGENT_ID_PARAM = "agent_id"
+
+_TOOL_CALL_LINE = re.compile(rf"^[ \t]*{TOOL_CALL_PREFIX}[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 
 
 def _preview(text: str, limit: int = PREVIEW_CHARS) -> str:
     return text if len(text) <= limit else text[: limit - 3] + "..."
+
+
+def describe_tools(tools: Mapping[str, Tool]) -> str:
+    """System-prompt section listing the tools and the TOOL_CALL line protocol."""
+    lines = [
+        "## Tools",
+        "",
+        "Call a tool by writing a line on its own:",
+        f'{TOOL_CALL_PREFIX} {{"tool": "<name>", "args": {{"<param>": "<value>"}}}}',
+        f"Each result is appended to your reply as a {TOOL_RESULT_PREFIX} line.",
+        "",
+    ]
+    for name, tool in tools.items():
+        try:
+            try:
+                sig = inspect.signature(tool, eval_str=True)
+            except NameError:  # an annotation that cannot be resolved at runtime
+                sig = inspect.signature(tool)
+            params = [p for p in sig.parameters.values() if p.name != AGENT_ID_PARAM]
+            signature = str(sig.replace(parameters=params))
+        except (TypeError, ValueError):
+            signature = "(...)"
+        summary = (inspect.getdoc(tool) or "").partition("\n")[0]
+        lines.append(f"- {name}{signature}" + (f": {summary}" if summary else ""))
+    return "\n".join(lines)
+
+
+def _takes_agent_id(tool: Tool) -> bool:
+    try:
+        return AGENT_ID_PARAM in inspect.signature(tool).parameters
+    except (TypeError, ValueError):
+        return False
+
+
+class ToolCall(BaseModel):
+    tool: str
+    args: dict[str, Any] = Field(default_factory=dict)
+    output: str
+    ok: bool
 
 
 class AgentMessage(BaseModel):
@@ -37,11 +92,29 @@ class AgentMessage(BaseModel):
     latency_ms: float
     trace_id: str | None = None
     span_id: str | None = None
+    tool_calls: list[ToolCall] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @property
     def total_tokens(self) -> int:
         return self.prompt_tokens + self.completion_tokens
+
+
+@runtime_checkable
+class Participant(Protocol):
+    """What a topology needs from an agent: SwarmAgent and every adapter conform.
+
+    ``tracer`` is optional; when present, topologies use it as their default.
+    """
+
+    agent_id: str
+
+    @property
+    def role_description(self) -> str: ...
+
+    async def act(
+        self, message: str, sender_id: str = "SYSTEM", run_id: str = "default"
+    ) -> AgentMessage: ...
 
 
 class TokenBudgetExceeded(RuntimeError):
@@ -74,6 +147,8 @@ class TokenBudget:
 
 
 class SwarmAgent:
+    adapter_type: ClassVar[str] = "native"
+
     def __init__(
         self,
         profile: AgentProfile,
@@ -95,6 +170,10 @@ class SwarmAgent:
     def __repr__(self) -> str:
         return f"SwarmAgent(agent_id={self.agent_id!r}, model={self.llm_provider.model!r})"
 
+    @property
+    def role_description(self) -> str:
+        return self.profile.role_persona
+
     async def act(
         self, message: str, sender_id: str = "SYSTEM", run_id: str = "default"
     ) -> AgentMessage:
@@ -106,6 +185,7 @@ class SwarmAgent:
                     "run_id": run_id,
                     "agent_id": self.agent_id,
                     "sender_id": sender_id,
+                    "adapter_type": self.adapter_type,
                     "model": self.llm_provider.model,
                     "input_preview": _preview(message),
                 }
@@ -125,15 +205,23 @@ class SwarmAgent:
             if self.token_budget is not None:
                 self.token_budget.consume(response.total_tokens)
 
+            tool_calls = await self._run_tool_calls(response.content, run_id)
+            content = response.content + "".join(
+                f"\n{TOOL_RESULT_PREFIX} "
+                + json.dumps({"tool": c.tool, "ok": c.ok, "output": c.output})
+                for c in tool_calls
+            )
             span.set_attributes(
                 {
                     "model": response.model,
                     "prompt_tokens": response.prompt_tokens,
                     "completion_tokens": response.completion_tokens,
                     "latency_ms": response.latency_ms,
-                    "output_preview": _preview(response.content),
+                    "output_preview": _preview(content),
                 }
             )
+            if tool_calls:
+                span.set_attribute("tool_calls", len(tool_calls))
             span.set_status(Status(StatusCode.OK))
 
             ctx = span.get_span_context()
@@ -141,14 +229,110 @@ class SwarmAgent:
                 run_id=run_id,
                 sender_id=self.agent_id,
                 recipient_id=sender_id,
-                content=response.content,
+                content=content,
                 model=response.model,
                 prompt_tokens=response.prompt_tokens,
                 completion_tokens=response.completion_tokens,
                 latency_ms=response.latency_ms,
                 trace_id=format(ctx.trace_id, "032x") if ctx.is_valid else None,
                 span_id=format(ctx.span_id, "016x") if ctx.is_valid else None,
+                tool_calls=tool_calls,
             )
+
+    async def _run_tool_calls(self, reply: str, run_id: str = "default") -> list[ToolCall]:
+        """Run the tool calls in ``reply`` (single step, at most MAX_TOOL_CALLS_PER_ACT).
+
+        ``TOOL_CALL`` lines are the documented protocol: every one is run, and a
+        malformed line or unknown tool becomes a failed ToolCall the model sees.
+        Elsewhere in the reply, tool-call JSON that real models emit instead
+        (fenced, bare, inside prose, or as an array) is found by ``tool_parser``
+        and run only when it names one of this agent's tools, so stray JSON is
+        never mistaken for a call. Calls run in reply order. Results are
+        JSON-encoded when appended to the reply, so tool output can never forge
+        a TOOL_CALL line downstream. Tool errors are reported, not raised.
+        """
+        requests: list[tuple[int, str | ParsedToolCall]] = []
+        remainder = reply
+        for match in _TOOL_CALL_LINE.finditer(reply):
+            requests.append((match.start(), match.group(1)))
+            # Blank the line in place so offsets stay comparable for the JSON scan.
+            remainder = (
+                remainder[: match.start()]
+                + " " * (match.end() - match.start())
+                + remainder[match.end() :]
+            )
+        requests += [
+            (offset, call)
+            for offset, call in locate_tool_calls(remainder)
+            if call.tool in self.tools
+        ]
+        requests.sort(key=lambda item: item[0])
+
+        calls = []
+        for _, request in requests[:MAX_TOOL_CALLS_PER_ACT]:
+            with self.tracer.start_as_current_span("tool.call") as span:
+                call = await self._run_tool_call(request)
+                span.set_attributes(
+                    {
+                        "run_id": run_id,
+                        "agent_id": self.agent_id,
+                        "tool_name": call.tool,
+                        "call_format": "tool_call_line" if isinstance(request, str) else "json",
+                        "args_preview": _preview(json.dumps(call.args, default=str)),
+                        "ok": call.ok,
+                        "success": call.ok,
+                        "output_preview": _preview(call.output),
+                    }
+                )
+                if not call.ok:
+                    span.set_attribute("error", _preview(call.output))
+                span.set_status(Status(StatusCode.OK if call.ok else StatusCode.ERROR))
+            calls.append(call)
+        return calls
+
+    async def _run_tool_call(self, request: str | ParsedToolCall) -> ToolCall:
+        parsed = request if isinstance(request, ParsedToolCall) else _parse_tool_call_line(request)
+        if parsed is None:
+            output = f"error: malformed {TOOL_CALL_PREFIX}: {request}"
+            return ToolCall(tool="?", output=output, ok=False)
+
+        name, args = parsed.tool, parsed.args
+        tool = self.tools.get(name)
+        if tool is None:
+            available = sorted(self.tools) or "none"
+            output = f"error: tool '{name}' is not available to {self.agent_id} ({available})"
+            return ToolCall(tool=name, args=args, output=output, ok=False)
+        if _takes_agent_id(tool):
+            args = {**args, AGENT_ID_PARAM: self.agent_id}
+        try:
+            result = tool(**args)
+            if inspect.isawaitable(result):
+                result = await result
+        except Exception as exc:  # tool failures are reported to the model, not raised
+            output = f"error: {type(exc).__name__}: {exc}"
+            return ToolCall(tool=name, args=args, output=output, ok=False)
+        output = str(result)
+        if len(output) > TOOL_OUTPUT_CHARS:
+            output = output[: TOOL_OUTPUT_CHARS - 3] + "..."
+        return ToolCall(tool=name, args=args, output=output, ok=True)
+
+
+def _parse_tool_call_line(raw: str) -> ParsedToolCall | None:
+    """The call on a TOOL_CALL line: strict JSON first, then the resilient parser
+    (fences, trailing commas, single quotes), which must find exactly one call."""
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        payload = None
+    if (
+        isinstance(payload, dict)
+        and isinstance(payload.get("tool"), str)
+        and isinstance(payload.get("args", {}), dict)
+    ):
+        # Unvalidated, so an empty name reaches the "not available" error like any other.
+        return ParsedToolCall.model_construct(tool=payload["tool"], args=payload.get("args", {}))
+    found = extract_tool_calls(raw)
+    return found[0] if len(found) == 1 else None
 
 
 class AgentFactory:
@@ -186,13 +370,17 @@ class AgentFactory:
         self, profile: AgentProfile, *, token_budget: TokenBudget | None = None
     ) -> SwarmAgent:
         provider = self.tracer_provider or trace.get_tracer_provider()
+        tools = self._resolve_tools(profile)
+        system_prompt = self.skill_registry.build_system_prompt(
+            profile.role_persona, profile.assigned_skills
+        )
+        if tools:
+            system_prompt += "\n\n" + describe_tools(tools)
         return SwarmAgent(
             profile,
             self.llm_provider,
-            system_prompt=self.skill_registry.build_system_prompt(
-                profile.role_persona, profile.assigned_skills
-            ),
-            tools=self._resolve_tools(profile),
+            system_prompt=system_prompt,
+            tools=tools,
             tracer=provider.get_tracer(TRACER_NAME),
             token_budget=token_budget,
         )

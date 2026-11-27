@@ -9,7 +9,9 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Topology = Literal["star", "mesh", "tree", "chain", "blackboard", "debate"]
-ProviderName = Literal["mock", "ollama"]
+ProviderName = Literal["mock", "ollama", "openai", "gemini"]
+DEFAULT_OLLAMA_URL = "http://localhost:11434"
+RoutingMode = Literal["llm", "deterministic"]
 
 
 class _ConfigModel(BaseModel):
@@ -19,10 +21,25 @@ class _ConfigModel(BaseModel):
 
 
 class ComputeConfig(_ConfigModel):
+    """Which model serves the swarm, and where.
+
+    ``base_url`` is the Ollama server for ``provider="ollama"``. The cloud
+    providers use it only when it is set to something other than the Ollama
+    default (e.g. a vLLM, Groq or OpenRouter endpoint for ``"openai"``);
+    otherwise they use ``OPENAI_BASE_URL`` / their public endpoint. API keys are
+    never stored in the profile: ``api_key_env`` names the environment variable
+    holding one (default ``OPENAI_API_KEY`` or ``GEMINI_API_KEY``).
+    """
+
     primary_model: str = Field(min_length=1)
     fallback_model: str | None = None
     provider: ProviderName = "mock"
-    base_url: str = "http://localhost:11434"
+    base_url: str = DEFAULT_OLLAMA_URL
+    api_key_env: str | None = Field(default=None, pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")
+    # Ollama thinking models (qwen3, deepseek-r1) reason in a hidden channel that
+    # counts against max_output_tokens and can leave the reply empty; false asks
+    # them to answer directly. Set true to benchmark with reasoning on.
+    think: bool = False
     max_token_budget_per_session: int = Field(default=500_000, gt=0)
 
 
@@ -48,6 +65,7 @@ class FrameworkConfig(_ConfigModel):
     project_id: str = Field(min_length=1)
     active_domain_poc: str = Field(min_length=1)
     selected_communication_topology: Topology
+    routing_mode: RoutingMode = "llm"
     base_compute_layer: ComputeConfig
     agent_swarm_factory: list[AgentProfile] = Field(min_length=1)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)

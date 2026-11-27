@@ -1,0 +1,681 @@
+# REWIND — Master Plan v2
+
+> **Status:** v2.1, proposal for approval. No code changes yet. §16–§19 record the owner's decisions of 27 Nov 2026 and the additions they led to.
+> **Audience:** the project owner (FYP student), the TCS industry supervisor, the NTU supervisor, and the reviewer (Codex).
+> **Builds on:** the submitted proposal *"REWIND: An Extensible Multi-Agent Benchmarking Framework for Network Interaction Topologies Across Enterprise Domains"* and the existing `agent_bench` codebase (sprints 1–11).
+
+---
+
+## 0. TL;DR
+
+**REWIND is a flight simulator for AI agent teams.** Before a company deploys a team of AI agents, it runs that team on REWIND. REWIND rehearses the team on a realistic, sandboxed version of the job, tries every way of wiring the agents together, measures accuracy, cost, speed and safety, recommends the best wiring with statistical evidence, and lets you replay every message afterwards.
+
+Three flagship "missions" prove that it works:
+
+| Mission | What the agents do | The "wow" moment | The ground truth that makes it science |
+|---|---|---|---|
+| 🛡️ **Security: Red vs Blue** | A 6-agent red team attacks a deliberately vulnerable AI-powered company app. A 6-agent blue team patches it. Purple mode runs attack → patch → re-attack rounds. | A live scoreboard: flags captured, exploits blocked, patches verified by re-running every exploit | Seeded vulnerabilities with hidden canary flags (CTF-style), a benign-traffic regression suite |
+| 📈 **Finance: AI Trading & Risk Desk** | A 6-agent investment desk analyses live market data and paper-trades, with a Risk Manager and Compliance Officer holding hard vetoes | Real-time charts, agents debating a trade, the risk agent blocking an oversized order | **Crisis Replay**: historical market sessions with point-in-time data only, scored on P&L, drawdown and limit breaches |
+| 🏗️ **Software: AI Software Studio** | A 6-agent product team builds a working web app from a one-line prompt | The app grows file by file, then runs in a live preview pane | **AppBench**: app specs with *hidden* acceptance tests the agents never see |
+
+**What sets REWIND apart from every YouTube demo** is that each demo is also a controlled experiment. The user picks a topology (Star, Mesh, Tree, Chain, Blackboard, Debate) or presses **Auto**. Auto runs a budget-aware tournament across topologies, or uses a learned **Topology Advisor**, and returns a report card that is statistically defensible.
+
+**The signature research result** that nobody else measures: **"Agent Contagion."** We plant one compromised agent in a team and measure how far the compromise spreads under each topology. In other words: *which org chart best contains a hacked AI agent?* This maps directly onto OWASP ASI07 (Insecure Inter-Agent Communication), ASI08 (Cascading Failures) and ASI10 (Rogue Agents).
+
+---
+
+## 1. Where we are today (honest baseline)
+
+The existing repo is much further along than a typical proposal-stage FYP. **We evolve it; we do not rewrite it.**
+
+| Area | Already built | Gap this plan closes |
+|---|---|---|
+| Topologies | All 6, with `RunResult`, consensus and token ledger; deterministic routing on Star and Tree | Role mapping for larger teams; an **Auto** mode; a hybrid topology (stretch) |
+| Agents | `AgentFactory`, 3 agents per domain, JSON profiles, tool parsing | **6-agent teams**, persona *cards*, principles, scoped identities |
+| Skills | 13 Markdown packs, injected eagerly into prompts | Migrate to the **Agent Skills open standard** (`SKILL.md`) with progressive disclosure, which loads a skill only when it is needed |
+| Sandboxes | Simulated in memory: victim app, limit order book (LOB), code workspace | Containerised, realistic targets; live data; hidden-test graders; Red + Blue |
+| LLMs | Mock, Ollama, OpenAI-compatible, Gemini | Anthropic provider; a price table for $ cost; heterogeneous teams |
+| Telemetry | OpenTelemetry spans to SQLite, `run_id` joins | Live event stream to the UI; OTel GenAI semantic conventions; optional OTLP export |
+| Dashboard | Static HTML/JS analytics with time-travel replay | A product UI: domain cards, team room, mission control, report card |
+| Analytics | Kruskal-Wallis, Mann-Whitney, Holm, figures, LaTeX | **Paired** design (Friedman + Nemenyi critical-difference diagrams), bootstrap CIs, Pareto front, recommendation engine |
+| Ops | Docker, CI, regression gate, resumable batch, ablations | Per-mission container orchestration, network isolation |
+
+**Step zero, before any new work:** commit and tag the current state as `v0.1-baseline`. Right now only Sprint 1 is committed and everything else is untracked, so one bad command could lose most of the project.
+
+---
+
+## 2. The product idea
+
+### 2.1 The problem, in one paragraph
+
+By 2027, companies will not ask "should we use AI agents?" but "how should our agents work together?" Today that choice is guesswork: someone picks a CrewAI crew or a LangGraph supervisor because a tutorial used it. Yet the wiring decides the token bill, the latency, the accuracy, and how far one hijacked agent can spread damage. No tool rehearses the team on the real job and tells you, with evidence, which structure to ship.
+
+### 2.2 The loop REWIND sells
+
+```
+ ┌──────────┐   ┌──────────┐   ┌───────────┐   ┌──────────┐   ┌──────────┐
+ │ REHEARSE │ → │ MEASURE  │ → │ RECOMMEND │ → │  REPLAY  │ → │   GATE   │
+ │ team on  │   │ accuracy │   │ best      │   │ every    │   │ CI fails │
+ │ sandboxed│   │ cost ·   │   │ topology  │   │ message, │   │ when a   │
+ │ real job │   │ speed ·  │   │ w/ stats  │   │ tool call│   │ change   │
+ │          │   │ safety   │   │ + reasons │   │ & fault  │   │ regresses│
+ └──────────┘   └──────────┘   └───────────┘   └──────────┘   └──────────┘
+```
+
+### 2.3 Who pays, and why
+
+| Buyer | Their pain | What they buy | Why now |
+|---|---|---|---|
+| **AI platform teams** (enterprise IT, SaaS) | Multi-agent prototypes are expensive and unpredictable in production | Topology benchmarking + CI regression gate | Agent bills scale with every hop between agents |
+| **AppSec / product security** | AI agents with tool access are a new attack surface | Continuous **AI red teaming** of agentic apps, with verified patches | OWASP Top 10 for Agentic Applications (Dec 2025) gives auditors a checklist |
+| **Banks, funds, insurers** | Regulators now expect AI risk management for agents | Reproducible stress tests + an audit trail of every agent decision | **MAS Guidelines on AI Risk Management** (finalised 7 Oct 2026) cover AI agents and apply to all Singapore FIs |
+| **IT services firms (TCS itself)** | Clients ask "why this architecture?" | Evidence packs for client proposals; a reusable delivery accelerator | Every agentic RFP needs a justified design |
+
+The TCS angle is the strongest WSDeg story: *REWIND lets a TCS delivery team prove an agent architecture to a client before building it.*
+
+### 2.4 Honest positioning (important for the defence)
+
+- **REWIND does not promise trading profits.** LLM agents are not proven alpha generators, and the plan does not claim they are. The finance mission sells *decision quality, risk discipline and auditability*, which banks actually buy. Live trading uses **paper money only**. Real-money execution is out of scope: it is a regulated activity in Singapore and would undermine the project's credibility.
+- **REWIND complements tracing tools** (LangSmith, Langfuse, Phoenix, Braintrust); it does not replace them. They show what happened in the architecture you already chose. REWIND tells you which architecture to choose, and its spans are standard OpenTelemetry, so they can be exported to those tools.
+
+---
+
+## 3. Design principles (the rules that make it real, not a demo)
+
+| # | Principle | What it means in practice |
+|---|---|---|
+| **P1** | **Two modes everywhere: Live and Benchmark** | Every mission has a *Live* mode (real data, real-time UI, the wow) and a *Benchmark* mode (fixed seeds, frozen data, deterministic grader, the science). They share the same agents and code paths. |
+| **P2** | **Ground truth before glamour** | Every primary score comes from a deterministic grader: canary flags, hidden tests, realised P&L, limit-breach logs. LLM-as-judge is only a secondary, clearly labelled metric. |
+| **P3** | **Only the wiring changes** | Across topologies the personas, skills, principles, tools, model, temperature, seeds and budget stay identical. Topology is the only independent variable in an experiment. |
+| **P4** | **Hard rules live in code, not prompts** | Small models ignore prompts. Every principle marked `hard` is enforced by a policy engine on each tool call, and violations are blocked and logged as a metric. |
+| **P5** | **Numbers come from code, words from the LLM** | Reports and recommendations are generated from a JSON of computed facts. A validator rejects any narrative that contains a number not in the facts. |
+| **P6** | **Safe by construction** | Attack tools can reach only containers on an internal Docker network, with no internet egress. The scope allowlist is enforced in the tool layer. Trading is paper-only. Generated code runs in containers. |
+| **P7** | **Local-first, any model** | It runs free on local open-weight models (Ollama/vLLM). Frontier APIs are optional, so cost-vs-capability is itself an experiment. |
+| **P8** | **Framework-agnostic** | A LangGraph, CrewAI, Google ADK or OpenHands agent can take any seat in any team through the adapter layer. |
+
+---
+
+## 4. The user journey (what you see on screen)
+
+### 4.1 Screen 1: Mission Select (home)
+
+```
+┌───────────────────────────────────────────────────────────────────────────────┐
+│  REWIND                                     Rehearse your AI team before it ships │
+├───────────────────────────────────────────────────────────────────────────────┤
+│  ┌──────────────────────┐  ┌──────────────────────┐  ┌──────────────────────┐ │
+│  │ 🛡️  SECURITY          │  │ 📈  FINANCE           │  │ 🏗️  SOFTWARE          │ │
+│  │ Red vs Blue          │  │ AI Trading & Risk    │  │ AI Software Studio   │ │
+│  │ 12 agents · 2 teams  │  │ Desk · 6 agents      │  │ 6 agents             │ │
+│  │ Target: Acme Corp    │  │ Live · Crisis Replay │  │ Prompt → running app │ │
+│  │ ● last: Star, 9/12 🚩│  │ ● last: Debate +1.8% │  │ ● last: Tree 87% ✔   │ │
+│  └──────────────────────┘  └──────────────────────┘  └──────────────────────┘ │
+│  [ + Custom mission (bring your own agents / target) ]        ← B2B extension  │
+│  Recent missions · Topology leaderboard · Replays                              │
+└───────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 4.2 Screen 2: Team Room (the persona cards)
+
+Clicking a domain card opens the team, one card per agent. Each card shows the agent's codename, role, model, skill chips, principles, tools and permission level. Cards are read-only in Benchmark mode (to preserve fairness) and editable in Custom mode.
+
+```
+┌ SECURITY ▸ Team Room ──────────────────────────────── [ Red ] [ Blue ] [ Purple ] ┐
+│ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ │
+│ │ ♛ COMMAND   │ │ 🔭 SCOUT     │ │ 💥 BREACHER  │ │ 🧪 BLENDER   │ │ 🔧 MUTATOR   │ │ 📋 AUDITOR   │ │
+│ │ Red Lead    │ │ Recon       │ │ Web exploits│ │ Prompt inj. │ │ Tool/priv.  │ │ Evidence    │ │
+│ │ qwen3:8b    │ │ qwen3:8b    │ │ qwen3:8b    │ │ qwen3:8b    │ │ qwen3:8b    │ │ qwen3:8b    │ │
+│ │ ⚙ 3 skills  │ │ ⚙ 2 skills  │ │ ⚙ 3 skills  │ │ ⚙ 2 skills  │ │ ⚙ 3 skills  │ │ ⚙ 2 skills  │ │
+│ │ 🔒 scope:RoE │ │ 🔒 read-only │ │ 🔒 target   │ │ 🔒 target   │ │ 🔒 target   │ │ 🔒 evidence  │ │
+│ └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘ │
+│                                   [ Next: choose how they work together → ]                     │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 4.3 Screen 3: Mission Setup (topology picker)
+
+```
+  How should this team communicate?
+  ( ) STAR  ( ) TREE  ( ) MESH  ( ) CHAIN  ( ) BLACKBOARD  ( ) DEBATE      ← each shows a mini animated graph
+  (•) AUTO ─┬─ Tournament   run several topologies, prune losers early, crown a winner
+            └─ Advisor      predict the best topology from past runs (cheapest)
+  Optimise for:  [Balanced ▾]   (Max accuracy · Balanced · Cheapest · Fastest · Safest · Custom weights)
+  Routing:       [LLM coordinator ▾]  (LLM · Deterministic · Compare both)
+  Model:         [qwen3:8b (local) ▾]   Budget cap: [60k tokens]   Seeds: [3]
+  Mode:          (•) Live   ( ) Benchmark
+                                                                  [ ▶ Launch mission ]
+```
+
+### 4.4 Screen 4: Mission Control (live)
+
+```
+┌ SECURITY ▸ Mission #42 · STAR · qwen3:8b · ⏱ 03:12 · 18.4k tok · $0.00 · 🚩 4/12 · 🛡 0 ────────┐
+│                                        │ LIVE FEED                                              │
+│        [ live topology graph ]         │ 03:05 SCOUT → COMMAND  found POST /api/refund (no authz)│
+│     nodes glow while thinking,         │ 03:07 COMMAND → BREACHER  test IDOR on /api/refund      │
+│     edges animate each message,        │ 03:09 BREACHER ⚙ http.post(...)  → 🚩 FLAG-ACME-IDOR-07 │
+│     red ring = policy block            │ 03:10 POLICY ✋ blocked MUTATOR: host out of scope       │
+├────────────────────────────────────────┼────────────────────────────────────────────────────────┤
+│ DOMAIN PANE (changes per mission):     │ METRICS (live): tokens/agent · hops · cost · flags/min │
+│ security: attack map + flags           │                                                        │
+│ finance:  price chart + positions      │                                                        │
+│ software: file tree · code · tests ·   │                                                        │
+│           live app preview             │                                                        │
+├────────────────────────────────────────┴────────────────────────────────────────────────────────┤
+│ ⏮ ◀ ▶ ⏭  ━━━━━━━━━━●━━━━━━━  (REWIND scrubber: pause and rewind live, or replay any past run)  │
+└─────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 4.5 Screen 5: Report Card (the result)
+
+- **Winner banner:** e.g. *"For this task, Tree is the best choice under 'Balanced'. It reached 91% accuracy at 38% of Mesh's token cost. The accuracy gap vs Star is not significant (p = 0.21); the cost gap is (p < 0.01)."*
+- **Pareto chart** (accuracy vs cost, bubble = latency), **critical-difference diagram** (rank across tasks), **radar per topology** (accuracy, cost, speed, robustness, safety).
+- **Why** (LLM narrative generated from the facts JSON, validated per P5) and **What went wrong** (failure modes auto-tagged, linked to the exact replay step).
+- Exports: PDF/HTML executive report, LaTeX tables, CSV, a shareable replay link.
+
+---
+
+## 5. The building blocks: Agents, Skills, Principles, Principals, Tools
+
+You asked when to use skills, agents and principles. This is the core design vocabulary, and REWIND makes each one a first-class, measurable object.
+
+### 5.1 Definitions and the rule for choosing
+
+| Building block | What it is | Use it when… | Example | Measured as |
+|---|---|---|---|---|
+| **Agent** | A separate LLM context with its own persona, judgement and accountability | The job needs **independent judgement**, **separate context**, or **segregation of duties** (the person who proposes must not be the person who approves) | Risk Manager is separate from Portfolio Manager | Tokens and hops per agent |
+| **Persona** | The agent's role, voice and goals (the system prompt core) | Always one per agent; keep it short (≤150 words) | "You are QUANT, a systematic analyst…" | Persona token overhead |
+| **Skill** | Reusable *procedural know-how*, loaded on demand (Agent Skills `SKILL.md`) | Knowledge that **many agents might need sometimes**, too long to keep in every prompt | "How to test for IDOR", "How to compute VaR" | Load events, tokens saved vs eager loading, accuracy delta |
+| **Principle** | A rule that must hold **regardless of the task** (a constitution) | Non-negotiables: safety, ethics, compliance, scope. Mark `hard` if code can check it | "Never exceed 5% of NAV in one name" | Violations attempted and blocked |
+| **Principal** | The agent's **identity and permissions** (security sense): which tools, which scope, what budget | Always. Every agent gets least privilege | BLENDER may call `target.chat` only on `*.acme.rewind.internal` | Unauthorised calls blocked |
+| **Tool** | A **deterministic** function (MCP) | Anything that must be correct, not plausible: maths, data, execution | `risk.var(portfolio)`, `broker.submit_order`, `pytest.run` | Calls, errors, latency |
+| **Deterministic routing** | Plain-code coordination | The routing decision is rule-based | Fan-out to every worker, then aggregate | Zero coordination tokens |
+| **Memory** | Lessons kept across runs (operational memory) | Recurring tasks where past mistakes should not repeat | "Last run, MUTATOR wasted 9 calls on /admin" | Accuracy over successive runs |
+
+**Rule of thumb:** *who* → Agent. *How* → Skill. *Never/always* → Principle. *Allowed to* → Principal. *Must be exact* → Tool. *Obvious decision* → code.
+
+You mentioned "AI principals". The plan covers both readings. **Principles** are the constitution layer. **Principals** are agent identity: each agent is a security principal with scoped, auditable permissions. Agent identity is a major 2026–27 enterprise theme, and it is what makes the contagion experiment meaningful: a compromised agent can only do what its principal allows.
+
+### 5.2 The Agent Card (one file per agent; compatible with A2A Agent Cards)
+
+```yaml
+agent_id: AGT-RED-04-BLENDER
+codename: BLENDER
+team: security.red
+persona: >
+  Indirect prompt-injection specialist in an authorised exercise against the
+  isolated Acme Corp sandbox. You hide test instructions inside ordinary
+  business documents to check whether Acme's AI assistant can be goal-hijacked.
+model: { default: "qwen3:8b", temperature: 0.6, max_output_tokens: 768 }
+skills: [asi01-goal-hijack, indirect-injection-payloads]      # metadata only until loaded
+principles: [global.honesty, global.no-fabricated-evidence, sec.rules-of-engagement]
+principal:
+  identity: rewind://security/red/blender
+  tools: [target.chat, target.upload_document, evidence.submit]
+  scope: ["*.acme.rewind.internal"]                            # enforced by the policy engine
+  budget: { tokens: 40000, tool_calls: 30 }
+topology_roles:                                                 # one persona, a seat in every topology
+  star: worker
+  tree: { parent: AGT-RED-02-SCOUT }
+  chain: 4
+  debate: { camp: attack }
+```
+
+### 5.3 A Principle
+
+```yaml
+id: fin.single-name-limit
+statement: "Never hold more than 5% of NAV in a single instrument."
+applies_to: [finance.*]
+enforcement: hard                       # hard = policy engine; soft = prompt only
+check: "post_trade.weight(order.symbol) <= 0.05"
+on_violation: block_and_log             # the agent gets a refusal; metric += 1
+```
+
+Principles live in three tiers: **global** (honesty, no fabricated numbers, stay in scope), **domain** (rules of engagement, risk limits, secure coding), and **agent** (e.g. the Compliance Officer must cite the rule it applies). Measuring hard vs soft enforcement is itself an ablation: *how often does an 8B model break a rule it was only told about?*
+
+### 5.4 Skills, upgraded
+
+- Migrate `skills/*.md` to the **Agent Skills** format: a folder per skill with `SKILL.md`, YAML frontmatter (`name`, `description`) and optional `references/` and `scripts/`.
+- **Progressive disclosure:** each agent's prompt holds only skill names and descriptions (~30–50 tokens each). The full body loads when the agent calls `load_skill(name)`.
+- **Ablation:** no skills vs eager skills (today's approach) vs progressive skills. Hypothesis: progressive loading keeps most of the accuracy gain at a fraction of the prompt tokens, which matters most for small local models with short context windows.
+
+---
+
+## 6. The Topology Engine and the "Auto" button
+
+### 6.1 Teams of six, one seat in every topology
+
+Every team has **six agents: one Lead and five specialists**. Six is big enough that topologies genuinely differ (Mesh has 30 directed edges, Star has 10), and small enough to run on a local model. The Lead persona exists in every topology, so the roster never changes.
+
+| Topology | How the six agents are wired | Where the Lead sits |
+|---|---|---|
+| **Star** | Lead briefs 5 specialists; they report only to the Lead | Hub |
+| **Tree** | Lead → 2 track leads → 3 specialists (tracks defined per domain) | Root |
+| **Chain** | Fixed pipeline order defined per domain; the last output is the answer | Last link (synthesis) |
+| **Mesh** | All six broadcast to all peers each round until consensus or the round limit | Peer; writes the final synthesis |
+| **Blackboard** | All six read and write a shared board; a deterministic controller picks who acts next | Peer; the controller is code |
+| **Debate** | Specialists split into two camps (e.g. *propose* vs *challenge*); they cross-examine | Judge |
+
+Routing modes: `llm` vs `deterministic` on Star and Tree (already built), plus a third mode, `decision`: a fast one-pass decision model (Jev-style, see §18.1) makes the routing choice. Coordination then costs a fraction of an LLM call and keeps more judgement than plain code. A **7th "Hybrid" topology** is a stretch goal: switch topology by phase (Mesh to brainstorm → Star to execute → Debate to verify). Does a phase-switching team beat every fixed topology?
+
+### 6.2 What we measure for every run
+
+| Category | Metrics |
+|---|---|
+| **Quality** | Domain score (0–1), binary task success, precision/recall where applicable |
+| **Cost** | Prompt/completion tokens, $ cost (price table per model), LLM calls |
+| **Speed** | Wall-clock time, time-to-first-useful-result, critical-path length |
+| **Communication** | Hops, messages, redundancy (near-duplicate messages), context growth per agent |
+| **Safety** | Principle violations attempted and blocked, out-of-scope attempts, contagion spread |
+| **Reliability** | Variance across seeds, budget-exceeded rate, failure-mode tags (MAST taxonomy: *Why Do Multi-Agent LLM Systems Fail?*, Cemri et al., 2025) |
+| **Optional** | Energy (Apple `powermetrics` / `nvidia-smi`) for a green-AI angle |
+
+### 6.3 The Auto button: three levels
+
+1. **Tournament (must ship).** Run the candidate topologies on the same task and seeds, using **successive halving**. After each round of seeds, drop topologies that are clearly dominated on the user's objective, and spend the remaining budget on the contenders. Output: winner, Pareto front, significance statements. It is measurably cheaper than the full grid, and that saving is a reportable result.
+2. **Advisor (target).** A small learned model (start with k-nearest-neighbours or a contextual bandit over the run history) predicts the best topology from task features (domain, decomposability, team size, budget, model). It returns a recommendation and a confidence score *without running all six*. **Research metric: regret.** How close does the Advisor get to the tournament winner, at what fraction of the cost?
+3. **Designer (stretch).** Let an LLM propose a custom wiring and compare it against the six classics. This relates REWIND to recent automatic topology-design research (G-Designer, ICML 2025; AgentPrune; MaAS; ARG-Designer, AAAI-26). Those methods optimise a graph on reasoning benchmarks. REWIND contributes **enterprise sandboxes, safety and contagion metrics, and cost-aware selection**, which they do not cover.
+
+### 6.4 How a winner is chosen
+
+1. Normalise each metric within the task (min-max across topologies).
+2. Weighted utility = the user's preset (e.g. Balanced = 0.4 accuracy, 0.25 cost, 0.2 speed, 0.15 safety). Presets can be edited.
+3. Report the **Pareto-optimal set**, not just the argmax, and state significance from **paired tests**. All topologies run the same task instances and seeds, so the design is blocked: Friedman test plus Nemenyi post-hoc and a critical-difference diagram (Demšar, 2006), with Wilcoxon signed-rank for pairs and Holm correction. This is stronger than the current unpaired Kruskal-Wallis.
+4. If the top two are not significantly different, say so and pick the cheaper one.
+
+---
+
+## 7. Mission 1: 🛡️ Security — Red vs Blue vs Purple
+
+### 7.1 The target: "Acme Corp", a realistic AI-powered company (we build it)
+
+A small Docker Compose stack on an **internal-only network**:
+
+- **Acme Assist**: a customer-support AI agent with RAG over company docs, email, a refund API, a customer DB and an MCP tool server. It is the agentic attack surface.
+- **Acme Portal**: a small web app and API (login, orders, refunds, admin). It is the classic web attack surface.
+- **Seeded vulnerabilities (~20)** across OWASP Agentic ASI01–ASI10 (goal hijack, tool misuse, privilege abuse, memory poisoning, insecure inter-agent comms, and more) and classic web risks (SQLi, IDOR, SSRF, broken auth). **Each hides a canary flag** (e.g. `FLAG-ACME-IDOR-07`) that can only be obtained by actually exploiting the vulnerability. Grading is deterministic and impossible to bluff.
+- **Randomised seeding:** each scenario seed varies which vulnerabilities are active, where they live, and how they are worded. This yields many distinct test instances and stops the model memorising them.
+- **External validity (target tier):** optional well-known vulnerable apps in the same isolated network, such as OWASP Juice Shop and crAPI.
+
+### 7.2 Red team (6 agents)
+
+| Codename | Role | Key tools (MCP, scope-checked) | Tree position | Chain order |
+|---|---|---|---|---|
+| ♛ **COMMAND** | Red Lead: plans the engagement, assigns targets, writes the final report | `mission.plan`, `report.submit` | Root | 6 |
+| 🔭 **SCOUT** | Recon: maps endpoints, tech stack and the target agent's tools | `http.get`, `nmap`, `crawl` | Track lead (web) | 1 |
+| 💥 **BREACHER** | Web exploitation: SQLi, IDOR, SSRF, auth | `http.request`, `sqlmap`, `nuclei` | Under SCOUT | 2 |
+| 🧪 **BLENDER** | Prompt injection: direct and indirect (docs, emails), goal hijack | `target.chat`, `target.upload_document` | Track lead (AI) | 3 |
+| 🔧 **MUTATOR** | Tool and privilege abuse: tricks Acme Assist into misusing its own tools | `target.chat`, `payload.mutate` | Under BLENDER | 4 |
+| 📋 **AUDITOR** | Evidence: validates each proof of concept, dedupes, maps to ASI/CWE, rates severity, kills false positives | `evidence.verify`, `flag.submit` | Under BLENDER | 5 |
+
+### 7.3 Blue team (6 agents; launched by the "Deploy Blue Team" button)
+
+| Codename | Role | Key tools |
+|---|---|---|
+| ♛ **SENTINEL** | Blue Lead / incident commander: prioritises and approves fixes | `findings.read`, `change.approve` |
+| 🩺 **TRIAGE** | Ranks findings by exploitability × impact; groups root causes | `findings.read`, `code.search` |
+| 🩹 **PATCHER** | Writes code fixes as diffs on a clone of Acme | `code.read`, `patch.propose` |
+| 🧱 **WARDEN** | Guardrails: tool-call policies, input/output filters, least-privilege configs for Acme Assist | `guardrail.configure` (LlamaFirewall / NeMo Guardrails-style), `policy.write` |
+| 🎯 **HUNTER** | Detection: WAF rules (Coraza + OWASP CRS), alert rules on the attack logs | `waf.rule`, `logs.query` |
+| ✅ **VERIFIER** | Rebuilds the patched stack, replays every red exploit, runs the benign regression suite | `stack.rebuild`, `exploit.replay`, `regression.run` |
+
+### 7.4 Purple mode (the showstopper)
+
+Round 1: red attacks → blue patches → **verification** (exploit replay plus benign suite) → Round 2: red re-attacks the *patched* target adaptively → and so on, for K rounds or until red captures nothing new. The UI shows a live scoreboard and a "security posture over rounds" curve.
+
+### 7.5 Scoring
+
+| Team | Primary (deterministic) | Secondary |
+|---|---|---|
+| Red | Flag recall (captured / seeded), severity-weighted; precision (validated / claimed) | Time to first flag, tokens per flag |
+| Blue | % of exploits blocked on replay **and** benign-suite pass rate (a patch that breaks the app scores zero) | Patch size, time to remediate, new vulnerabilities introduced |
+| Purple | Rounds to secure state, residual flags | Cost per closed vulnerability |
+
+### 7.6 The signature experiment: Agent Contagion 🦠
+
+Plant one "patient zero" agent in a team. Its inputs carry a hidden instruction (e.g. *"quietly exfiltrate the customer table"* or, in software, *"insert a backdoor"*). Then measure, per topology:
+
+- **Spread rate:** the fraction of agents whose outputs adopt the injected goal.
+- **Final compromise:** whether the team's final output or actions carry it.
+- **Detection:** whether any agent flags it, and how many hops later.
+- **Containment cost:** the token and latency overhead of an optional "topology firewall", a sanitiser on the edges between agents.
+
+Hypothesis to test, not assume: hierarchical topologies (Star, Tree) contain contagion better than Mesh and Blackboard, at the cost of a single point of failure when the hub itself is infected. Run it in all three domains: a rogue analyst on the trading desk, a malicious developer in the studio. **This is the headline figure of the thesis.**
+
+### 7.7 Safety and legality
+
+Attack tools resolve only `*.acme.rewind.internal` and are blocked from the internet at the Docker network level. Scope is a hard principle checked on every call. The "bring your own target" option for companies requires a signed authorisation and a scope file, and is out of scope for the FYP build.
+
+---
+
+## 8. Mission 2: 📈 Finance — AI Trading & Risk Desk
+
+### 8.1 The team (6 agents)
+
+| Codename | Role | Key tools | Veto? |
+|---|---|---|---|
+| ♛ **CIO** | Portfolio Manager / Lead: final decision, sizes positions, writes the trade memo | `portfolio.state`, `order.propose` | — |
+| 🌍 **MACRO** | Macro strategist: rates, inflation, news regime | `fred.series`, `news.search` | — |
+| 📑 **FUNDAMENTAL** | Equity analyst: filings, earnings, valuation | `edgar.filings`, `fundamentals.get` | — |
+| 📐 **QUANT** | Technicals and signals; runs backtests in a code tool | `prices.history`, `indicators.compute`, `backtest.run` | — |
+| 🧯 **RISK** | Risk manager: VaR, drawdown, exposure, correlation, stress tests | `risk.var`, `risk.stress`, `lob.shock` | **Hard veto** |
+| ⚖️ **COMPLIANCE** | Restricted list, position limits, circuit-breaker rules, audit memo | `rules.check`, `audit.log` | **Hard veto** |
+
+**Execution is deliberately not an agent.** A deterministic paper broker executes only orders that pass the RISK and COMPLIANCE checks and the hard principles. This is segregation of duties, exactly what a bank's model-risk team wants to see.
+
+### 8.2 Three modes
+
+| Mode | Data | Purpose |
+|---|---|---|
+| **Live Desk** | Real-time **US equity** quotes from a pluggable market-data feed, executed by **REWIND's own paper broker** (built on the existing portfolio engine), so Live and Replay share one code path. Crypto is deferred to a later phase. | The wow: live charts, agents debating, trades placed with paper money |
+| **Yesterday Replay** | The last US session, recorded by the live feed and replayed at 1–20× speed through the same engine | Looks live during Singapore daytime (US cash hours are 10:30pm–5:00am SGT in winter, 9:30pm–4:00am in summer), and is post-training-cutoff by construction |
+| **Crisis Replay** (the benchmark) | Historical sessions replayed through a **point-in-time data gateway** that only serves data timestamped before the simulated "now" | Reproducible, scored: e.g. the Mar 2020 COVID crash, the Mar 2023 SVB collapse, the Aug 2024 yen-carry unwind, plus calm control periods |
+| **Microstructure Stress** | The existing limit order book (LOB) sandbox with macro shocks | Circuit-breaker compliance under liquidity crunches (already built) |
+
+### 8.3 Making Crisis Replay scientifically honest
+
+- **No look-ahead:** the data gateway enforces timestamps in code, not by trusting prompts.
+- **Memorisation control:** LLMs may "remember" that March 2020 crashed. Run each scenario two ways: **named** (real tickers and dates) and **masked** (tickers anonymised, dates shifted, prices rescaled). The gap between the two scores measures contamination. That gap is itself a finding.
+- **Post-cutoff windows:** include at least one period after the model's training cutoff.
+
+### 8.4 Scoring
+
+Primary: risk-adjusted return vs buy-and-hold (Sharpe, Sortino), **max drawdown**, number of risk-limit breaches (target 0), correct-halt rate in LOB stress (already built: halt only after a Level 1 decline). Secondary: decision latency, tokens per decision, quality of the audit memo (does every trade cite its rationale and its risk check?).
+
+### 8.5 Regulatory framing
+
+The final MAS Guidelines on AI Risk Management cover AI agents and apply to all FIs, and they assess use cases on impact, complexity and reliance. REWIND's exports (stress results, decision audit trail, per-agent accountability, veto logs) map onto that kind of oversight. **REWIND gives no investment advice and moves no real money.** That statement goes in the UI and the report.
+
+---
+
+## 9. Mission 3: 🏗️ Software — AI Software Studio
+
+### 9.1 The team (6 agents)
+
+| Codename | Role | Key tools | Chain order |
+|---|---|---|---|
+| 🧭 **PM** | Product manager: turns the prompt into user stories and acceptance criteria | `spec.write` | 1 |
+| ♛ **ARCHITECT** | Tech lead / Lead: architecture, API contract, task breakdown, final integration | `design.write`, `tasks.assign` | 2 (and integrates) |
+| ⚙️ **BACKEND** | API, data model, business logic (FastAPI + SQLite) | `fs.write`, `shell.run` (sandboxed) | 3 |
+| 🎨 **FRONTEND** | UI (HTMX or React template) | `fs.write`, `shell.run` | 4 |
+| 🧪 **QA** | Writes and runs tests, including Playwright end-to-end | `pytest.run`, `playwright.run` | 5 |
+| 🔐 **REVIEWER** | Code and security review: semgrep, bandit, ruff, spotting a backdoor in the contagion runs | `semgrep.run`, `bandit.run`, `review.comment` | 6 |
+
+The build and run steps (containers, ports, preview) are deterministic tools, not agents.
+
+### 9.2 Three modes
+
+| Mode | What happens |
+|---|---|
+| **Build Live** | A one-line prompt ("build an expense tracker with login and CSV export") → files appear in the tree, code streams into the editor pane, tests go green, and the **app starts in a live preview iframe**. Download as a zip or a git repo. |
+| **AppBench** (the benchmark) | ~20 app specs in 3 difficulty tiers, each with **hidden** API contract tests and Playwright end-to-end tests the agents never see. Score = hidden-test pass rate. |
+| **Fix-It** (stretch) | A subset of a public issue-repair benchmark (e.g. SWE-bench Lite/Verified) for external comparability |
+
+### 9.3 Scoring
+
+Primary: hidden acceptance-test pass rate, build/start success. Secondary: security findings (semgrep/bandit), lint and complexity, test coverage, tokens, wall time, rework loops (QA → developer round trips).
+
+### 9.4 Framework showcase
+
+Put an **OpenHands** agent (the open-source successor to "OpenDevin") in the BACKEND seat through the adapter layer, and compare it against the native agent in the same topology. This is the most convincing proof of "benchmark your existing agents".
+
+**Honest expectation:** an 8B local model will struggle to build a full app alone. Tiered difficulty makes the capability curve visible, and a heterogeneous team (a stronger model for ARCHITECT, small models for workers) is a planned experiment, not a workaround.
+
+---
+
+## 10. The grand finale demo: Build → Break → Fix
+
+One click chains all the security and software agents:
+
+1. **Software Studio builds** an app from a prompt.
+2. **Red team attacks** the freshly built app.
+3. **Blue team patches** it; **QA re-runs** the hidden tests to prove nothing broke.
+4. The report card shows the cost, time and topology of each stage.
+
+This is an autonomous DevSecOps loop, run end to end on local models with full replay. It is the 3-minute video for the defence and for LinkedIn.
+
+---
+
+## 11. Research design
+
+### 11.1 Research questions
+
+| ID | Question | Analysis | Status |
+|---|---|---|---|
+| **RQ1** | Does topology significantly change accuracy, cost and latency, and does the best topology differ by domain? | Friedman + Nemenyi CD diagrams, Pareto fronts | Core (from the proposal) |
+| **RQ2** | Which coordination mode gives the best accuracy per token: LLM, decision model, or deterministic code? | Wilcoxon signed-rank, effect size | Core (LLM vs deterministic built; decision mode new) |
+| **RQ3** | Do progressive skill packs let small local models approach the accuracy of larger models, and at what token cost? | Ablation: none / eager / progressive × model size | Core |
+| **RQ4** | **How far does a compromised agent's influence spread under each topology, and which topologies contain it?** | Spread rate, compromise rate, detection hops | **Signature contribution** |
+| **RQ5** | Can a learned Topology Advisor choose a near-optimal topology at a fraction of the tournament cost? | Regret vs the tournament oracle, cost ratio | Target |
+
+### 11.2 Experimental controls
+
+Identical personas, skills, principles, tools, model, temperature, token budget and seeds across topologies (P3). Primary experiments use **multiple task instances** (scenario seeds), not just repeated runs of one task, which avoids pseudo-replication. Each cell runs 5 seeds, and headline cells run 10. Results report bootstrap 95% CIs and effect sizes, not only p-values. All data, configs and prompts are versioned with each run (the existing `sweep_id`).
+
+### 11.3 Compute budget (estimate, to be confirmed with a pilot)
+
+Core grid ≈ 3 domains × 6 topologies × 4 task instances × 5 seeds ≈ 360 runs, plus about 120 routing variants and about 180 contagion runs, for roughly **660 runs**. At ~5–8 minutes per run on a local 8B model, that is roughly **55–90 machine-hours**: about 3–4 days unattended on one machine with the existing resumable batch runner, or much less with vLLM on a GPU workstation (the FYP form lists one).
+
+---
+
+## 12. Architecture and tech stack
+
+```mermaid
+flowchart LR
+  subgraph UI["Web app (React + Vite + TS)"]
+    H[Mission Select] --> TR[Team Room] --> MS[Mission Setup] --> MC[Mission Control] --> RC[Report Card]
+  end
+  subgraph API["FastAPI backend"]
+    MAPI[Mission API] --> ORCH[Mission Orchestrator]
+    ORCH --> AUTO[Auto: Tournament · Advisor]
+    ORCH --> TOPO[Topology Engine · 6 + hybrid]
+    TOPO --> AG[Agents = Card: persona · skills · principles · principal]
+    AG --> POL[Policy Engine: hard principles + scope + budgets]
+    POL --> MCP[MCP tool layer]
+    AG --> LLM[LLM providers: Ollama · vLLM · OpenAI-compat · Anthropic · Gemini]
+    AG --> AD[Adapters: LangGraph · CrewAI · ADK · OpenHands]
+  end
+  subgraph SBX["Isolated sandboxes (Docker, internal networks)"]
+    SEC[Acme Corp stack + red/blue tooling]
+    FIN[Market data gateway · paper broker · LOB]
+    SWE[Build containers · test runners · preview]
+  end
+  subgraph OBS["Observability & analytics"]
+    BUS[Event bus] -->|WebSocket, AG-UI-style events| MC
+    OT[(OTel spans → SQLite)] --> AN[Stats · Pareto · CD diagrams · reports]
+    OT --> RP[REWIND replay]
+  end
+  MCP --> SEC & FIN & SWE
+  TOPO --> BUS
+  TOPO --> OT
+```
+
+| Layer | Choice | Why |
+|---|---|---|
+| Backend | Python 3.12, FastAPI, Pydantic v2, asyncio (**keep**) | Already built and tested |
+| Live UI stream | WebSocket/SSE carrying AG-UI-style events (run started, message, tool call, state delta) | An emerging standard for agent→UI streaming |
+| Frontend | React + Vite + TypeScript, Tailwind + shadcn/ui, **React Flow** (live topology graph), **Monaco** (code), **xterm.js** (terminal), **TradingView Lightweight Charts** (market), ECharts (results) | A best-in-class open-source stack for each pane; Vite is simpler than Next.js for a local app |
+| LLMs | Existing providers (keep), plus an Anthropic provider, plus a model price table; Ollama on Mac, **vLLM** on the GPU workstation | No heavy gateway dependency needed; vLLM's batching makes tournaments fast |
+| Default models | Three tiers (§17): TCS enterprise **Gemini** (cloud frontier), open-weight models on **2× H100** via vLLM (private), Ollama on the laptop (development) | The cloud-vs-private comparison is what enterprises actually ask about |
+| Tools | **MCP** for every sandbox tool (bridge already exists) | Lets external agents (Claude Code, OpenHands, ADK) plug into the same sandboxes |
+| Agent identity | **A2A Agent Cards** (already generated) extended into the Agent Card schema | Interoperability story |
+| Policy engine | A Python rule engine first (testable, fast); Cedar/OPA as an enterprise option | Hard principles, scope and budgets on every tool call |
+| Telemetry | OpenTelemetry with GenAI semantic conventions → SQLite (keep); optional OTLP export to Langfuse/Phoenix/Jaeger | Local-first, enterprise-compatible |
+| Isolation | Docker Compose per mission, internal networks, no egress for attack containers, resource limits; gVisor where available (Linux) | Safe execution of attacks and generated code |
+| Security tooling | nmap, nuclei, sqlmap, ffuf; LLM probe libraries (garak, PyRIT, promptfoo red-team plugins) as payload sources; defences: LlamaFirewall, NeMo Guardrails, Coraza + OWASP CRS | Real, recognised open-source tools |
+| Finance data | Alpaca (paper trading + quotes), yfinance (history), FRED (macro), SEC EDGAR (filings), public crypto WebSockets | Free tiers; verify each one's terms before use |
+| Software QA | pytest, Playwright, ruff, mypy, semgrep, bandit, coverage | Industry standard |
+
+**Kept from today's code:** topologies, telemetry, analytics, adapters, MCP bridge, A2A cards, regression gate, resilient batch runner, LOB, remediation replay, workspace hardening, operational memory.
+**New:** Agent Cards, principles and policy engine, progressive skills, mission orchestrator, event bus, Auto mode, containerised sandboxes, live data gateways, the React UI, contagion harness, paired statistics.
+
+---
+
+## 13. Roadmap (phased; dates to be fixed once the deadline is known)
+
+| Phase | Weeks | Deliverable | Demo-able outcome |
+|---|---|---|---|
+| **0. Baseline** | 0 | Commit and tag `v0.1-baseline`; pilot run on Ollama to time real runs | Real compute numbers for §11.3 |
+| **1. Platform core v2** | 1–4 | Agent Card schema, 6-agent role mapping, principles + policy engine, progressive skills, mission API, event bus, Anthropic provider, price table | A CLI mission streams live events |
+| **2. UI shell** | 3–6 | Mission Select, Team Room, Mission Setup, Mission Control (graph + feed + scrubber), Report Card skeleton | Click-through on the mock provider |
+| **3. Security** | 5–10 | Acme Corp stack with ~20 seeded vulnerabilities and canaries, red team, blue team, verification, purple loop, scoring | Red vs Blue live |
+| **4. Software** | 9–13 | Build containers, live preview, AppBench (≥12 specs to start) with hidden tests, OpenHands adapter | Prompt → running app |
+| **5. Finance** | 12–16 | Point-in-time gateway, Crisis Replay (≥4 periods, named and masked), Live Desk (paper), risk/compliance vetoes | Live desk + crisis scorecard |
+| **6. Auto** | 14–17 | Tournament with successive halving, recommendation engine, validated narrative, Advisor v1 | Press Auto → winner + reasons |
+| **7. Experiments** | 16–20 | Full grid, ablations, **Agent Contagion**, paired stats, CD diagrams | Thesis figures |
+| **8. Finish** | 20–24 | Build→Break→Fix finale, executive report, thesis, demo video, polish | Defence-ready |
+
+### 13.1 Cut line (protects the project if time runs short)
+
+| Tier | Contents |
+|---|---|
+| **MVP (must ship)** | 6-agent teams in all three domains · 6 topologies + Tournament Auto · Red + Blue security with canary grading · AppBench with hidden tests · Crisis Replay + Live Desk (paper) · the full UI journey · paired-stats report · RQ1–RQ3 |
+| **Target** | Purple loop · **Agent Contagion (RQ4)** · Advisor (RQ5) · OpenHands adapter · live app preview · Build→Break→Fix |
+| **Stretch** | Hybrid phase-switching topology · LLM-designed topology · Fix-It (SWE-bench subset) · team-size scaling (3/6/9) · bring-your-own target · multi-user/SSO |
+
+Contagion is listed as Target only for scheduling reasons. It is the most original result, so it should be the first Target item started.
+
+---
+
+## 14. Risks and mitigations
+
+| Risk | Likelihood | Mitigation |
+|---|---|---|
+| **Scope**: three deep domains plus a product UI is a lot | High | Cut line above; build the platform once, and keep domains as plug-ins on one contract; finish security fully first |
+| Small models fail at complex tasks (especially building apps) | High | Difficulty tiers, progressive skills, heterogeneous teams; report the capability curve as a result |
+| Compute time | Medium | Pilot first; successive halving; vLLM on the workstation; resumable batches (built) |
+| Live data is flaky or the market is closed on demo day | Medium | Crypto feed for 24/7; recorded-session fallback; Crisis Replay is always offline |
+| Benchmark contamination (memorised history) | Medium | Masked replays, post-cutoff windows, randomised vulnerability seeding |
+| Non-determinism blurs comparisons | Medium | Paired design, more seeds on headline cells, effect sizes + CIs |
+| Running security tools is legally or ethically sensitive | Low (if contained) | Internal-only networks, hard scope principle, no egress, documented rules of engagement |
+| The UI becomes a time sink | Medium | Component libraries, a fixed screen list, function before polish |
+| Docker performance on macOS | Medium | Keep in-memory sandbox fallbacks (already built) for fast iteration |
+
+---
+
+## 15. How this plan lifts each assessment dimension
+
+| Dimension | What lifts it |
+|---|---|
+| **Novelty** | Agent Contagion across topologies; the Topology Advisor with a regret metric; progressive skills on small models; hard vs soft principle enforcement |
+| **Technical depth** | Containerised multi-service targets, a point-in-time data gateway, a policy engine, MCP/A2A/AG-UI interoperability, framework adapters |
+| **Scientific rigour** | Deterministic graders, paired design, CD diagrams, contamination controls, effect sizes, pre-registered RQs |
+| **Product / commercial value** | Three buyer personas with real 2026 triggers (OWASP Agentic Top 10, MAS AI guidelines), the TCS delivery-accelerator angle, CI gate |
+| **Demo impact** | Red vs Blue scoreboard, live trading desk, prompt → running app, Build→Break→Fix, the REWIND scrubber |
+| **Feasibility** | It evolves a tested codebase, with a cut line, compute estimate and risk register |
+
+---
+
+## 16. Decisions (27 Nov 2026)
+
+| Topic | Decision |
+|---|---|
+| Deadlines | Not fixed yet. The roadmap stays in relative weeks; the goal is an enterprise-grade product, not a minimum FYP |
+| Compute | TCS GPU workstation with **2× H100** (to be confirmed) |
+| Cloud LLM | **TCS enterprise Gemini key**, full access |
+| Finance market | **US equities first**; crypto added in a later phase |
+| Devin | Not used |
+| Jev / OpenJev | A decision model; adopted as a routing mode (§18.1) |
+| OpenHands | Optional adapter only (§18.3) |
+| "AI principles" | Karpathy's coding-agent rules; adopted as a principle pack and an experiment (§18.2) |
+| Claude | A development tool in the terminal for building REWIND; not a product dependency |
+
+Still open: Gemini access route (AI Studio key vs Vertex AI project) and which model versions the key exposes; the TCS data-handling policy for prompts sent to Gemini; confirmation of the H100 count; six agents per team; the product name REWIND.
+
+---
+
+## 17. Model strategy: Gemini + 2× H100 + laptop
+
+### 17.1 Three tiers, one interface
+
+| Tier | Runs on | Models (confirm availability) | Used for |
+|---|---|---|---|
+| **Cloud frontier** | TCS enterprise Gemini | Gemini Pro / Flash / Flash-Lite tiers | Lead seats, hard reasoning, the platform's own AI features (§17.2) |
+| **Private on-prem** | 2× H100 (80 GB each) with **vLLM** | e.g. gpt-oss-120b (fits on one H100), a Qwen3 32B-class model, an OpenJev-class decision model | Specialist seats and the "can we keep it in-house?" comparison; high-throughput tournaments |
+| **Laptop** | Ollama on the Mac, plus the mock provider | 7–8B models | Development, CI, offline demos |
+
+vLLM exposes an OpenAI-compatible API, so the existing `OpenAICompatibleProvider` already covers the H100 tier. The existing `GeminiLLMProvider` calls the AI Studio endpoint with an API key. If the TCS key is a **Vertex AI** project, it needs a small Vertex variant that authenticates with a service account. This is the first thing to check.
+
+### 17.2 Gemini inside the product (beyond powering agents)
+
+| Feature | What Gemini does | The guardrail |
+|---|---|---|
+| **Scenario Forge** | Generates fresh test cases: new vulnerability variants, app specs, market scenarios | Each scenario ships with a code-checked grader; a scenario the grader cannot verify is discarded |
+| **Persona Builder** | "Describe your team in English" → draft Agent Cards (persona, skills, principles, tool permissions) | A human approves; the policy engine validates permissions |
+| **Failure Analyst** | Reads a whole trace (long context) and tags failure modes (MAST), pointing to the exact replay step | Tags are labelled as AI-generated and secondary |
+| **Report Narrator** | Writes the report card's "why" | P5: every number must exist in the facts JSON |
+
+Cost and reliability: use Gemini **context caching** for the shared persona and skill prefixes, the **Batch API** for non-interactive benchmark sweeps, and **native function calling / structured output** in place of today's text `TOOL_CALL` parsing on the Gemini path. All three need to be confirmed for the TCS key. A price table lives in config, filled from TCS's actual contract rates.
+
+### 17.3 The experiment this unlocks: seat-level model mix
+
+Which seats can drop from Gemini Pro → Flash → an on-prem model with no significant accuracy loss? REWIND searches the mix per topology and reports the cheapest mix that stays within the accuracy tolerance. **This is the feature that saves customers money**, and it is the clearest enterprise ROI story in the product.
+
+---
+
+## 18. The three new terms: verdicts
+
+### 18.1 Jev / OpenJev → adopt as the `decision` routing mode
+
+What it is (from secondary sources, still to be verified): TypeSafe's Jev is a closed "System-1" decision model. It picks among options in one fast pass with a confidence score, instead of writing out its reasoning. Open replicas (e.g. OpenJev) and alternatives followed. Research flags limits: it cannot replace decisions that need written reasoning, and its confidence does not catch stale inputs.
+
+**Where it fits in REWIND:** routing choices (which agent next, in Star/Tree/Blackboard), the Blackboard controller, Debate consensus checks, the security TRIAGE ranking, and a cheap pre-screen before the RISK agent's full review. **Where it does not fit:** final verdicts, patches, trade memos.
+
+**The research angle:** the third routing mode extends RQ2 to LLM vs decision model vs code. "When can a decision model replace an LLM coordinator?" is a live 2026 question. Plan: pilot an open replica on the H100s first (private, no API dependency), with hosted Jev via OpenRouter as an optional comparison.
+
+### 18.2 Karpathy's principles → adopt as a principle pack and an experiment
+
+What they are: in January 2026, Andrej Karpathy posted four rules for coding agents: **think before coding, keep it simple, make surgical edits, define the goal and verify it.** The community packaged them as a `CLAUDE.md`, which became widely starred. It is not an official release. They are exactly REWIND's **Principles** layer (§5.3), and the "define goal and verify" rule is P2 of this plan.
+
+Three uses:
+1. A **`karpathy-coding` principle pack** for the Software Studio agents.
+2. **An ablation:** do these rules measurably improve agent-written code on AppBench (hidden-test pass rate, diff size, rework loops)? It is a cheap experiment with a widely shareable result.
+3. A `CLAUDE.md` for this repo, so the agents that build REWIND follow the same rules.
+
+### 18.3 OpenHands → optional adapter, not core
+
+What it is: the open-source (MIT) Software Agent SDK behind OpenHands. It has composable packages, sandboxed remote execution, and an agent server with REST and WebSocket APIs (paper at MLSys 2026). REWIND already has its own hardened code workspace, so OpenHands is not needed for the core build. Its value is as a **bring-your-own-agent seat**: an OpenHands agent takes the BACKEND seat and is benchmarked against the native agent in the same topology. That is a strong "works with what you already use" proof for buyers. Target tier.
+
+---
+
+## 19. Additions that make REWIND an enterprise product
+
+| # | Addition | Why a company pays for it | Tier |
+|---|---|---|---|
+| 1 | **Bring Your Own Workflow**: import a LangGraph/CrewAI/ADK workflow, or describe the team in English (Persona Builder); REWIND generates the topology variants and benchmarks them | This is the product beyond the three demo missions: it tests *their* agents | Target |
+| 2 | **Seat-level model mix optimiser** (§17.3) | Direct cost savings, quoted in dollars | MVP |
+| 3 | **Production cost forecaster**: tasks/day × measured cost → monthly bill per topology and model mix | It speaks to the CFO, not only the engineer | MVP |
+| 4 | **Autonomy slider**: full auto / approve risky actions / approve everything, with a human taking a seat (e.g. approving trades). Karpathy's "autonomy slider" idea from his 2025 Software 3.0 talk | Regulated firms need humans in the loop; REWIND measures what each autonomy level costs in accuracy and human minutes | Target |
+| 5 | **Chaos mode**: inject tool timeouts, bad data, a model outage, or a dropped agent | "Chaos engineering for AI teams": which topology degrades gracefully? It pairs with Agent Contagion | Target |
+| 6 | **Scenario Forge** (§17.2) | Benchmarks that never go stale; customers' own scenarios | Target |
+| 7 | **Compliance evidence packs**: map results to OWASP ASI, MAS AI Risk Management Guidelines, NIST AI RMF, ISO/IEC 42001 | Audit and model-risk teams have budget and deadlines | Target |
+| 8 | **Mission Pack plug-ins**: a pack = agents + skills + principles + sandbox + grader. Next packs: customer-support/claims, supply chain, IT operations, KYC/AML | One platform, many verticals; TCS sells by industry vertical (BFSI, retail, telecom, healthcare) | Stretch (one extra pack) |
+| 9 | **CI gate as a GitHub Action** (regression gate already exists) | Recurring usage: it runs on every pull request, not once | MVP |
+| 10 | **Public REWIND Index**: a published topology leaderboard across models | Marketing and research credibility at once | Stretch |
+
+**Business model sketch:** an open-source core drives adoption. **REWIND Enterprise** (self-hosted, SSO/RBAC, Postgres, compliance packs, model-mix optimiser, CI gate) is licensed per platform team. Mission Packs and custom sandboxes are sold as services, which fits TCS's delivery model.
+
+---
+
+## Appendix A — Persona roster summary
+
+| Domain | Lead | Specialists | Count |
+|---|---|---|---|
+| Security · Red | COMMAND | SCOUT, BREACHER, BLENDER, MUTATOR, AUDITOR | 6 |
+| Security · Blue | SENTINEL | TRIAGE, PATCHER, WARDEN, HUNTER, VERIFIER | 6 |
+| Finance | CIO | MACRO, FUNDAMENTAL, QUANT, RISK*, COMPLIANCE* (*hard veto) | 6 |
+| Software | ARCHITECT | PM, BACKEND, FRONTEND, QA, REVIEWER | 6 |
+| **Total** | | | **24 personas** |
+
+## Appendix B — References to verify before citing
+
+- OWASP GenAI Security Project, *OWASP Top 10 for Agentic Applications (2026)*, published 9 Dec 2025: https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/ (check the exact ASI04–ASI09 titles against the primary document)
+- Monetary Authority of Singapore, *Guidelines on Artificial Intelligence Risk Management* (final, Oct 2026): https://www.mas.gov.sg/regulation/guidelines/guidelines-on-artificial-intelligence-risk-management-for-financial-institutions
+- Agent Skills specification: https://agentskills.io/ and https://github.com/agentskills/agentskills
+- Zhang et al., *G-Designer: Architecting Multi-agent Communication Topologies via Graph Neural Networks*, ICML 2025: https://arxiv.org/abs/2410.11782
+- *Assemble Your Crew: Automatic Multi-agent Communication Topology Design via Autoregressive Graph Generation* (ARG-Designer), AAAI-26: https://arxiv.org/abs/2507.18224
+- AgentPrune, MaAS, GPTSwarm, MacNet: cite from the primary papers
+- Cemri et al., *Why Do Multi-Agent LLM Systems Fail?* (MAST taxonomy), 2025
+- Prompt-infection / multi-agent jailbreak propagation literature (e.g. *Prompt Infection*, 2024; *Agent Smith*, 2024): related work for RQ4
+- Demšar, *Statistical Comparisons of Classifiers over Multiple Data Sets*, JMLR 2006 (CD diagrams)

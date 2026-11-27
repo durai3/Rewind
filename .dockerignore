@@ -1,0 +1,17 @@
+.git
+.github
+__pycache__
+**/__pycache__
+*.pyc
+.pytest_cache
+.coverage
+.venv
+venv.nosync
+*.egg-info
+**/*.egg-info
+.DS_Store
+logs/*.db
+logs/
+reports/
+docs/
+tests/

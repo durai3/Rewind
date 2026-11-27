@@ -1,7 +1,16 @@
-.venv/
+# The virtualenv lives in venv.nosync/ (iCloud skips *.nosync and does not flag
+# its files hidden, which Python 3.13 would ignore); .venv is a symlink to it.
+.venv
+venv.nosync/
 __pycache__/
 *.egg-info/
 .pytest_cache/
 logs/
 .coverage
 .DS_Store
+# Secrets: copy .env.example to .env and fill it in; never commit .env.
+.env
+# SQLite write-ahead side files
+*.db-shm
+*.db-wal
+.venv 2/
