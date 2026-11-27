@@ -761,4 +761,6 @@ What it is: the open-source (MIT) Software Agent SDK behind OpenHands. It has co
 
 **Deferred:** Playwright end-to-end tests (contract tests use FastAPI's TestClient); the Fix-It mode (SWE-bench subset); the OpenHands adapter seat; React front ends (apps are FastAPI, with HTML pages where the spec asks).
 
+**Found by a real run, fixed in the runtime:** the first `qwen3:8b` AppBench run (Todo API, chain) wrote no files and scored 0.00. Its `app.py` arrived in a `TOOL_CALL` whose JSON string held real newlines, which the line-based parser dropped, and another call crashed on an argument the tool does not take. Multi-line tool calls and stray arguments are now handled for every domain (`tests/test_tool_robustness.py`). Text tool calls remain fragile for code; native Gemini function calling (§17.2) is the structural fix.
+
 **Next: Phase 5 (Finance: live US-equity desk on a paper broker, Crisis Replay).**
