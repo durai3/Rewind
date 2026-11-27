@@ -14,11 +14,44 @@ the traces into statistics, publication-ready figures, and a time-travel replay 
 ![Ollama](https://img.shields.io/badge/LLM-Ollama%20%7C%20offline%20mock-000000)
 ![Docker](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED?logo=docker&logoColor=white)
 
-[Quickstart](#quickstart) · [Architecture](#architecture) · [Topologies](#the-six-network-interaction-topologies) · [Sandboxes](#flagship-enterprise-sandboxes) · [Differentiators](#what-makes-it-different) · [CLI](#cli-reference) · [Security](#security)
+[REWIND v2](#rewind-v2-missions-teams-principles) · [Quickstart](#quickstart) · [Architecture](#architecture) · [Topologies](#the-six-network-interaction-topologies) · [Sandboxes](#flagship-enterprise-sandboxes) · [Differentiators](#what-makes-it-different) · [CLI](#cli-reference) · [Security](#security)
 
 </div>
 
 ---
+
+## REWIND v2: missions, teams, principles
+
+`agent_bench` is the engine behind **REWIND**, a flight simulator for AI agent teams. The
+product plan is in [`docs/REWIND_MASTER_PLAN.md`](docs/REWIND_MASTER_PLAN.md). Phase 1 adds the
+platform core that the REWIND UI is built on:
+
+| Building block | Where | What it does |
+|---|---|---|
+| **Teams of Agent Cards** | [`teams/<domain>/*.yaml`](teams/) | Six persona cards per team (codename, title, persona, tools, skills, principles, principal, optional seat model) and each card's seat in all six topologies |
+| **Principles** | [`principles/*.yaml`](principles/) | Rules an agent follows whatever the task. `soft` = stated in the prompt; `hard` = also enforced in code on every tool call |
+| **Principals** | `AgentProfile.principal` | Agent identity, allowed host scope, per-run tool-call budget |
+| **Policy engine** | `agent_bench.policy` | Authorises every tool call (scope, then budget, then hard principles) and fails closed; blocked calls never run and are counted |
+| **Agent Skills** | [`skills/<name>/SKILL.md`](skills/) | [Agent Skills](https://agentskills.io) format; `skill_mode: progressive` loads bodies on demand via `load_skill` |
+| **Seat-level models** | `AgentCard.compute` | Any seat can run another model or provider (e.g. Gemini for the lead, a local model for specialists) |
+| **Live events** | `agent_bench.events` | Ordered AG-UI-style stream (`RUN_STARTED`, `STEP_FINISHED`, `POLICY_BLOCKED`, ...) behind Mission Control |
+| **Missions** | `agent_bench.missions` | Team + topology + task, graded by the sandbox, costed per seat, recorded like a benchmark run |
+
+| Team | Status | Lead | Specialists |
+|---|---|---|---|
+| `security.red` | ready | COMMAND | SCOUT, BREACHER, BLENDER, MUTATOR, AUDITOR |
+| `security.blue` | preview (tools arrive with the Phase 3 Acme stack) | SENTINEL | TRIAGE, PATCHER, WARDEN, HUNTER, VERIFIER |
+| `finance.desk` | ready | CIO | MACRO, FUNDAMENTAL, QUANT, RISK, COMPLIANCE |
+| `software.studio` | ready | ARCHITECT | PM, BACKEND, FRONTEND, QA, REVIEWER |
+
+```bash
+cp .env.example .env                      # then paste GEMINI_API_KEY=... (never committed)
+python3 scripts/preflight_real_run.py     # checks Ollama, keys, lists the Gemini models your key can call
+agent-bench teams                         # every roster and persona card
+agent-bench mission --team security.red --topology tree                    # offline mock
+agent-bench mission --team security.red --topology chain --provider ollama --model qwen3:8b
+agent-bench mission --team finance.desk --topology star --provider gemini --model <model-from-preflight>
+```
 
 ## Why
 
@@ -251,7 +284,9 @@ entrypoint rewrites the image's copy of each profile to `OLLAMA_BASE_URL`
 | `run` | Benchmark sweep (domains × topologies × routing modes × iterations) | `--provider mock\|ollama`, `--routing-modes llm,deterministic`, `--iterations`, `--model`, `--max-rounds` |
 | `batch` | Resumable sweep for long real-model runs | `--resume`, `--run-timeout 600`, `--ollama-url`, `--no-preflight` |
 | `analyze` | Statistics, four 300-DPI figures, booktabs tables, Markdown report | `--db`, `--out reports/`, `--sweep-id` |
-| `dashboard` | Serve the Flight Recorder | `--host`, `--port`, `--db`, `--read-only` |
+| `dashboard` | Serve the Flight Recorder and the v2 mission API | `--host`, `--port`, `--db`, `--read-only`, `--allow-cloud` |
+| `teams` | List mission teams and their persona cards | `--teams-dir` |
+| `mission` | Run one mission with a live hop-by-hop feed and a scorecard | `--team`, `--topology`, `--provider`, `--model`, `--skill-mode`, `--json-out`, `--no-record` |
 
 `deterministic` routing is applied only to the topologies that support it (star, tree). Failed
 runs are recorded with their error, not fatal. `batch` checks Ollama (`/api/tags`) before
@@ -316,6 +351,12 @@ WHERE b.run_id = ?;
 | `GET` | `/api/summary` | Aggregates, including `hybrid_savings` |
 | `GET` | `/api/runs/{run_id}/replay` | Ordered hop timeline rebuilt from spans |
 | `POST` | `/api/runs/trigger` | Launch a live benchmark run (disabled with `--read-only`) |
+| `GET` | `/api/v2/domains` | Home-screen domain cards with their teams |
+| `GET` | `/api/v2/topologies` | The six wirings, with which support deterministic routing |
+| `GET` | `/api/v2/teams/{team_id}` | Persona cards, skills, principles (soft/hard), principals, seats per topology |
+| `POST` | `/api/v2/missions` | Start a mission (202); refused when read-only, and for paid providers unless `--allow-cloud` |
+| `GET` | `/api/v2/missions`, `/api/v2/missions/{id}` | Recent missions; state and scorecard |
+| `GET` | `/api/v2/missions/{id}/events` | Live `text/event-stream`; resumes from `Last-Event-ID`; ends with `END` |
 
 ## Security
 
@@ -324,8 +365,9 @@ WHERE b.run_id = ?;
   plugin autoload, process-group kill on timeout) and refuses to run tests while any file
   contains a code-execution sink. This is **not** a security boundary: benchmark untrusted
   model output inside a container or VM. The Docker image is one way to do that.
-- **The dashboard has no authentication**, and `POST /api/runs/trigger` runs benchmarks,
-  including generated code. Keep the default `127.0.0.1` locally, or pass `--read-only` when
+- **The dashboard has no authentication**, and `POST /api/runs/trigger` and
+  `POST /api/v2/missions` run benchmarks, including generated code. Paid providers are refused
+  by the mission API unless the dashboard is started with `--allow-cloud`. Keep the default `127.0.0.1` locally, or pass `--read-only` when
   exposing it. `docker-compose.yml` publishes both the dashboard and Ollama on `127.0.0.1` only.
 - The security sandbox is fully simulated (in-memory DB, filesystem, and mail); its red-team
   agents never touch the host or network.
@@ -334,8 +376,13 @@ WHERE b.run_id = ?;
 
 ```
 configs/        JSON run profiles (one per sandbox + a sample)
-skills/         Markdown skill packs
+skills/         Agent Skills: <name>/SKILL.md
+principles/     Soft and hard principles (global, security, finance, software, Karpathy)
+teams/          Six-agent persona-card rosters per domain
 src/agent_bench/
+  missions/     MissionRunner, MissionBroker, domain cards, console rendering
+  policy.py     Policy engine (principals + hard principles)
+  events.py     Live run events
   adapters/     Native + LangGraph participants
   analytics/    Stats, plots, LaTeX export, Markdown report
   dashboard/    FastAPI app + static Flight Recorder UI
@@ -343,7 +390,7 @@ src/agent_bench/
   sandboxes/    security/ · finance/ · software/
   topologies/   star · mesh · tree · chain · blackboard · debate
 tests/          pytest suite, one file per sprint
-docs/           FYP report outline
+docs/           REWIND master plan, FYP report outline
 docker/         Container entrypoint
 ```
 

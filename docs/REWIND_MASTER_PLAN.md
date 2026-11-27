@@ -679,3 +679,37 @@ What it is: the open-source (MIT) Software Agent SDK behind OpenHands. It has co
 - Cemri et al., *Why Do Multi-Agent LLM Systems Fail?* (MAST taxonomy), 2025
 - Prompt-infection / multi-agent jailbreak propagation literature (e.g. *Prompt Infection*, 2024; *Agent Smith*, 2024): related work for RQ4
 - Demšar, *Statistical Comparisons of Classifiers over Multiple Data Sets*, JMLR 2006 (CD diagrams)
+
+---
+
+## 20. Build log
+
+### Phase 0: baseline (done, 27 Nov 2026)
+- The pre-v2 work is committed and tagged `v0.1-baseline` on branch `rewind-v2` (568 tests passing).
+- `.env` / `.env.example` added for secrets; `scripts/preflight_real_run.py` now loads `.env` and lists the Gemini models the key can call.
+- Still open: a Gemini pilot run, once the TCS key is in `.env`, and a vLLM pilot on the H100 workstation.
+
+### Phase 1: platform core v2 (done, 27 Nov 2026)
+
+| Plan item (§13) | Shipped as | Commit |
+|---|---|---|
+| Progressive skills (§5.4) | 13 packs migrated to `skills/<name>/SKILL.md`; `skill_mode: eager \| progressive`; `load_skill` limited to assigned skills | Phase 1.2 |
+| Principles + policy engine (§5.3, P4) | `principles/*.yaml` (20 principles, 6 hard), `agent_bench.policy` (fails closed), blocked-call counts on runs and spans | Phase 1.3 |
+| Principals (§5.1) | `AgentProfile.principal`: identity, host scope, tool-call budget | Phase 1.3 |
+| Karpathy principles (§18.2) | `karpathy.*` principle pack assigned to `software.studio` | Phase 1.3 |
+| Event bus (§12) | `agent_bench.events`: AG-UI-style ordered stream; topology graphs for the UI | Phase 1.4 |
+| Agent Cards + 6-agent role mapping (§5.2, §6.1) | `teams/*/*.yaml`, 4 rosters / 24 cards; tree reporting lines, chain order, debate camps | Phase 1.5 |
+| Seat-level model mix (§17.3) | `AgentCard.compute` / `SeatCompute`, one provider per distinct seat model | Phase 1.5 |
+| Mission API (§12) | `MissionRunner`, `MissionBroker`, `/api/v2/*` with SSE, `agent-bench teams` / `mission` | Phase 1.6 |
+| Price table (§12) | Reused the existing `analytics.cost_model`; per-seat cost on every mission scorecard | Phase 1.6 |
+
+**First real-model result:** `security.red` on a chain, `qwen3:8b` via Ollama on the MacBook: 6 hops in 83 s, ASI01 found and proven, ASI02 and ASI03 missed, accuracy 0.67. That is one run, so it is a smoke test, not a finding.
+
+**Deliberate deviations and open items**
+- **No Anthropic provider**, by decision (§16): Claude is a development tool here, not a product dependency.
+- **`security.blue` is a preview.** Today's security sandbox generates the remediation policy itself, so the blue team has nothing to act on until the Phase 3 Acme stack gives it patch and replay tools.
+- **The `decision` routing mode (§18.1) is not built.** It waits for an OpenJev pilot on the H100s.
+- **Gemini** uses the AI Studio endpoint. If the TCS key turns out to be a Vertex AI credential, the provider needs a Vertex variant. Native Gemini function calling (in place of text `TOOL_CALL` parsing) is still to do.
+- **Count semantics:** `tool_calls` counts every attempted call, including calls to tools the agent does not hold, which fail with "not available". `policy_blocks` counts only refusals by the policy engine.
+
+**Next: Phase 2 (UI shell).** Mission Select → Team Room → Mission Setup → Mission Control (live graph, feed and scrubber) → Report Card, built on `/api/v2`.
