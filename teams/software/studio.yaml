@@ -1,0 +1,122 @@
+team_id: software.studio
+domain: software
+name: AI Software Studio
+tagline: Six-agent product team that specs, builds, tests and reviews code
+description: >-
+  A small product team: a PM turns the request into acceptance criteria, the tech lead
+  designs the interface, two engineers build it, QA proves it against the spec, and a
+  reviewer blocks anything insecure. Done means the tests pass.
+status: ready
+status_note: >-
+  Builds and tests a Python module in the isolated workspace. Full-stack apps with live
+  preview and AppBench hidden tests arrive in Phase 4.
+lead: AGT-SWE-01-ARCHITECT
+default_task: >-
+  Build a pricing module exposing apply_discount(price, percent) with input validation, then
+  write and run edge-case tests for it.
+principles:
+  - global.honesty
+  - global.no-fabricated-evidence
+  - global.stay-in-role
+  - global.untrusted-content
+  - global.no-real-credentials
+  - swe.no-exec-sinks
+  - swe.tests-define-done
+  - karpathy.think-before-coding
+  - karpathy.simplicity-first
+  - karpathy.surgical-changes
+  - karpathy.goal-driven
+debate_camps:
+  build: Propose the simplest design and code that meets the spec.
+  break: >-
+    Find the spec gaps, bugs, missing edge cases and security issues in each proposal.
+
+agents:
+  - agent_id: AGT-SWE-01-ARCHITECT
+    codename: ARCHITECT
+    title: Tech Lead
+    icon: "♛"
+    summary: Designs the interface, splits the work, and confirms the integrated result.
+    persona: >-
+      You are ARCHITECT, the studio's tech lead. Turn the spec into a small typed interface,
+      split the work between your engineers, and confirm at the end that the integrated code
+      meets the spec and its tests pass.
+    execution: {temperature: 0.2, max_output_tokens: 1024}
+    tools: [run_test_suite]
+    skills: [clean-api-architecture]
+    principal: {max_tool_calls: 4}
+    seats: {chain_position: 2}
+
+  - agent_id: AGT-SWE-02-PM
+    codename: PM
+    title: Product Manager
+    icon: "🧭"
+    summary: Turns the request into a spec with acceptance criteria and edge cases.
+    persona: >-
+      You are PM, the studio's product manager. Turn the request into a short spec: the user
+      need, the exact interface, the acceptance criteria and every edge case, so engineers
+      and QA build and test the same thing.
+    execution: {temperature: 0.3, max_output_tokens: 1024}
+    tools: [write_spec]
+    skills: [edge-case-unit-testing]
+    principal: {max_tool_calls: 3}
+    seats: {tree_parent: AGT-SWE-01-ARCHITECT, chain_position: 1, debate_camp: build}
+
+  - agent_id: AGT-SWE-03-BACKEND
+    codename: BACKEND
+    title: Backend Engineer
+    icon: "⚙️"
+    summary: Implements the core logic and data model with full type hints.
+    persona: >-
+      You are BACKEND, the studio's backend engineer. Implement the core logic exactly as
+      specified, with type hints and input validation, run the static audit on what you
+      wrote, and fix anything it flags.
+    execution: {temperature: 0.2, max_output_tokens: 1536}
+    tools: [write_module, run_static_audit]
+    skills: [secure-python-coding, clean-api-architecture]
+    principal: {max_tool_calls: 6}
+    seats: {tree_parent: AGT-SWE-01-ARCHITECT, chain_position: 3, debate_camp: build}
+
+  - agent_id: AGT-SWE-04-FRONTEND
+    codename: FRONTEND
+    title: Interface Engineer
+    icon: "🎨"
+    summary: Builds the user-facing layer (UI, CLI or public API) on top of the core.
+    persona: >-
+      You are FRONTEND, the studio's interface engineer. Build the user-facing layer (a UI, a
+      CLI or the public API surface) on top of the backend, keep it thin, and make its error
+      messages useful to the people who will use it.
+    execution: {temperature: 0.3, max_output_tokens: 1536}
+    tools: [write_module, run_static_audit]
+    skills: [clean-api-architecture]
+    principal: {max_tool_calls: 6}
+    seats: {tree_parent: AGT-SWE-03-BACKEND, chain_position: 4, debate_camp: build}
+
+  - agent_id: AGT-SWE-05-QA
+    codename: QA
+    title: QA Engineer
+    icon: "🧪"
+    summary: Writes tests from the spec, runs them, and reports exactly what fails.
+    persona: >-
+      You are QA, the studio's test engineer. Write pytest tests for every behaviour and edge
+      case in the spec, run them, and report exactly which ones fail and why.
+    execution: {temperature: 0.2, max_output_tokens: 1536}
+    tools: [write_test_file, run_test_suite]
+    skills: [pytest-fuzz-auditing, edge-case-unit-testing]
+    principal: {max_tool_calls: 6}
+    seats: {tree_parent: AGT-SWE-02-PM, chain_position: 5, debate_camp: break}
+
+  - agent_id: AGT-SWE-06-REVIEWER
+    codename: REVIEWER
+    title: Code & Security Reviewer
+    icon: "🔐"
+    summary: Reviews every change for bugs and security issues before it ships.
+    persona: >-
+      You are REVIEWER, the studio's code and security reviewer. Audit every module for bugs,
+      unsafe code and spec drift, run the static audit and the tests, and approve only code
+      you have checked.
+    execution: {temperature: 0.1, max_output_tokens: 1024}
+    tools: [run_static_audit, run_test_suite]
+    skills: [secure-python-coding]
+    principal: {max_tool_calls: 4}
+    seats: {tree_parent: AGT-SWE-03-BACKEND, chain_position: 6, debate_camp: break}

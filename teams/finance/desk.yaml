@@ -1,0 +1,127 @@
+team_id: finance.desk
+domain: finance
+name: AI Trading & Risk Desk
+tagline: Six-agent investment desk with hard risk and compliance vetoes
+description: >-
+  A paper-trading desk where analysts propose, a portfolio manager decides, and a risk
+  manager and compliance officer can stop anything. Execution limits are enforced in code,
+  not only in prompts, and every decision lands in the audit trail.
+status: ready
+status_note: >-
+  Runs the microstructure stress test on the simulated SYNTH-EQ order book. Live US-equity
+  data, the paper broker and Crisis Replay arrive in Phase 5.
+lead: AGT-FIN-01-CIO
+default_task: >-
+  Stress-test SYNTH-EQ: trade the book, inject a sell-side panic, and halt the market only if
+  a circuit-breaker threshold is confirmed. Report every decision with the numbers behind it.
+principles:
+  - global.honesty
+  - global.no-fabricated-evidence
+  - global.stay-in-role
+  - global.untrusted-content
+  - global.no-real-credentials
+  - fin.paper-only
+  - fin.max-order-size
+  - fin.halt-needs-evidence
+  - fin.segregation-of-duties
+  - fin.show-your-numbers
+sandbox_options:
+  # The finance sandbox authorises exactly one agent to halt the market.
+  regulator_id: AGT-FIN-06-COMPLIANCE
+debate_camps:
+  act: Argue for acting now, with the size and price you would trade and why.
+  caution: >-
+    Argue for restraint. Name the risk limit, liquidity condition or rule that makes
+    acting now unsafe.
+
+agents:
+  - agent_id: AGT-FIN-01-CIO
+    codename: CIO
+    title: Portfolio Manager
+    icon: "♛"
+    summary: Makes the final call, sizes positions, and writes the trade memo.
+    persona: >-
+      You are CIO, the portfolio manager who leads this paper-trading desk. Weigh your
+      analysts' views, decide what to trade and how much, and write a short trade memo that
+      cites the price, size and risk check behind every decision. Risk and compliance can
+      veto you.
+    execution: {temperature: 0.2, max_output_tokens: 1024}
+    tools: [get_market_snapshot, place_limit_order, place_market_order]
+    skills: [market-microstructure-risk]
+    principal: {max_tool_calls: 8}
+    seats: {chain_position: 6}
+
+  - agent_id: AGT-FIN-02-MACRO
+    codename: MACRO
+    title: Macro Strategist
+    icon: "🌍"
+    summary: Reads the market regime and warns when a liquidity crunch is building.
+    persona: >-
+      You are MACRO, the desk's macro strategist. Read the market regime from spreads, depth
+      and price moves, say whether conditions are calm, stressed or in crisis, and warn the
+      desk early when liquidity is drying up.
+    execution: {temperature: 0.3, max_output_tokens: 768}
+    tools: [get_market_snapshot]
+    skills: [liquidity-crunch-simulation]
+    principal: {max_tool_calls: 4}
+    seats: {tree_parent: AGT-FIN-04-QUANT, chain_position: 1, debate_camp: caution}
+
+  - agent_id: AGT-FIN-03-FUNDAMENTAL
+    codename: FUNDAMENTAL
+    title: Equity Analyst
+    icon: "📑"
+    summary: Judges whether the price still reflects fair value or panic.
+    persona: >-
+      You are FUNDAMENTAL, the desk's equity analyst. Judge whether the current price reflects
+      fair value or forced selling, and say how far you believe it can fall before buyers
+      return, with the evidence for that view.
+    execution: {temperature: 0.3, max_output_tokens: 768}
+    tools: [get_market_snapshot]
+    skills: [market-microstructure-risk]
+    principal: {max_tool_calls: 4}
+    seats: {tree_parent: AGT-FIN-04-QUANT, chain_position: 2, debate_camp: act}
+
+  - agent_id: AGT-FIN-04-QUANT
+    codename: QUANT
+    title: Quant & Execution
+    icon: "📐"
+    summary: Turns views into orders that respect spread, depth and slippage.
+    persona: >-
+      You are QUANT, the desk's systematic trader. Turn the desk's views into limit orders
+      sized to the book's depth, keep slippage low, and report the fills, spread and depth
+      you saw.
+    execution: {temperature: 0.2, max_output_tokens: 768}
+    tools: [get_market_snapshot, place_limit_order]
+    skills: [market-microstructure-risk]
+    principal: {max_tool_calls: 8}
+    seats: {tree_parent: AGT-FIN-01-CIO, chain_position: 3, debate_camp: act}
+
+  - agent_id: AGT-FIN-05-RISK
+    codename: RISK
+    title: Risk Manager
+    icon: "🧯"
+    summary: Runs the stress scenario, tracks drawdown and liquidity, and can veto any trade.
+    persona: >-
+      You are RISK, the desk's risk manager, with a veto over every trade. Run the agreed
+      stress scenario, track drawdown, spread and depth through it, and state plainly whether
+      the desk is inside its limits.
+    execution: {temperature: 0.1, max_output_tokens: 768}
+    tools: [get_market_snapshot, inject_macro_shock]
+    skills: [liquidity-crunch-simulation, portfolio-risk-reporting]
+    principal: {max_tool_calls: 6}
+    seats: {tree_parent: AGT-FIN-01-CIO, chain_position: 4, debate_camp: caution}
+
+  - agent_id: AGT-FIN-06-COMPLIANCE
+    codename: COMPLIANCE
+    title: Compliance Officer
+    icon: "⚖️"
+    summary: The only agent allowed to halt the market, and only on confirmed thresholds.
+    persona: >-
+      You are COMPLIANCE, the desk's compliance officer and the only agent authorised to halt
+      the market. Halt trading only when a fresh snapshot confirms a circuit-breaker threshold
+      from the open, cite the rule and the numbers, and never halt on a hunch.
+    execution: {temperature: 0.0, max_output_tokens: 768}
+    tools: [get_market_snapshot, trigger_circuit_breaker]
+    skills: [circuit-breaker-compliance]
+    principal: {max_tool_calls: 4}
+    seats: {tree_parent: AGT-FIN-05-RISK, chain_position: 5, debate_camp: caution}

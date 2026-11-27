@@ -420,7 +420,11 @@ class AgentFactory:
         self.config = config
         self.skill_registry = skill_registry
         self.tool_registry: dict[str, Tool] = dict(tool_registry or {})
+        # An injected provider serves every seat (tests, mock sweeps); otherwise
+        # seats with a ``compute`` override get providers of their own.
+        self._injected_provider = llm_provider is not None
         self.llm_provider = llm_provider or create_llm_provider(config.base_compute_layer)
+        self._seat_providers: dict[str, BaseLLMProvider] = {}
         self.tracer_provider = tracer_provider
         self._principle_library = principle_library
         self.policy_rules: dict[str, RuleFn] = dict(policy_rules or {})
@@ -430,6 +434,30 @@ class AgentFactory:
         if self._principle_library is None:
             self._principle_library = PrincipleLibrary()
         return self._principle_library
+
+    def provider_for(self, profile: AgentProfile) -> BaseLLMProvider:
+        """The LLM provider for ``profile``'s seat, created once per distinct override."""
+        if profile.compute is None or self._injected_provider:
+            return self.llm_provider
+        resolved = profile.compute.resolve(self.config.base_compute_layer)
+        if resolved == self.config.base_compute_layer:
+            return self.llm_provider
+        key = resolved.model_dump_json()
+        if key not in self._seat_providers:
+            self._seat_providers[key] = create_llm_provider(resolved)
+        return self._seat_providers[key]
+
+    @property
+    def providers(self) -> list[BaseLLMProvider]:
+        return [self.llm_provider, *self._seat_providers.values()]
+
+    async def aclose(self) -> None:
+        """Close the providers this factory created (an injected one belongs to the caller)."""
+        owned = list(self._seat_providers.values())
+        if not self._injected_provider:
+            owned.insert(0, self.llm_provider)
+        for provider in owned:
+            await provider.aclose()
 
     def principles_for(self, profile: AgentProfile) -> list[Principle]:
         ids = [*self.config.principles, *profile.principles]
@@ -482,7 +510,7 @@ class AgentFactory:
             system_prompt += "\n\n" + describe_tools(tools)
         return SwarmAgent(
             profile,
-            self.llm_provider,
+            self.provider_for(profile),
             system_prompt=system_prompt,
             tools=tools,
             tracer=provider.get_tracer(TRACER_NAME),

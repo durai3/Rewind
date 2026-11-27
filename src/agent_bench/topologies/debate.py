@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
+from opentelemetry.trace import Tracer
+
 from agent_bench.agent import Participant
+from agent_bench.config import FrameworkConfig, RoutingMode
 from agent_bench.topologies.base import (
     BROADCAST,
     CONSENSUS_MARKER,
@@ -27,6 +32,23 @@ class DebateTopology(BaseTopology):
     name = "debate"
     min_agents = 3
 
+    def __init__(
+        self,
+        agents: Mapping[str, Participant],
+        config: FrameworkConfig,
+        routing_mode: RoutingMode = "llm",
+        *,
+        stances: Mapping[str, str] | None = None,
+        tracer: Tracer | None = None,
+    ) -> None:
+        """``stances`` optionally gives debaters a side (e.g. propose vs challenge)."""
+        super().__init__(agents, config, routing_mode, tracer=tracer)
+        self.stances = dict(stances or {})
+        judge = next(iter(self.agents))
+        invalid = sorted(set(self.stances) - (set(self.agents) - {judge}))
+        if invalid:
+            raise ValueError(f"debate stances must name debaters, not {invalid}")
+
     def edges(self) -> list[tuple[str, str]]:
         judge, *debaters = self.agents
         return [(judge, d) for d in debaters] + [
@@ -39,13 +61,16 @@ class DebateTopology(BaseTopology):
         verdict = ""
 
         async def argue(debater: Participant, round_no: int) -> str:
+            stance = self.stances.get(debater.agent_id)
+            side = f"\n\nYour side in this debate: {stance}" if stance else ""
             if round_no == 1:
-                prompt, source = f"Task: {task}\n\nState your answer and your reasoning.", USER
+                prompt = f"Task: {task}{side}\n\nState your answer and your reasoning."
+                source = USER
             else:
                 others = [d.agent_id for d in debaters if d is not debater]
                 opposing = format_reports((oid, positions[oid]) for oid in others)
                 prompt = (
-                    f"Task: {task}\n\nYour previous position:\n{positions[debater.agent_id]}"
+                    f"Task: {task}{side}\n\nYour previous position:\n{positions[debater.agent_id]}"
                     f"\n\nOpposing positions:\n\n{opposing}\n\nJudge's feedback:\n{verdict}"
                     "\n\nCross-examine the opposing positions, then defend or revise your answer."
                 )

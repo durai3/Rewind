@@ -46,6 +46,30 @@ class ComputeConfig(_ConfigModel):
     max_token_budget_per_session: int = Field(default=500_000, gt=0)
 
 
+class SeatCompute(_ConfigModel):
+    """A per-agent model override: the seat-level model mix.
+
+    Unset fields inherit ``base_compute_layer``. Switching ``provider`` drops
+    the base's provider-specific fields (``base_url``, ``api_key_env``,
+    ``fallback_model``) unless this override sets them, so a Gemini seat in an
+    Ollama team never inherits the Ollama URL.
+    """
+
+    provider: ProviderName | None = None
+    primary_model: str | None = Field(default=None, min_length=1)
+    fallback_model: str | None = None
+    base_url: str | None = None
+    api_key_env: str | None = Field(default=None, pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")
+    think: bool | None = None
+
+    def resolve(self, base: ComputeConfig) -> ComputeConfig:
+        fields = base.model_dump()
+        if self.provider is not None and self.provider != base.provider:
+            fields.update(base_url=DEFAULT_OLLAMA_URL, api_key_env=None, fallback_model=None)
+        fields.update(self.model_dump(exclude_none=True))
+        return ComputeConfig(**fields)
+
+
 class AgentExecutionParams(_ConfigModel):
     temperature: float = Field(default=0.2, ge=0.0, le=2.0)
     max_output_tokens: int = Field(default=1024, gt=0)
@@ -77,6 +101,8 @@ class AgentProfile(_ConfigModel):
     # Principle ids (see agent_bench.principles), after FrameworkConfig.principles.
     principles: list[str] = Field(default_factory=list)
     principal: PrincipalConfig = Field(default_factory=PrincipalConfig)
+    # Seat-level model override; None runs on base_compute_layer.
+    compute: SeatCompute | None = None
 
     @property
     def identity(self) -> str:
