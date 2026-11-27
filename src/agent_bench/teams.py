@@ -39,6 +39,7 @@ from agent_bench.config import (
     TelemetryConfig,
     Topology,
 )
+from agent_bench.topologies import TopologyFactory
 from agent_bench.topologies.tree import validated_tree
 
 DEFAULT_TEAMS_DIR = "teams"
@@ -204,6 +205,33 @@ class Team(_Model):
             agent_swarm_factory=[self.card(aid).to_profile() for aid in order],
             telemetry=telemetry or TelemetryConfig(enabled=False),
         )
+
+
+class _Seat:
+    """A participant that only occupies a seat, so a topology can report its graph."""
+
+    def __init__(self, agent_id: str, role: str) -> None:
+        self.agent_id = agent_id
+        self._role = role
+
+    @property
+    def role_description(self) -> str:
+        return self._role
+
+    async def act(self, message: str, sender_id: str = "SYSTEM", run_id: str = "default"):
+        raise RuntimeError("graph-only seat: it cannot act")
+
+
+def team_graph(team: Team, topology: Topology) -> dict[str, Any]:
+    """The communication graph ``topology`` gives ``team``, as the topology itself builds it.
+
+    This is the same ``graph()`` a live run announces in ``RUN_STARTED``, so the
+    setup preview can never drift from what will actually run.
+    """
+    arrangement = team.arrange(topology)
+    config = team.to_config(topology, ComputeConfig(primary_model="mock"))
+    seats = {aid: _Seat(aid, team.card(aid).title) for aid in arrangement.order}
+    return TopologyFactory.create(topology, seats, config, **arrangement.options).graph()
 
 
 class TeamLibrary:

@@ -33,6 +33,9 @@ from agent_bench.teams import TeamLibrary
 from agent_bench.topologies import TopologyFactory
 
 STATIC_DIR = Path(__file__).parent / "static"
+# The REWIND web app (built from web/ by `npm run build`) is served at "/"; the
+# original Flight Recorder page stays available at "/recorder".
+APP_DIR = STATIC_DIR / "app"
 
 # The trigger is unauthenticated and has no model override, so it never runs
 # paid cloud providers; use the CLI with --model for those.
@@ -93,6 +96,11 @@ def create_app(
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
+        built = APP_DIR / "index.html"
+        return FileResponse(built if built.is_file() else STATIC_DIR / "index.html")
+
+    @app.get("/recorder", include_in_schema=False)
+    def recorder() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
 
     @app.get("/api/health")

@@ -14,3 +14,6 @@ logs/
 *.db-shm
 *.db-wal
 .venv 2/
+
+# Web app dependencies (the built UI under src/agent_bench/dashboard/static/app is committed)
+web/node_modules/

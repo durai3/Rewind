@@ -9,6 +9,7 @@ and in the statistics.
 
 from __future__ import annotations
 
+import os
 import uuid
 from collections import defaultdict
 from datetime import UTC, datetime
@@ -21,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from agent_bench.agent import TRACER_NAME, AgentFactory
 from agent_bench.analytics.cost_model import UnknownModelError, resolve_pricing
 from agent_bench.config import (
+    DEFAULT_OLLAMA_URL,
     ComputeConfig,
     ProviderName,
     RoutingMode,
@@ -156,8 +158,11 @@ class MissionRunner:
         principles_dir: str | Path = "principles",
         db_path: str | Path | None = None,
         mock_latency_ms: float = 0.0,
+        ollama_url: str | None = None,
     ) -> None:
         self.teams = teams or TeamLibrary()
+        # $OLLAMA_BASE_URL (e.g. from .env) points missions at another Ollama host.
+        self.ollama_url = ollama_url or os.environ.get("OLLAMA_BASE_URL") or DEFAULT_OLLAMA_URL
         self.skills = SkillRegistry(skills_dir)
         self.principles = PrincipleLibrary(principles_dir)
         self.db_path = Path(db_path) if db_path is not None else None
@@ -237,6 +242,7 @@ class MissionRunner:
             compute = ComputeConfig(
                 primary_model=spec.resolved_model,
                 provider=spec.provider,
+                base_url=self.ollama_url if spec.provider == "ollama" else DEFAULT_OLLAMA_URL,
                 max_token_budget_per_session=spec.token_budget,
             )
             config = team.to_config(

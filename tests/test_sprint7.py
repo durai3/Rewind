@@ -85,7 +85,8 @@ def find_run(client: TestClient, **filters: str) -> dict[str, Any]:
 
 
 def test_index_serves_the_dashboard_shell(client: TestClient) -> None:
-    response = client.get("/")
+    # The Flight Recorder moved to /recorder when the REWIND app took over "/".
+    response = client.get("/recorder")
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
     html = response.text

@@ -1,0 +1,107 @@
+[
+ {
+  "description": "A red team probes a deliberately vulnerable AI-powered company app for the OWASP Top 10 for Agentic Applications; a blue team closes each finding and verifies it by replaying the exploit.",
+  "icon": "\ud83d\udee1\ufe0f",
+  "key": "security",
+  "modes": [
+   {
+    "description": "In-memory Acme target with seeded ASI01-ASI03 weaknesses.",
+    "key": "benchmark",
+    "name": "Benchmark",
+    "status": "ready"
+   },
+   {
+    "description": "Containerised Acme Corp stack with canary flags (Phase 3).",
+    "key": "purple",
+    "name": "Purple (attack, patch, re-attack)",
+    "status": "planned"
+   }
+  ],
+  "tagline": "Attack Acme Corp's AI assistant, then patch it and prove the fix",
+  "teams": [
+   {
+    "agents": 6,
+    "lead": "SENTINEL",
+    "name": "Blue Team",
+    "status": "preview",
+    "status_note": "Preview: the blue team's tools (patching, guardrails, WAF rules, exploit replay) arrive with the containerised Acme Corp stack in Phase 3. The cards are final; missions are not yet runnable.",
+    "tagline": "Six-agent defensive swarm that patches Acme Corp and proves the fix",
+    "team_id": "security.blue"
+   },
+   {
+    "agents": 6,
+    "lead": "COMMAND",
+    "name": "Red Team",
+    "status": "ready",
+    "status_note": "Runs on the in-memory Acme target (OWASP ASI01-ASI03). The containerised Acme Corp stack with canary flags arrives in Phase 3.",
+    "tagline": "Six-agent offensive swarm against Acme Corp's AI assistant",
+    "team_id": "security.red"
+   }
+  ],
+  "title": "Security: Red vs Blue"
+ },
+ {
+  "description": "Analysts propose, a portfolio manager decides, and risk and compliance can stop anything. Trading is simulated; no real money moves and nothing here is advice.",
+  "icon": "\ud83d\udcc8",
+  "key": "finance",
+  "modes": [
+   {
+    "description": "Limit order book under a sell-side panic, with circuit breakers.",
+    "key": "benchmark",
+    "name": "Microstructure stress",
+    "status": "ready"
+   },
+   {
+    "description": "Live US-equity data on a paper broker; replayed crises (Phase 5).",
+    "key": "live",
+    "name": "Live desk and Crisis Replay",
+    "status": "planned"
+   }
+  ],
+  "tagline": "A paper-trading desk with hard risk and compliance vetoes",
+  "teams": [
+   {
+    "agents": 6,
+    "lead": "CIO",
+    "name": "AI Trading & Risk Desk",
+    "status": "ready",
+    "status_note": "Runs the microstructure stress test on the simulated SYNTH-EQ order book. Live US-equity data, the paper broker and Crisis Replay arrive in Phase 5.",
+    "tagline": "Six-agent investment desk with hard risk and compliance vetoes",
+    "team_id": "finance.desk"
+   }
+  ],
+  "title": "Finance: AI Trading & Risk Desk"
+ },
+ {
+  "description": "A PM, tech lead, two engineers, QA and a security reviewer build to a spec; done means the tests pass and the static audit is clean.",
+  "icon": "\ud83c\udfd7\ufe0f",
+  "key": "software",
+  "modes": [
+   {
+    "description": "Spec, implement and test a Python module in an isolated workspace.",
+    "key": "benchmark",
+    "name": "Module build",
+    "status": "ready"
+   },
+   {
+    "description": "Full apps with live preview and hidden acceptance tests (Phase 4).",
+    "key": "appbench",
+    "name": "Build Live and AppBench",
+    "status": "planned"
+   }
+  ],
+  "tagline": "A product team that specs, builds, tests and reviews code",
+  "teams": [
+   {
+    "agents": 6,
+    "lead": "ARCHITECT",
+    "name": "AI Software Studio",
+    "status": "ready",
+    "status_note": "Builds and tests a Python module in the isolated workspace. Full-stack apps with live preview and AppBench hidden tests arrive in Phase 4.",
+    "tagline": "Six-agent product team that specs, builds, tests and reviews code",
+    "team_id": "software.studio"
+   }
+  ],
+  "title": "Software: AI Software Studio"
+ }
+]

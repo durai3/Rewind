@@ -3,6 +3,7 @@ Mission Setup and Mission Control screens.
 
     GET  /api/v2/domains                  home-screen cards with their teams
     GET  /api/v2/topologies               the six wirings, for the picker
+    GET  /api/v2/providers                which model providers are usable right now
     GET  /api/v2/teams/{team_id}          a team's persona cards and seats
     POST /api/v2/missions                 start a mission (202), unless read-only
     GET  /api/v2/missions                 recent missions
@@ -11,20 +12,28 @@ Mission Setup and Mission Control screens.
 
 The event stream honours ``Last-Event-ID`` (or ``?after=``), so a viewer that
 reconnects resumes where it left off; the final ``END`` event carries the
-mission's state. Paid cloud providers are refused unless the app was created
-with ``allow_cloud=True``, because the API has no authentication.
+mission's state. Paid providers (Gemini, or the OpenAI-compatible client
+pointed at OpenAI itself) are refused unless the app was created with
+``allow_cloud=True``, because the API has no authentication. A self-hosted
+vLLM endpoint set in ``$OPENAI_BASE_URL`` is not paid and needs no flag.
 """
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
 import json
+import os
+import time
 from collections.abc import AsyncIterator
 from typing import Any, get_args
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
-from agent_bench.config import Topology
+from agent_bench.config import DEFAULT_OLLAMA_URL, ProviderName, Topology
+from agent_bench.llm import DEFAULT_GEMINI_BASE_URL, LLMProviderError, list_gemini_models
 from agent_bench.missions import (
     DOMAINS,
     MissionBroker,
@@ -34,12 +43,23 @@ from agent_bench.missions import (
 )
 from agent_bench.missions.domains import TOPOLOGY_GUIDE
 from agent_bench.principles import Principle, PrincipleLibrary
+from agent_bench.runner.resilient_batch import check_ollama
 from agent_bench.skills import SkillRegistry
-from agent_bench.teams import Team, TeamLibrary
+from agent_bench.teams import Team, TeamLibrary, team_graph
 from agent_bench.topologies import TopologyFactory
 
-LOCAL_PROVIDERS = frozenset({"mock", "ollama"})
 HEARTBEAT_S = 15.0
+GEMINI_MODELS_TTL_S = 600.0
+
+
+def is_paid(provider: ProviderName) -> bool:
+    """Gemini always bills; ``openai`` bills unless $OPENAI_BASE_URL is a self-hosted server."""
+    if provider == "gemini":
+        return True
+    if provider == "openai":
+        host = urlsplit(os.environ.get("OPENAI_BASE_URL") or "").hostname or "api.openai.com"
+        return host.endswith("openai.com")
+    return False
 
 
 def _principle(p: Principle) -> dict[str, Any]:
@@ -96,7 +116,8 @@ def team_detail(team: Team, skills: SkillRegistry, principles: PrincipleLibrary)
             for card in team.agents
         ],
         "seats": {
-            topology: team.arrange(topology).model_dump() for topology in get_args(Topology)
+            topology: team.arrange(topology).model_dump() | {"graph": team_graph(team, topology)}
+            for topology in get_args(Topology)
         },
     }
 
@@ -116,6 +137,7 @@ def build_mission_router(
     allow_cloud: bool = False,
 ) -> APIRouter:
     router = APIRouter(prefix="/api/v2", tags=["missions"])
+    gemini_cache: dict[str, Any] = {}
 
     @router.get("/domains")
     def domains() -> list[dict[str, Any]]:
@@ -132,6 +154,48 @@ def build_mission_router(
             for g in TOPOLOGY_GUIDE
         ]
 
+    @router.get("/providers")
+    async def providers() -> dict[str, Any]:
+        """What the Mission Setup screen may offer, and why an option is unavailable."""
+        ollama_url = os.environ.get("OLLAMA_BASE_URL") or DEFAULT_OLLAMA_URL
+        ollama = await asyncio.to_thread(check_ollama, "probe", ollama_url, timeout=1.5)
+        gemini_key = os.environ.get("GEMINI_API_KEY") or ""
+        gemini: dict[str, Any] = {
+            "key_set": bool(gemini_key),
+            "allowed": allow_cloud,
+            "models": [],
+            "error": None,
+        }
+        if gemini_key:
+            cache_key = hashlib.sha256(gemini_key.encode()).hexdigest()
+            cached = gemini_cache.get(cache_key)
+            if cached and time.monotonic() - cached[0] < GEMINI_MODELS_TTL_S:
+                gemini["models"] = cached[1]
+            else:
+                try:
+                    models = await list_gemini_models(gemini_key, base_url=DEFAULT_GEMINI_BASE_URL)
+                    gemini_cache[cache_key] = (time.monotonic(), models)
+                    gemini["models"] = models
+                except LLMProviderError as exc:
+                    gemini["error"] = str(exc)
+        openai_url = os.environ.get("OPENAI_BASE_URL") or ""
+        return {
+            "mock": {"ready": True},
+            "ollama": {
+                "ready": ollama.reachable,
+                "base_url": ollama_url,
+                "models": ollama.available_models,
+                "error": None if ollama.reachable else ollama.explain(),
+            },
+            "gemini": gemini | {"ready": bool(gemini_key) and allow_cloud and not gemini["error"]},
+            "openai": {
+                "ready": bool(openai_url) and (allow_cloud or not is_paid("openai")),
+                "base_url": openai_url or None,
+                "paid": is_paid("openai"),
+            },
+            "allow_cloud": allow_cloud,
+        }
+
     @router.get("/teams/{team_id}")
     def team(team_id: str) -> dict[str, Any]:
         try:
@@ -144,7 +208,7 @@ def build_mission_router(
     async def start_mission(spec: MissionSpec) -> dict[str, Any]:
         if read_only:
             raise HTTPException(status_code=403, detail="dashboard is running read-only")
-        if spec.provider not in LOCAL_PROVIDERS and not allow_cloud:
+        if is_paid(spec.provider) and not allow_cloud:
             raise HTTPException(
                 status_code=403,
                 detail=(

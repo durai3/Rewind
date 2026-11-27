@@ -1,0 +1,301 @@
+import { useEffect, useMemo, useState } from "react";
+
+import { Shell } from "../components/Shell";
+import { type NodeMeta, TopologyGraph } from "../components/TopologyGraph";
+import { Notice, Skeleton } from "../components/ui";
+import { api } from "../lib/api";
+import { colorMap } from "../lib/colors";
+import { useAsync } from "../lib/hooks";
+import { href, navigate } from "../lib/router";
+import {
+  type Provider,
+  type Providers,
+  type RoutingMode,
+  type SkillMode,
+  type TeamDetail,
+  type Topology,
+  TOPOLOGIES,
+} from "../lib/types";
+
+const PROVIDER_LABEL: Record<Provider, string> = {
+  mock: "Mock (offline, scripted)",
+  ollama: "Ollama (this laptop)",
+  gemini: "Gemini (TCS key)",
+  openai: "vLLM / OpenAI-compatible (H100)",
+};
+
+function providerAvailability(p: Providers | null, provider: Provider): { ok: boolean; why: string } {
+  if (!p) return { ok: provider === "mock", why: "checking…" };
+  switch (provider) {
+    case "mock":
+      return { ok: true, why: "Scripted replies: tests the plumbing, not intelligence." };
+    case "ollama":
+      return p.ollama.ready
+        ? { ok: true, why: `Free and local at ${p.ollama.base_url}.` }
+        : { ok: false, why: p.ollama.error ?? "Ollama is not running (ollama serve)." };
+    case "gemini":
+      if (!p.gemini.key_set) return { ok: false, why: "Add GEMINI_API_KEY to .env and restart the dashboard." };
+      if (!p.gemini.allowed) return { ok: false, why: "Paid provider: restart with agent-bench dashboard --allow-cloud." };
+      return p.gemini.error ? { ok: false, why: p.gemini.error } : { ok: true, why: "Billed to the TCS Gemini key." };
+    case "openai":
+      return p.openai.ready
+        ? { ok: true, why: `Self-hosted endpoint ${p.openai.base_url}.` }
+        : { ok: false, why: "Set OPENAI_BASE_URL to the H100 vLLM server (in the office)." };
+  }
+}
+
+function modelsFor(p: Providers | null, provider: Provider): string[] {
+  if (provider === "mock") return ["mock"];
+  if (provider === "ollama") return p?.ollama.models ?? [];
+  if (provider === "gemini") return p?.gemini.models ?? [];
+  return [];
+}
+
+function preferredModel(provider: Provider, models: string[]): string {
+  if (provider === "ollama") return models.find((m) => m.startsWith("qwen3:8b")) ?? models[0] ?? "qwen3:8b";
+  if (provider === "gemini") return models.find((m) => m.includes("flash") && !m.includes("lite")) ?? models[0] ?? "";
+  return models[0] ?? "";
+}
+
+export function Setup({ teamId, initialTopology }: { teamId: string; initialTopology: Topology | null }) {
+  const team = useAsync(() => api.team(teamId), [teamId]);
+  const guides = useAsync(api.topologies, []);
+  const providers = useAsync(api.providers, []);
+
+  const [topology, setTopology] = useState<Topology>(initialTopology ?? "star");
+  const [routing, setRouting] = useState<RoutingMode>("llm");
+  const [provider, setProvider] = useState<Provider>("mock");
+  const [model, setModel] = useState("mock");
+  const [skillMode, setSkillMode] = useState<SkillMode | null>(null);
+  const [rounds, setRounds] = useState(2);
+  const [task, setTask] = useState("");
+  const [launching, setLaunching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const t: TeamDetail | null = team.data;
+  useEffect(() => {
+    if (t && !task) setTask(t.default_task);
+  }, [t, task]);
+  useEffect(() => {
+    // Default to the best free provider that is actually up.
+    if (providers.data?.ollama.ready && provider === "mock") {
+      setProvider("ollama");
+      setModel(preferredModel("ollama", providers.data.ollama.models));
+    }
+    // Only on first load of provider status.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [providers.data]);
+
+  const guide = guides.data?.find((g) => g.key === topology);
+  const deterministicOk = guide?.supports_deterministic ?? false;
+  useEffect(() => {
+    if (!deterministicOk && routing === "deterministic") setRouting("llm");
+  }, [deterministicOk, routing]);
+
+  const meta = useMemo<Record<string, NodeMeta>>(() => {
+    if (!t) return {};
+    const colors = colorMap(t.agents.map((a) => a.agent_id));
+    return Object.fromEntries(
+      t.agents.map((a) => [a.agent_id, { codename: a.codename, icon: a.icon, color: colors[a.agent_id] ?? "" }]),
+    );
+  }, [t]);
+
+  const availability = providerAvailability(providers.data, provider);
+  const models = modelsFor(providers.data, provider);
+
+  async function launch() {
+    if (!t) return;
+    setLaunching(true);
+    setError(null);
+    try {
+      const started = await api.startMission({
+        team_id: t.team_id,
+        topology,
+        routing_mode: routing,
+        provider,
+        model: provider === "mock" ? null : model || null,
+        task: task.trim() && task.trim() !== t.default_task ? task.trim() : null,
+        skill_mode: skillMode,
+        max_rounds: rounds,
+      });
+      navigate(href("mission", started.mission_id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setLaunching(false);
+    }
+  }
+
+  return (
+    <Shell
+      crumbs={[
+        { label: t?.name ?? teamId, to: href("team", teamId) },
+        { label: "Mission setup" },
+      ]}
+    >
+      {team.error && <Notice tone="error">{team.error}</Notice>}
+      {!t && !team.error && <Skeleton height={480} />}
+      {t && (
+        <>
+          <section className="stack" style={{ gap: 6 }}>
+            <span className="eyebrow">Mission setup · {t.name}</span>
+            <h1>How should this team communicate?</h1>
+            <p className="secondary">
+              Same six agents, same tools, same principles. Only the wiring changes, which is what makes the comparison fair.
+            </p>
+          </section>
+
+          <div className="setup-grid">
+            <div className="stack" style={{ gap: 20 }}>
+              <div className="topology-grid" role="group" aria-label="Topology">
+                {TOPOLOGIES.map((key) => {
+                  const g = guides.data?.find((x) => x.key === key);
+                  const seats = t.seats[key];
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className="topology-tile"
+                      aria-pressed={topology === key}
+                      onClick={() => setTopology(key)}
+                    >
+                      <div className="mini">
+                        <TopologyGraph topology={key} graph={seats.graph} meta={meta} stances={seats.options.stances} mini />
+                      </div>
+                      <strong>{g?.name ?? key}</strong>
+                      <small>
+                        {g?.pattern} · {seats.graph.edges.length} links
+                      </small>
+                    </button>
+                  );
+                })}
+                <button type="button" className="topology-tile" disabled aria-pressed={false} title="Arrives in Phase 6">
+                  <div className="mini" style={{ display: "grid", placeItems: "center", fontSize: 32 }} aria-hidden="true">
+                    ✨
+                  </div>
+                  <strong>Auto</strong>
+                  <small>Tournament or Advisor picks the topology (Phase 6)</small>
+                </button>
+              </div>
+
+              <section className="panel">
+                <div className="panel-head">
+                  <h2>{guide?.name ?? topology}</h2>
+                  <p>{guide?.summary}</p>
+                </div>
+                <div style={{ height: 420, padding: "4px 12px 12px" }}>
+                  <TopologyGraph
+                    topology={topology}
+                    graph={t.seats[topology].graph}
+                    meta={meta}
+                    stances={t.seats[topology].options.stances}
+                    label={`${guide?.name ?? topology} preview for ${t.name}`}
+                  />
+                </div>
+              </section>
+            </div>
+
+            <aside className="panel panel-pad setup-side">
+              <label className="field">
+                <span>Routing</span>
+                <div className="segmented">
+                  <button type="button" aria-pressed={routing === "llm"} onClick={() => setRouting("llm")}>
+                    LLM coordinator
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={routing === "deterministic"}
+                    disabled={!deterministicOk}
+                    onClick={() => setRouting("deterministic")}
+                  >
+                    Deterministic
+                  </button>
+                </div>
+                <small>
+                  {deterministicOk
+                    ? "Deterministic: the lead fans out and merges in code, spending zero coordination tokens."
+                    : "Deterministic routing applies to star and tree only."}
+                </small>
+              </label>
+
+              <label className="field">
+                <span>Model provider</span>
+                <select
+                  value={provider}
+                  onChange={(e) => {
+                    const next = e.target.value as Provider;
+                    setProvider(next);
+                    setModel(next === "mock" ? "mock" : preferredModel(next, modelsFor(providers.data, next)));
+                  }}
+                >
+                  {(Object.keys(PROVIDER_LABEL) as Provider[]).map((p) => (
+                    <option key={p} value={p}>
+                      {PROVIDER_LABEL[p]}
+                      {providerAvailability(providers.data, p).ok ? "" : " (unavailable)"}
+                    </option>
+                  ))}
+                </select>
+                <small style={{ color: availability.ok ? undefined : "var(--critical-text)" }}>{availability.why}</small>
+              </label>
+
+              {provider !== "mock" && (
+                <label className="field">
+                  <span>Model</span>
+                  {models.length ? (
+                    <select value={model} onChange={(e) => setModel(e.target.value)}>
+                      {models.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input type="text" value={model} onChange={(e) => setModel(e.target.value)} placeholder="model name" />
+                  )}
+                </label>
+              )}
+
+              <label className="field">
+                <span>Skills</span>
+                <div className="segmented">
+                  {(["eager", "progressive"] as SkillMode[]).map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={(skillMode ?? t.skill_mode) === m}
+                      onClick={() => setSkillMode(m === t.skill_mode ? null : m)}
+                    >
+                      {m === "eager" ? "In every prompt" : "Load on demand"}
+                    </button>
+                  ))}
+                </div>
+              </label>
+
+              <label className="field">
+                <span>
+                  Rounds: <span className="num">{rounds}</span>
+                </span>
+                <input type="range" min={1} max={6} value={rounds} onChange={(e) => setRounds(Number(e.target.value))} />
+                <small>Upper bound for mesh, blackboard and debate; star, tree and chain use one pass.</small>
+              </label>
+
+              <label className="field">
+                <span>Task</span>
+                <textarea value={task} onChange={(e) => setTask(e.target.value)} maxLength={4000} rows={5} />
+              </label>
+
+              {error && <Notice tone="error">{error}</Notice>}
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={launch}
+                disabled={launching || !availability.ok || (provider !== "mock" && !model)}
+              >
+                {launching ? "Launching…" : `▶ Launch ${guide?.name ?? topology} mission`}
+              </button>
+            </aside>
+          </div>
+        </>
+      )}
+    </Shell>
+  );
+}

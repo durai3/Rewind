@@ -1,0 +1,44 @@
+[
+ {
+  "key": "star",
+  "name": "Star",
+  "pattern": "Centralised command",
+  "summary": "The lead briefs every specialist; specialists report only to the lead.",
+  "supports_deterministic": true
+ },
+ {
+  "key": "tree",
+  "name": "Tree",
+  "pattern": "Hierarchy",
+  "summary": "The lead delegates to track leads, who delegate to specialists.",
+  "supports_deterministic": true
+ },
+ {
+  "key": "mesh",
+  "name": "Mesh",
+  "pattern": "Peer-to-peer",
+  "summary": "Everyone hears everyone each round until they agree; costly but thorough.",
+  "supports_deterministic": false
+ },
+ {
+  "key": "chain",
+  "name": "Chain",
+  "pattern": "Assembly line",
+  "summary": "Each agent builds on the previous one's output, in one pass.",
+  "supports_deterministic": false
+ },
+ {
+  "key": "blackboard",
+  "name": "Blackboard",
+  "pattern": "Shared workspace",
+  "summary": "Agents never talk directly; they read and add to a shared board.",
+  "supports_deterministic": false
+ },
+ {
+  "key": "debate",
+  "name": "Debate",
+  "pattern": "Adversarial review",
+  "summary": "Two camps cross-examine each other and the lead judges.",
+  "supports_deterministic": false
+ }
+]

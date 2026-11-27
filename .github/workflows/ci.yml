@@ -31,3 +31,34 @@ jobs:
 
       - name: Run tests
         run: pytest -v
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      # The built UI is committed so `pip install` ships it; fail if it is stale.
+      - name: Build and check the committed bundle is current
+        run: |
+          npm run build
+          git diff --exit-code -- ../src/agent_bench/dashboard/static/app
+          test -z "$(git status --porcelain -- ../src/agent_bench/dashboard/static/app)"

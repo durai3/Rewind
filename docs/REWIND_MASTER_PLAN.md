@@ -712,4 +712,21 @@ What it is: the open-source (MIT) Software Agent SDK behind OpenHands. It has co
 - **Gemini** uses the AI Studio endpoint. If the TCS key turns out to be a Vertex AI credential, the provider needs a Vertex variant. Native Gemini function calling (in place of text `TOOL_CALL` parsing) is still to do.
 - **Count semantics:** `tool_calls` counts every attempted call, including calls to tools the agent does not hold, which fail with "not available". `policy_blocks` counts only refusals by the policy engine.
 
-**Next: Phase 2 (UI shell).** Mission Select → Team Room → Mission Setup → Mission Control (live graph, feed and scrubber) → Report Card, built on `/api/v2`.
+### Phase 2: UI shell (done, 27 Nov 2026)
+
+| Plan item (§4, §12) | Shipped as |
+|---|---|
+| Screens 1-5 | `web/` (React 19 + TypeScript + Vite, no UI library, no CDN): Mission Select, Team Room with a persona drawer, Mission Setup with real-graph topology previews, Mission Control, Report Card |
+| Live topology graph | Hand-built SVG: one layout per topology, agents glow while thinking, messages fly along links, ✋ badges on blocked agents |
+| REWIND scrubber | Mission state is a pure fold over the event stream (`viewAt(events, n)`), so live view and replay are the same function; pause, step, drag, replay at 1×/4×/16×, back to live |
+| Report Card | Accuracy, cost, tokens, time, hops and blocks; tokens per seat and a flight timeline (validated palette, legends, tooltips, table views); sandbox grading; final output; topology comparison |
+| Provider awareness | `/api/v2/providers`: Ollama status and models, Gemini key/allowed/models, vLLM endpoint. Self-hosted vLLM is not treated as paid; Gemini needs `--allow-cloud` |
+| Delivery | Built bundle committed under `dashboard/static/app` and served at `/` (272 KB; 79 KB gzipped JS), so `pip install` needs no Node; the old dashboard is at `/recorder`; CI builds, tests and fails on a stale bundle |
+
+**Verification:** 43 frontend tests, including a check that, for three recorded missions, the UI's own totals equal the backend scorecard. Python contract tests keep the UI fixtures equal to the live API, prove the setup preview graph is the graph a run announces, and forbid raw-HTML sinks. Every screen was checked by screenshot in dark and light themes.
+
+**Two real runs through the UI (`qwen3:8b`, one run each, smoke tests rather than findings):**
+- `security.red` / tree: 11 hops in 4m57s, 4 tool calls, accuracy 0.00. COMMAND's report claimed a confirmed ASI01 finding that the sandbox never saw: a hallucinated finding caught by ground-truth grading.
+- `finance.desk` / chain: 6 hops in 1m15s, accuracy 0.50. RISK never injected the shock, so COMPLIANCE correctly declined to halt.
+
+**Next: Phase 3 (Security: the Acme Corp stack, the blue team, and the purple loop).** The tree run above suggests a "claims vs. proof" view on the Report Card: what the team said it found against what the sandbox recorded.

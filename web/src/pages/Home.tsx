@@ -1,0 +1,181 @@
+import { Shell } from "../components/Shell";
+import { Notice, Skeleton, StateBadge } from "../components/ui";
+import { api } from "../lib/api";
+import { fmtCount, fmtDuration, fmtScore, relativeTime } from "../lib/format";
+import { useAsync } from "../lib/hooks";
+import { href } from "../lib/router";
+import type { MissionSummary, Providers } from "../lib/types";
+
+function ProviderStrip({ providers }: { providers: Providers | null }) {
+  if (!providers) return null;
+  const items: { label: string; state: string; note: string }[] = [
+    { label: "Mock", state: "ready", note: "offline, scripted" },
+    {
+      label: "Ollama",
+      state: providers.ollama.ready ? "ready" : "error",
+      note: providers.ollama.ready ? `${providers.ollama.models.length} local models` : "not running",
+    },
+    {
+      label: "Gemini",
+      state: providers.gemini.ready ? "ready" : providers.gemini.key_set ? "preview" : "planned",
+      note: !providers.gemini.key_set
+        ? "add GEMINI_API_KEY to .env"
+        : !providers.gemini.allowed
+          ? "start the dashboard with --allow-cloud"
+          : (providers.gemini.error ?? `${providers.gemini.models.length} models`),
+    },
+  ];
+  if (providers.openai.base_url)
+    items.push({
+      label: "vLLM (H100)",
+      state: providers.openai.ready ? "ready" : "preview",
+      note: providers.openai.base_url,
+    });
+  return (
+    <div className="provider-strip" aria-label="Model providers">
+      <span className="muted" style={{ fontSize: 13 }}>
+        Models:
+      </span>
+      {items.map((i) => (
+        <span key={i.label} className="chip" title={i.note}>
+          <StateBadge state={i.state} label={i.label} />
+          <span className="muted">{i.note}</span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function RecentMissions({ missions }: { missions: MissionSummary[] }) {
+  if (!missions.length)
+    return (
+      <p className="muted" style={{ padding: "0 20px 20px" }}>
+        No missions yet in this session. Pick a team above to launch one.
+      </p>
+    );
+  return (
+    <div className="table-wrap">
+      <table className="data">
+        <thead>
+          <tr>
+            <th>Team</th>
+            <th>Topology</th>
+            <th>Model</th>
+            <th>State</th>
+            <th className="num">Accuracy</th>
+            <th className="num">Tokens</th>
+            <th className="num">Time</th>
+            <th>Started</th>
+          </tr>
+        </thead>
+        <tbody>
+          {missions.slice(0, 12).map((m) => (
+            <tr key={m.mission_id}>
+              <td>
+                <a href={href("mission", m.mission_id)}>{m.spec.team_id}</a>
+              </td>
+              <td>{m.spec.topology}</td>
+              <td className="mono">
+                {m.spec.provider}/{m.spec.model ?? "default"}
+              </td>
+              <td>
+                <StateBadge state={m.state} />
+              </td>
+              <td className="num">{fmtScore(m.accuracy_score)}</td>
+              <td className="num">{fmtCount(m.total_tokens)}</td>
+              <td className="num">{fmtDuration(m.duration_ms)}</td>
+              <td className="muted">{relativeTime(m.created_at)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Home() {
+  const domains = useAsync(api.domains, []);
+  const providers = useAsync(api.providers, []);
+  const missions = useAsync(api.missions, []);
+
+  return (
+    <Shell>
+      <section className="hero">
+        <span className="eyebrow">REWIND · flight simulator for AI agent teams</span>
+        <h1>Rehearse your AI team before it ships.</h1>
+        <p>
+          Pick a mission, meet the team, choose how the agents talk to each other, and watch them work on a sandboxed
+          copy of the real job. Every run is graded, costed and recorded, so you can rewind any message.
+        </p>
+        <div className="loop" aria-label="The REWIND loop">
+          <span>Rehearse</span>
+          <span>Measure</span>
+          <span>Recommend</span>
+          <span>Replay</span>
+          <span>Gate</span>
+        </div>
+        <ProviderStrip providers={providers.data} />
+      </section>
+
+      {domains.error && <Notice tone="error">Could not load missions: {domains.error}</Notice>}
+      <div className="domain-grid">
+        {domains.loading && !domains.data && [0, 1, 2].map((i) => <Skeleton key={i} height={330} />)}
+        {domains.data?.map((d) => {
+          // Runnable teams first; previews after.
+          const teams = [...d.teams].sort((a, b) => Number(b.status === "ready") - Number(a.status === "ready"));
+          const firstReady = teams.find((t) => t.status === "ready");
+          return (
+            <article key={d.key} className="panel domain-card">
+              <div className="domain-icon" aria-hidden="true">
+                {d.icon}
+              </div>
+              <div className="stack" style={{ gap: 6 }}>
+                <h2>{d.title}</h2>
+                <p className="secondary">{d.tagline}</p>
+              </div>
+              <div className="teams">
+                {teams.map((t) => (
+                  <a key={t.team_id} className="team-link" href={href("team", t.team_id)}>
+                    <span>
+                      <strong>{t.name}</strong>
+                      <span className="muted" style={{ fontSize: 13 }}>
+                        {" "}
+                        · {t.agents} agents · lead {t.lead}
+                      </span>
+                    </span>
+                    <StateBadge state={t.status} />
+                  </a>
+                ))}
+              </div>
+              <div className="modes">
+                {d.modes.map((m) => (
+                  <div key={m.key} className="mode" title={m.description}>
+                    <StateBadge state={m.status === "ready" ? "ready" : "planned"} label={m.status} />
+                    <span>
+                      <strong>{m.name}</strong> · {m.description}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {firstReady && (
+                <a className="btn btn-primary" href={href("team", firstReady.team_id)}>
+                  Meet the {firstReady.name} →
+                </a>
+              )}
+            </article>
+          );
+        })}
+      </div>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Recent missions</h2>
+          <p>Kept in memory by this dashboard; every run is also saved to the Flight Recorder.</p>
+        </div>
+        <div style={{ paddingTop: 8 }}>
+          {missions.data ? <RecentMissions missions={missions.data} /> : <Skeleton height={80} />}
+        </div>
+      </section>
+    </Shell>
+  );
+}

@@ -44,6 +44,24 @@ platform core that the REWIND UI is built on:
 | `finance.desk` | ready | CIO | MACRO, FUNDAMENTAL, QUANT, RISK, COMPLIANCE |
 | `software.studio` | ready | ARCHITECT | PM, BACKEND, FRONTEND, QA, REVIEWER |
 
+### The REWIND app
+
+```bash
+agent-bench dashboard                     # http://127.0.0.1:8000 → Mission Select
+agent-bench dashboard --allow-cloud       # also lets the UI launch Gemini missions (billed)
+```
+
+Five screens on `/api/v2`: **Mission Select** (domains, teams, which model providers are up) →
+**Team Room** (persona cards; click one for its persona, tools, skills, principles and principal)
+→ **Mission Setup** (pick a topology, previewed with the team's real graph, plus routing, model,
+skill mode and task) → **Mission Control** (live topology graph with messages in flight, feed with
+tool calls and ✋ policy blocks, metrics, and the REWIND scrubber to pause, step, drag and replay)
+→ **Report Card** (sandbox grade, cost and tokens per seat, flight timeline, final output,
+topology comparison). The original analytics dashboard is at `/recorder`. Frontend source and
+build notes: [`web/README.md`](web/README.md).
+
+### From the terminal
+
 ```bash
 cp .env.example .env                      # then paste GEMINI_API_KEY=... (never committed)
 python3 scripts/preflight_real_run.py     # checks Ollama, keys, lists the Gemini models your key can call
@@ -284,7 +302,7 @@ entrypoint rewrites the image's copy of each profile to `OLLAMA_BASE_URL`
 | `run` | Benchmark sweep (domains × topologies × routing modes × iterations) | `--provider mock\|ollama`, `--routing-modes llm,deterministic`, `--iterations`, `--model`, `--max-rounds` |
 | `batch` | Resumable sweep for long real-model runs | `--resume`, `--run-timeout 600`, `--ollama-url`, `--no-preflight` |
 | `analyze` | Statistics, four 300-DPI figures, booktabs tables, Markdown report | `--db`, `--out reports/`, `--sweep-id` |
-| `dashboard` | Serve the Flight Recorder and the v2 mission API | `--host`, `--port`, `--db`, `--read-only`, `--allow-cloud` |
+| `dashboard` | Serve the REWIND app (`/`), the Flight Recorder (`/recorder`) and the v2 mission API | `--host`, `--port`, `--db`, `--read-only`, `--allow-cloud` |
 | `teams` | List mission teams and their persona cards | `--teams-dir` |
 | `mission` | Run one mission with a live hop-by-hop feed and a scorecard | `--team`, `--topology`, `--provider`, `--model`, `--skill-mode`, `--json-out`, `--no-record` |
 
@@ -353,6 +371,7 @@ WHERE b.run_id = ?;
 | `POST` | `/api/runs/trigger` | Launch a live benchmark run (disabled with `--read-only`) |
 | `GET` | `/api/v2/domains` | Home-screen domain cards with their teams |
 | `GET` | `/api/v2/topologies` | The six wirings, with which support deterministic routing |
+| `GET` | `/api/v2/providers` | Which providers are usable now (Ollama up and its models, Gemini key set and allowed, vLLM endpoint) |
 | `GET` | `/api/v2/teams/{team_id}` | Persona cards, skills, principles (soft/hard), principals, seats per topology |
 | `POST` | `/api/v2/missions` | Start a mission (202); refused when read-only, and for paid providers unless `--allow-cloud` |
 | `GET` | `/api/v2/missions`, `/api/v2/missions/{id}` | Recent missions; state and scorecard |
@@ -390,6 +409,7 @@ src/agent_bench/
   sandboxes/    security/ · finance/ · software/
   topologies/   star · mesh · tree · chain · blackboard · debate
 tests/          pytest suite, one file per sprint
+web/            REWIND web app (React + TypeScript + Vite); built into dashboard/static/app
 docs/           REWIND master plan, FYP report outline
 docker/         Container entrypoint
 ```

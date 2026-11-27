@@ -1,0 +1,37 @@
+import { Home } from "./pages/Home";
+import { MissionControl } from "./pages/MissionControl";
+import { Report } from "./pages/Report";
+import { Setup } from "./pages/Setup";
+import { TeamRoom } from "./pages/TeamRoom";
+import { Shell } from "./components/Shell";
+import { Notice } from "./components/ui";
+import { useRoute } from "./lib/router";
+import { TOPOLOGIES, type Topology } from "./lib/types";
+
+// Routes:
+//   #/                         Mission Select
+//   #/team/<team_id>           Team Room
+//   #/team/<team_id>/setup     Mission Setup (?topology=tree preselects one)
+//   #/mission/<id>             Mission Control (live, then replay)
+//   #/mission/<id>/report      Report Card
+export function App() {
+  const { parts, query } = useRoute();
+  const [section, id, sub] = parts;
+
+  if (!section) return <Home />;
+  if (section === "team" && id && !sub) return <TeamRoom teamId={id} />;
+  if (section === "team" && id && sub === "setup") {
+    const wanted = query.get("topology");
+    const topology = TOPOLOGIES.includes(wanted as Topology) ? (wanted as Topology) : null;
+    return <Setup key={`${id}-${topology}`} teamId={id} initialTopology={topology} />;
+  }
+  if (section === "mission" && id && !sub) return <MissionControl key={id} missionId={id} />;
+  if (section === "mission" && id && sub === "report") return <Report key={id} missionId={id} />;
+  return (
+    <Shell>
+      <Notice tone="error">
+        There is no page at this address. <a href="#/">Back to Mission Select</a>
+      </Notice>
+    </Shell>
+  );
+}

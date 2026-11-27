@@ -1,0 +1,220 @@
+// The /api/v2 contract, mirrored from agent_bench.dashboard.missions_api and
+// agent_bench.missions. tests/test_ui_contract.py keeps the recorded fixtures
+// these types are tested against in step with the live backend.
+
+export type Topology = "star" | "tree" | "mesh" | "chain" | "blackboard" | "debate";
+export type RoutingMode = "llm" | "deterministic";
+export type SkillMode = "eager" | "progressive";
+export type Provider = "mock" | "ollama" | "openai" | "gemini";
+export type TeamStatus = "ready" | "preview";
+export type MissionState = "queued" | "running" | "finished" | "error";
+
+export const TOPOLOGIES: Topology[] = ["star", "tree", "mesh", "chain", "blackboard", "debate"];
+
+export interface DomainMode {
+  key: string;
+  name: string;
+  status: "ready" | "planned";
+  description: string;
+}
+
+export interface TeamSummary {
+  team_id: string;
+  name: string;
+  tagline: string;
+  status: TeamStatus;
+  status_note: string | null;
+  agents: number;
+  lead: string;
+}
+
+export interface DomainCard {
+  key: string;
+  title: string;
+  icon: string;
+  tagline: string;
+  description: string;
+  modes: DomainMode[];
+  teams: TeamSummary[];
+}
+
+export interface TopologyGuide {
+  key: Topology;
+  name: string;
+  pattern: string;
+  summary: string;
+  supports_deterministic: boolean;
+}
+
+export interface PrincipleView {
+  id: string;
+  statement: string;
+  enforcement: "soft" | "hard";
+  tier: "global" | "domain" | "agent";
+}
+
+export interface GraphNode {
+  id: string;
+  role: string;
+}
+
+export interface TopologyGraph {
+  nodes: GraphNode[];
+  edges: [string, string][];
+}
+
+export interface Seats {
+  order: string[];
+  options: { children?: Record<string, string[]>; stances?: Record<string, string> };
+  graph: TopologyGraph;
+}
+
+export interface AgentCardView {
+  agent_id: string;
+  codename: string;
+  title: string;
+  icon: string;
+  summary: string;
+  persona: string;
+  is_lead: boolean;
+  tools: string[];
+  skills: { name: string; description: string }[];
+  principles: PrincipleView[];
+  principal: { identity: string; scope: string[]; max_tool_calls: number | null };
+  execution: { temperature: number; max_output_tokens: number };
+  compute: Record<string, unknown> | null;
+  seats: { tree_parent?: string; chain_position?: number; debate_camp?: string };
+}
+
+// The detail view replaces the summary's agent count with the cards themselves.
+export interface TeamDetail extends Omit<TeamSummary, "agents"> {
+  domain: string;
+  description: string;
+  lead_id: string;
+  default_task: string;
+  skill_mode: SkillMode;
+  principles: PrincipleView[];
+  debate_camps: Record<string, string>;
+  agents: AgentCardView[];
+  seats: Record<Topology, Seats>;
+}
+
+export interface Providers {
+  mock: { ready: boolean };
+  ollama: { ready: boolean; base_url: string; models: string[]; error: string | null };
+  gemini: {
+    ready: boolean;
+    key_set: boolean;
+    allowed: boolean;
+    models: string[];
+    error: string | null;
+  };
+  openai: { ready: boolean; base_url: string | null; paid: boolean };
+  allow_cloud: boolean;
+}
+
+export interface MissionSpec {
+  team_id: string;
+  topology: Topology;
+  routing_mode: RoutingMode;
+  provider: Provider;
+  model?: string | null;
+  task?: string | null;
+  skill_mode?: SkillMode | null;
+  max_rounds: number;
+}
+
+export interface SeatCost {
+  agent_id: string;
+  model: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  usd: number | null;
+}
+
+export interface Scorecard {
+  mission_id: string;
+  run_id: string;
+  status: "ok" | "error";
+  error: string | null;
+  team_id: string;
+  domain: string;
+  topology: Topology;
+  routing_mode: RoutingMode;
+  skill_mode: SkillMode;
+  provider: Provider;
+  model: string;
+  task: string;
+  started_at: string;
+  duration_ms: number | null;
+  accuracy_score: number | null;
+  goal_achieved: boolean | null;
+  converged: boolean | null;
+  budget_exceeded: boolean | null;
+  total_hops: number;
+  prompt_tokens: number;
+  completion_tokens: number;
+  total_tokens: number;
+  tool_calls: number;
+  policy_blocks: number;
+  cost_usd: number | null;
+  unpriced_models: string[];
+  seat_costs: SeatCost[];
+  domain_metrics: Record<string, unknown>;
+  final_output: string;
+}
+
+export interface MissionSummary {
+  mission_id: string;
+  state: MissionState;
+  created_at: string;
+  spec: MissionSpec;
+  events: number;
+  error: string | null;
+  accuracy_score: number | null;
+  total_tokens: number | null;
+  duration_ms: number | null;
+}
+
+export interface MissionDetail extends MissionSummary {
+  scorecard: Scorecard | null;
+}
+
+export type EventType =
+  | "RUN_STARTED"
+  | "RUN_FINISHED"
+  | "RUN_ERROR"
+  | "STEP_STARTED"
+  | "STEP_FINISHED"
+  | "TOOL_CALL_RESULT"
+  | "POLICY_BLOCKED"
+  | "SKILL_LOADED"
+  | "MISSION_STARTED"
+  | "EVALUATION"
+  | "MISSION_FINISHED"
+  | "MISSION_ERROR";
+
+export const EVENT_TYPES: EventType[] = [
+  "RUN_STARTED",
+  "RUN_FINISHED",
+  "RUN_ERROR",
+  "STEP_STARTED",
+  "STEP_FINISHED",
+  "TOOL_CALL_RESULT",
+  "POLICY_BLOCKED",
+  "SKILL_LOADED",
+  "MISSION_STARTED",
+  "EVALUATION",
+  "MISSION_FINISHED",
+  "MISSION_ERROR",
+];
+
+export interface RunEvent {
+  seq: number;
+  type: EventType;
+  ts: string;
+  run_id: string | null;
+  agent_id: string | null;
+  // Payloads differ per type; missionState.ts reads them field by field.
+  data: Record<string, unknown>;
+}
