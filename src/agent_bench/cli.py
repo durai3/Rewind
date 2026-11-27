@@ -22,6 +22,10 @@
 
     python -m agent_bench.cli export-a2a --config configs/security_poc.json \\
         --out reports/a2a_cards/
+
+    python -m agent_bench.cli teams
+
+    python -m agent_bench.cli mission --team security.red --topology tree --provider mock
 """
 
 from __future__ import annotations
@@ -33,7 +37,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import get_args
 
-from agent_bench.config import ProviderName
+from agent_bench.config import ProviderName, SkillMode
 from agent_bench.env import load_env_file
 from agent_bench.runner.benchmark import (
     DOMAINS,
@@ -45,6 +49,7 @@ from agent_bench.runner.benchmark import (
 from agent_bench.runner.regression_gate import add_gate_arguments, run_gate
 
 PROVIDERS = get_args(ProviderName)
+SKILL_MODES = get_args(SkillMode)
 CLOUD_PROVIDERS = ("openai", "gemini")
 
 
@@ -90,8 +95,17 @@ def build_parser() -> argparse.ArgumentParser:
     dashboard.add_argument("--db", default="logs/telemetry_metrics.db")
     dashboard.add_argument("--config-dir", default="configs")
     dashboard.add_argument("--skills-dir", default="skills")
+    dashboard.add_argument("--teams-dir", default="teams")
+    dashboard.add_argument("--principles-dir", default="principles")
     dashboard.add_argument(
-        "--read-only", action="store_true", help="disable the live benchmark trigger endpoint"
+        "--read-only",
+        action="store_true",
+        help="disable the live benchmark trigger and mission endpoints",
+    )
+    dashboard.add_argument(
+        "--allow-cloud",
+        action="store_true",
+        help="let the (unauthenticated) mission API run paid providers such as gemini",
     )
 
     analyze = commands.add_parser(
@@ -140,6 +154,29 @@ def build_parser() -> argparse.ArgumentParser:
     )
     export_html.add_argument("--out", default="reports/executive_report.html")
     export_html.add_argument("--sweep-id", default=None, help="report on one sweep only")
+
+    teams = commands.add_parser("teams", help="list the mission teams and their persona cards")
+    teams.add_argument("--teams-dir", default="teams")
+
+    mission = commands.add_parser(
+        "mission", help="run one mission (team + topology) with a live hop-by-hop feed"
+    )
+    mission.add_argument("--team", required=True, help="team id, e.g. security.red")
+    mission.add_argument("--topology", choices=TOPOLOGIES, required=True)
+    mission.add_argument("--routing-mode", choices=ROUTING_MODES, default="llm")
+    mission.add_argument("--provider", choices=PROVIDERS, default="mock")
+    mission.add_argument("--model", default=None, help="required for openai and gemini")
+    mission.add_argument("--task", default=None, help="override the team's default task")
+    mission.add_argument("--skill-mode", choices=SKILL_MODES, default=None)
+    mission.add_argument("--max-rounds", type=int, default=2)
+    mission.add_argument("--db-path", default="logs/telemetry_metrics.db")
+    mission.add_argument("--no-record", action="store_true", help="do not write telemetry")
+    mission.add_argument("--teams-dir", default="teams")
+    mission.add_argument("--skills-dir", default="skills")
+    mission.add_argument("--principles-dir", default="principles")
+    mission.add_argument("--mock-latency-ms", type=float, default=0.0)
+    mission.add_argument("--quiet", action="store_true", help="print only the scorecard")
+    mission.add_argument("--json-out", default=None, help="also write the scorecard as JSON")
 
     export_a2a = commands.add_parser(
         "export-a2a", help="export each agent profile as an A2A Agent Card (agent.json)"
@@ -258,7 +295,13 @@ def dashboard_command(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
     app = create_app(
-        args.db, config_dir=args.config_dir, skills_dir=args.skills_dir, read_only=args.read_only
+        args.db,
+        config_dir=args.config_dir,
+        skills_dir=args.skills_dir,
+        teams_dir=args.teams_dir,
+        principles_dir=args.principles_dir,
+        read_only=args.read_only,
+        allow_cloud=args.allow_cloud,
     )
     print(f"Flight Recorder: http://{args.host}:{args.port}  (db: {args.db})", flush=True)
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
@@ -415,6 +458,67 @@ def export_a2a_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def teams_command(args: argparse.Namespace) -> int:
+    from agent_bench.missions.console import render_teams
+    from agent_bench.teams import TeamLibrary
+
+    try:
+        print(render_teams(TeamLibrary(args.teams_dir)), end="")
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def mission_command(args: argparse.Namespace) -> int:
+    from pydantic import ValidationError
+
+    from agent_bench.events import EventEmitter
+    from agent_bench.missions import MissionError, MissionRunner, MissionSpec
+    from agent_bench.missions.console import MissionPrinter, render_scorecard
+    from agent_bench.teams import TeamLibrary
+
+    try:
+        spec = MissionSpec(
+            team_id=args.team,
+            topology=args.topology,
+            routing_mode=args.routing_mode,
+            provider=args.provider,
+            model=args.model,
+            task=args.task,
+            skill_mode=args.skill_mode,
+            max_rounds=args.max_rounds,
+        )
+    except ValidationError as exc:
+        print(f"error: {exc.errors()[0]['msg']}", file=sys.stderr)
+        return 2
+    teams = TeamLibrary(args.teams_dir)
+    runner = MissionRunner(
+        teams=teams,
+        skills_dir=args.skills_dir,
+        principles_dir=args.principles_dir,
+        db_path=None if args.no_record else args.db_path,
+        mock_latency_ms=args.mock_latency_ms,
+    )
+    try:
+        team = runner.team_for(spec)
+    except MissionError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    print(f"REWIND mission: {team.name} ({team.team_id})")
+    print(f"  task: {spec.task or team.default_task}")
+    printer = MissionPrinter({c.agent_id: c.codename for c in team.agents}, quiet=args.quiet)
+    card = asyncio.run(runner.run(spec, emitter=EventEmitter(printer)))
+    print()
+    print(render_scorecard(card), end="")
+    if args.json_out:
+        out = Path(args.json_out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(card.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        print(f"  scorecard written to {out}")
+    return 0 if card.status == "ok" else 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     # Secrets (GEMINI_API_KEY, ...) come from ./.env; exported variables win.
     load_env_file(Path.cwd() / ".env")
@@ -433,6 +537,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return export_html_command(args)
     if args.command == "export-a2a":
         return export_a2a_command(args)
+    if args.command == "teams":
+        return teams_command(args)
+    if args.command == "mission":
+        return mission_command(args)
     return 2  # pragma: no cover - argparse enforces the subcommand
 
 

@@ -287,7 +287,9 @@ async def test_every_topology_runs_end_to_end(
         "prompt_tokens", "completion_tokens", "model", "tool_calls", "policy_blocks",
     }
     assert all(set(e) == hop_keys for e in result.transcript)
-    assert all(e["tokens"] == e["prompt_tokens"] + e["completion_tokens"] for e in result.transcript)
+    assert all(
+        e["tokens"] == e["prompt_tokens"] + e["completion_tokens"] for e in result.transcript
+    )
     assert result.total_tokens == result.total_prompt_tokens + result.total_completion_tokens
     assert result.total_tokens == sum(e["tokens"] for e in result.transcript)
     assert result.total_tool_calls == sum(e["tool_calls"] for e in result.transcript)

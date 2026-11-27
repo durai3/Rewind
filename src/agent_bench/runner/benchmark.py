@@ -139,6 +139,21 @@ class BenchmarkRecord(BaseModel):
         return row
 
 
+def ensure_schema(db_path: str | Path) -> None:
+    """Create ``benchmark_runs`` (and its indexes) in ``db_path`` if missing."""
+    with closing(sqlite3.connect(db_path)) as conn:
+        conn.executescript(_SCHEMA)
+
+
+def insert_record(db_path: str | Path, record: BenchmarkRecord) -> None:
+    """Append one run to ``benchmark_runs``; call :func:`ensure_schema` first."""
+    row = record.to_row()
+    columns = ", ".join(row)
+    placeholders = ", ".join(f":{key}" for key in row)
+    with closing(sqlite3.connect(db_path)) as conn, conn:
+        conn.execute(f"INSERT INTO benchmark_runs ({columns}) VALUES ({placeholders})", row)
+
+
 def native_agents(
     config: FrameworkConfig,
     sandbox: BaseSandbox,
@@ -376,15 +391,10 @@ class BenchmarkRunner:
         return native_agents(config, sandbox, llm, tracer_provider, skills_dir=self.skills_dir)
 
     def _ensure_schema(self) -> None:
-        with closing(sqlite3.connect(self.db_path)) as conn:
-            conn.executescript(_SCHEMA)
+        ensure_schema(self.db_path)
 
     def _insert(self, record: BenchmarkRecord) -> None:
-        row = record.to_row()
-        columns = ", ".join(row)
-        placeholders = ", ".join(f":{key}" for key in row)
-        with closing(sqlite3.connect(self.db_path)) as conn, conn:
-            conn.execute(f"INSERT INTO benchmark_runs ({columns}) VALUES ({placeholders})", row)
+        insert_record(self.db_path, record)
 
 
 def _check_choices(kind: str, values: Iterable[str], allowed: Iterable[str]) -> None:
@@ -433,5 +443,7 @@ __all__ = [
     "BenchmarkRecord",
     "BenchmarkRunner",
     "RunSpec",
+    "ensure_schema",
+    "insert_record",
     "native_agents",
 ]

@@ -1,13 +1,17 @@
 """FastAPI app for the Flight Recorder dashboard: REST API plus the static UI.
 
-The trigger endpoint runs benchmarks (and, in the software sandbox, executes
-pytest on generated code), and the API has no authentication. Serve it on
-localhost, or pass ``read_only=True`` when exposing it on a network.
+The trigger endpoint and the v2 mission API run benchmarks (and, in the
+software sandbox, execute pytest on generated code), and the API has no
+authentication. Serve it on localhost, or pass ``read_only=True`` when
+exposing it on a network. Missions are recorded in the same database as
+benchmark runs, so they appear in ``/api/runs`` and can be replayed.
 """
 
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Literal
 
@@ -18,9 +22,14 @@ from pydantic import BaseModel
 
 from agent_bench.analytics.trajectory import TrajectoryAnalyzer
 from agent_bench.config import RoutingMode, Topology
+from agent_bench.dashboard.missions_api import build_mission_router
 from agent_bench.dashboard.queries import DashboardStore
+from agent_bench.missions import MissionBroker, MissionRunner
+from agent_bench.principles import PrincipleLibrary
 from agent_bench.runner import BenchmarkRunner
 from agent_bench.runner.scenarios import Domain
+from agent_bench.skills import SkillRegistry
+from agent_bench.teams import TeamLibrary
 from agent_bench.topologies import TopologyFactory
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -44,11 +53,43 @@ def create_app(
     skills_dir: str | Path = "skills",
     max_rounds: int = 2,
     read_only: bool = False,
+    teams_dir: str | Path = "teams",
+    principles_dir: str | Path = "principles",
+    allow_cloud: bool = False,
+    mock_latency_ms: float = 150.0,
 ) -> FastAPI:
+    """``mock_latency_ms`` paces mock missions so Mission Control has something to watch."""
     store = DashboardStore(db_path)
     trigger_lock = asyncio.Lock()  # sandboxes are heavy; run live benchmarks one at a time
-    app = FastAPI(title="agent_bench Flight Recorder", version="0.1.0")
+    teams = TeamLibrary(teams_dir)
+    broker = MissionBroker(
+        MissionRunner(
+            teams=teams,
+            skills_dir=skills_dir,
+            principles_dir=principles_dir,
+            db_path=store.db_path,
+            mock_latency_ms=mock_latency_ms,
+        )
+    )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        yield
+        await broker.shutdown()
+
+    app = FastAPI(title="REWIND Flight Recorder", version="0.2.0", lifespan=lifespan)
     app.state.store = store
+    app.state.broker = broker
+    app.include_router(
+        build_mission_router(
+            broker,
+            teams=teams,
+            skills=SkillRegistry(skills_dir),
+            principles=PrincipleLibrary(principles_dir),
+            read_only=read_only,
+            allow_cloud=allow_cloud,
+        )
+    )
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
