@@ -1,7 +1,8 @@
 """Serve sandbox tools over the Model Context Protocol (MCP) as JSON-RPC 2.0.
 
 Pure Python + Pydantic, no MCP SDK: each tool's ``inputSchema`` is inferred
-from its type annotations, and the same Pydantic model validates the
+from its type annotations (by ``agent_bench.tool_schema``, which also feeds
+native function calling), and the same Pydantic model validates the
 ``arguments`` of every ``tools/call`` before the tool runs.
 """
 
@@ -14,11 +15,17 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, ValidationError, create_model
+from pydantic import BaseModel, ValidationError
 
 from agent_bench import __version__
-from agent_bench.agent import AGENT_ID_PARAM, Tool
 from agent_bench.sandboxes.base import BaseSandbox
+from agent_bench.tool_schema import (
+    AGENT_ID_PARAM,
+    Tool,
+    arguments_model,
+    input_schema,
+    tool_signature,
+)
 
 JSONRPC_VERSION = "2.0"
 MCP_PROTOCOL_VERSION = "2025-06-18"
@@ -26,46 +33,6 @@ MCP_PROTOCOL_VERSION = "2025-06-18"
 INVALID_REQUEST = -32600
 METHOD_NOT_FOUND = -32601
 INVALID_PARAMS = -32602
-
-_VARIADIC = (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
-
-
-def _signature(tool: Tool) -> inspect.Signature | None:
-    try:
-        try:
-            return inspect.signature(tool, eval_str=True)
-        except NameError:  # an annotation that cannot be resolved at runtime
-            return inspect.signature(tool)
-    except (TypeError, ValueError):
-        return None
-
-
-def _arguments_model(name: str, sig: inspect.Signature | None) -> type[BaseModel]:
-    """Pydantic model of a tool's MCP-visible parameters.
-
-    ``agent_id`` is hidden from clients and filled by the bridge, mirroring
-    SwarmAgent. Unannotated (or unresolvable) parameters accept any JSON value.
-    """
-    if sig is None:  # no introspectable signature: pass arguments through as-is
-        return create_model(f"{name}_arguments", __config__=ConfigDict(extra="allow"))
-    fields: dict[str, Any] = {}
-    for param in sig.parameters.values():
-        if param.name == AGENT_ID_PARAM or param.kind in _VARIADIC:
-            continue
-        annotation = param.annotation
-        if annotation is inspect.Parameter.empty or isinstance(annotation, str):
-            annotation = Any
-        default = ... if param.default is inspect.Parameter.empty else param.default
-        fields[param.name] = (annotation, default)
-    return create_model(f"{name}_arguments", __config__=ConfigDict(extra="forbid"), **fields)
-
-
-def _input_schema(model: type[BaseModel]) -> dict[str, Any]:
-    schema = model.model_json_schema()
-    schema.pop("title", None)
-    schema.setdefault("properties", {})
-    return schema
-
 
 def _to_text(result: Any) -> str:
     if isinstance(result, str):
@@ -145,8 +112,8 @@ class MCPToolBridge:
         self._models: dict[str, type[BaseModel]] = {}
         self._takes_agent_id: dict[str, bool] = {}
         for name, tool in self.tools.items():
-            sig = _signature(tool)
-            self._models[name] = _arguments_model(name, sig)
+            sig = tool_signature(tool)
+            self._models[name] = arguments_model(name, sig)
             self._takes_agent_id[name] = sig is not None and AGENT_ID_PARAM in sig.parameters
 
     @classmethod
@@ -160,7 +127,7 @@ class MCPToolBridge:
             {
                 "name": name,
                 "description": inspect.getdoc(tool) or "",
-                "inputSchema": _input_schema(self._models[name]),
+                "inputSchema": input_schema(self._models[name]),
             }
             for name, tool in self.tools.items()
         ]

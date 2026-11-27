@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import os
 from collections import Counter
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -15,6 +16,23 @@ RoutingMode = Literal["llm", "deterministic"]
 # eager: full skill bodies in every prompt; progressive: names + descriptions,
 # bodies fetched on demand with the load_skill tool (see agent_bench.skills).
 SkillMode = Literal["eager", "progressive"]
+# How agents call tools: "native" uses the provider's function-calling API,
+# "text" the TOOL_CALL line protocol, "auto" native whenever the provider
+# supports it (see agent_bench.agent.resolve_tool_calling).
+ToolCallingMode = Literal["auto", "native", "text"]
+# Overrides the "auto" default for configs that do not set tool_calling, so a
+# run built in code (missions, sweeps) can be switched without editing it.
+TOOL_CALLING_ENV = "REWIND_TOOL_CALLING"
+
+
+def default_tool_calling() -> ToolCallingMode:
+    """``$REWIND_TOOL_CALLING`` when set, else ``"auto"``; a bad value fails loudly."""
+    value = os.environ.get(TOOL_CALLING_ENV, "").strip().lower() or "auto"
+    if value not in get_args(ToolCallingMode):
+        raise ValueError(
+            f"${TOOL_CALLING_ENV}={value!r} is not one of {list(get_args(ToolCallingMode))}"
+        )
+    return cast(ToolCallingMode, value)
 
 
 class _ConfigModel(BaseModel):
@@ -43,6 +61,8 @@ class ComputeConfig(_ConfigModel):
     # counts against max_output_tokens and can leave the reply empty; false asks
     # them to answer directly. Set true to benchmark with reasoning on.
     think: bool = False
+    # A profile's explicit value always wins over $REWIND_TOOL_CALLING.
+    tool_calling: ToolCallingMode = Field(default_factory=default_tool_calling)
     max_token_budget_per_session: int = Field(default=500_000, gt=0)
 
 
@@ -61,6 +81,7 @@ class SeatCompute(_ConfigModel):
     base_url: str | None = None
     api_key_env: str | None = Field(default=None, pattern=r"^[A-Za-z_][A-Za-z0-9_]*$")
     think: bool | None = None
+    tool_calling: ToolCallingMode | None = None
 
     def resolve(self, base: ComputeConfig) -> ComputeConfig:
         fields = base.model_dump()
