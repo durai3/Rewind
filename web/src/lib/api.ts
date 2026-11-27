@@ -16,6 +16,14 @@ import type {
   TopologyGuide,
 } from "./types";
 import { EVENT_TYPES } from "./types";
+import {
+  parseAdvice,
+  parseInsights,
+  parseTournament,
+  parseTournamentSummary,
+  type Preset,
+  type TournamentRequest,
+} from "./auto";
 
 export class ApiError extends Error {
   constructor(
@@ -67,6 +75,19 @@ export const api = {
       method: "POST",
       body: JSON.stringify(spec),
     }),
+  tournaments: async () => (await request<unknown[]>("/api/v2/tournaments")).map(parseTournamentSummary),
+  tournament: async (id: string) => parseTournament(await request<unknown>(`/api/v2/tournaments/${encodeURIComponent(id)}`)),
+  startTournament: (spec: TournamentRequest) =>
+    request<{ tournament_id: string; state: string }>("/api/v2/tournaments", {
+      method: "POST",
+      body: JSON.stringify(spec),
+    }),
+  advisor: async (query: { team_id: string; scenario?: string | null; objective?: Preset; provider?: string; model?: string | null }) => {
+    const params = new URLSearchParams();
+    for (const [key, value] of Object.entries(query)) if (value) params.set(key, String(value));
+    return parseAdvice(await request<unknown>(`/api/v2/advisor?${params}`));
+  },
+  insights: async () => parseInsights(await request<unknown>("/api/v2/insights")),
   startMission: (spec: MissionSpec) =>
     request<{ mission_id: string; state: string; events_url: string }>("/api/v2/missions", {
       method: "POST",

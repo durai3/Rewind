@@ -1227,6 +1227,13 @@ table.data tbody tr:hover {
   }
   .topbar {
     padding: 10px 16px;
+    gap: 4px;
+  }
+  .topbar .btn-ghost {
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 13px;
+    white-space: nowrap;
   }
   .crumbs {
     display: none;

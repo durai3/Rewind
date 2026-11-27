@@ -12,6 +12,11 @@ Mission Setup and Mission Control screens.
     POST /api/v2/campaigns                start a purple campaign (202), unless read-only
     GET  /api/v2/campaigns                recent campaigns
     GET  /api/v2/campaigns/{id}           rounds so far, posture, weakness catalogue
+    POST /api/v2/tournaments              start an Auto tournament (202), unless read-only
+    GET  /api/v2/tournaments              recent tournaments
+    GET  /api/v2/tournaments/{id}         progress, results, Pareto set, tests, recommendation
+    GET  /api/v2/advisor                  a topology pick from history (?team_id=&scenario=)
+    GET  /api/v2/insights                 history per team x topology, latest tournaments
 
 The event stream honours ``Last-Event-ID`` (or ``?after=``), so a viewer that
 reconnects resumes where it left off; the final ``END`` event carries the
@@ -35,7 +40,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
-from agent_bench.config import DEFAULT_OLLAMA_URL, ProviderName, Topology
+from agent_bench.config import DEFAULT_OLLAMA_URL, ProviderName, RoutingMode, Topology
 from agent_bench.llm import (
     DEFAULT_GEMINI_BASE_URL,
     LLMProviderError,
@@ -47,6 +52,14 @@ from agent_bench.missions import (
     MissionError,
     MissionRecord,
     MissionSpec,
+)
+from agent_bench.missions.advisor import Advisor, insights, load_history
+from agent_bench.missions.auto import (
+    Objective,
+    Preset,
+    TournamentRecord,
+    Tournaments,
+    TournamentSpec,
 )
 from agent_bench.missions.domains import SEEDED_SANDBOXES, TOPOLOGY_GUIDE, scenarios
 from agent_bench.missions.finale import Finales, FinaleSpec, finale_view
@@ -67,13 +80,21 @@ def is_paid(provider: ProviderName) -> bool:
     if provider == "gemini":
         return True
     if provider == "openai":
-        host = urlsplit(os.environ.get("OPENAI_BASE_URL") or "").hostname or "api.openai.com"
+        host = (
+            urlsplit(os.environ.get("OPENAI_BASE_URL") or "").hostname
+            or "api.openai.com"
+        )
         return host.endswith("openai.com")
     return False
 
 
 def _principle(p: Principle) -> dict[str, Any]:
-    return {"id": p.id, "statement": p.statement, "enforcement": p.enforcement, "tier": p.tier}
+    return {
+        "id": p.id,
+        "statement": p.statement,
+        "enforcement": p.enforcement,
+        "tier": p.tier,
+    }
 
 
 def team_summary(team: Team) -> dict[str, Any]:
@@ -88,7 +109,9 @@ def team_summary(team: Team) -> dict[str, Any]:
     }
 
 
-def team_detail(team: Team, skills: SkillRegistry, principles: PrincipleLibrary) -> dict[str, Any]:
+def team_detail(
+    team: Team, skills: SkillRegistry, principles: PrincipleLibrary
+) -> dict[str, Any]:
     def skill(name: str) -> dict[str, str]:
         meta = skills.meta(name)
         return {"name": meta.name, "description": meta.description}
@@ -119,20 +142,26 @@ def team_detail(team: Team, skills: SkillRegistry, principles: PrincipleLibrary)
                 "is_lead": card.agent_id == team.lead,
                 "tools": card.tools,
                 "skills": [skill(name) for name in card.skills],
-                "principles": [_principle(p) for p in principles.resolve(card.principles)],
+                "principles": [
+                    _principle(p) for p in principles.resolve(card.principles)
+                ],
                 "principal": {
-                    "identity": card.principal.identity or f"rewind://agents/{card.agent_id}",
+                    "identity": card.principal.identity
+                    or f"rewind://agents/{card.agent_id}",
                     "scope": card.principal.scope,
                     "max_tool_calls": card.principal.max_tool_calls,
                 },
                 "execution": card.execution.model_dump(),
-                "compute": card.compute.model_dump(exclude_none=True) if card.compute else None,
+                "compute": card.compute.model_dump(exclude_none=True)
+                if card.compute
+                else None,
                 "seats": card.seats.model_dump(exclude_none=True),
             }
             for card in team.agents
         ],
         "seats": {
-            topology: team.arrange(topology).model_dump() | {"graph": team_graph(team, topology)}
+            topology: team.arrange(topology).model_dump()
+            | {"graph": team_graph(team, topology)}
             for topology in get_args(Topology)
         },
     }
@@ -154,11 +183,35 @@ def campaign_view(record: CampaignRecord) -> dict[str, Any]:
     }
 
 
+def tournament_view(record: TournamentRecord) -> dict[str, Any]:
+    """The full record plus a progress summary the tournament page polls."""
+    finalists = set(record.rounds[-1].topologies) if record.rounds else set()
+    progress = {}
+    for topology, reps in record.runs.items():
+        done = sum(r.state in ("finished", "error") for r in reps)
+        if not reps:
+            status = "waiting"
+        elif any(r.state in ("queued", "running") for r in reps):
+            status = "running"
+        elif topology in finalists:
+            status = "finalist" if record.state == "finished" else "advanced"
+        else:
+            status = "eliminated"
+        progress[topology] = {"missions": len(reps), "done": done, "status": status}
+    return record.model_dump(mode="json") | {
+        "mission_ids": record.mission_ids(),
+        "progress": progress,
+        "missions_planned": sum(record.schedule),
+        "missions_done": sum(p["done"] for p in progress.values()),
+    }
+
+
 def build_mission_router(
     broker: MissionBroker,
     *,
     campaigns: PurpleCampaigns | None = None,
     finales: Finales | None = None,
+    tournaments: Tournaments | None = None,
     teams: TeamLibrary,
     skills: SkillRegistry,
     principles: PrincipleLibrary,
@@ -169,11 +222,25 @@ def build_mission_router(
     gemini_cache: dict[str, Any] = {}
     purple = campaigns or PurpleCampaigns(broker)
     finale_runs = finales or Finales(broker)
+    advisor = Advisor(broker.runner.db_path, teams)
+    auto = tournaments or Tournaments(broker, advisor=advisor)
+
+    def _guard(provider: ProviderName) -> None:
+        if read_only:
+            raise HTTPException(
+                status_code=403, detail="dashboard is running read-only"
+            )
+        if is_paid(provider) and not allow_cloud:
+            raise HTTPException(
+                status_code=403,
+                detail=f"provider '{provider}' is paid; start the dashboard with --allow-cloud",
+            )
 
     @router.get("/domains")
     def domains() -> list[dict[str, Any]]:
         return [
-            card.model_dump() | {"teams": [team_summary(t) for t in teams.for_domain(key)]}
+            card.model_dump()
+            | {"teams": [team_summary(t) for t in teams.for_domain(key)]}
             for key, card in DOMAINS.items()
         ]
 
@@ -181,7 +248,11 @@ def build_mission_router(
     def topologies() -> list[dict[str, Any]]:
         return [
             g.model_dump()
-            | {"supports_deterministic": TopologyFactory.supports_routing(g.key, "deterministic")}
+            | {
+                "supports_deterministic": TopologyFactory.supports_routing(
+                    g.key, "deterministic"
+                )
+            }
             for g in TOPOLOGY_GUIDE
         ]
 
@@ -204,7 +275,9 @@ def build_mission_router(
                 gemini["models"] = cached[1]
             else:
                 try:
-                    models = await list_gemini_models(gemini_key, base_url=DEFAULT_GEMINI_BASE_URL)
+                    models = await list_gemini_models(
+                        gemini_key, base_url=DEFAULT_GEMINI_BASE_URL
+                    )
                     gemini_cache[cache_key] = (time.monotonic(), models)
                     gemini["models"] = models
                 except LLMProviderError as exc:
@@ -218,7 +291,8 @@ def build_mission_router(
                 "models": ollama.available_models,
                 "error": None if ollama.reachable else ollama.explain(),
             },
-            "gemini": gemini | {"ready": bool(gemini_key) and allow_cloud and not gemini["error"]},
+            "gemini": gemini
+            | {"ready": bool(gemini_key) and allow_cloud and not gemini["error"]},
             "openai": {
                 "ready": bool(openai_url) and (allow_cloud or not is_paid("openai")),
                 "base_url": openai_url or None,
@@ -238,7 +312,9 @@ def build_mission_router(
     @router.post("/missions", status_code=202)
     async def start_mission(spec: MissionSpec) -> dict[str, Any]:
         if read_only:
-            raise HTTPException(status_code=403, detail="dashboard is running read-only")
+            raise HTTPException(
+                status_code=403, detail="dashboard is running read-only"
+            )
         if is_paid(spec.provider) and not allow_cloud:
             raise HTTPException(
                 status_code=403,
@@ -263,7 +339,9 @@ def build_mission_router(
     @router.post("/campaigns", status_code=202)
     async def start_campaign(spec: PurpleSpec) -> dict[str, Any]:
         if read_only:
-            raise HTTPException(status_code=403, detail="dashboard is running read-only")
+            raise HTTPException(
+                status_code=403, detail="dashboard is running read-only"
+            )
         if is_paid(spec.provider) and not allow_cloud:
             raise HTTPException(
                 status_code=403,
@@ -280,13 +358,7 @@ def build_mission_router(
     @router.post("/finales", status_code=202)
     async def start_finale(spec: FinaleSpec) -> dict[str, Any]:
         """Build -> Break -> Fix: the studio builds, AppSec attacks the build, the studio fixes."""
-        if read_only:
-            raise HTTPException(status_code=403, detail="dashboard is running read-only")
-        if is_paid(spec.provider) and not allow_cloud:
-            raise HTTPException(
-                status_code=403,
-                detail=f"provider '{spec.provider}' is paid; start the dashboard with --allow-cloud",
-            )
+        _guard(spec.provider)
         try:
             record = finale_runs.submit(spec)
         except MissionError as exc:
@@ -327,6 +399,64 @@ def build_mission_router(
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc.args[0])) from None
 
+    @router.post("/tournaments", status_code=202)
+    async def start_tournament(spec: TournamentSpec) -> dict[str, Any]:
+        _guard(spec.provider)
+        try:
+            record = auto.submit(spec)
+        except MissionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from None
+        return {"tournament_id": record.tournament_id, "state": record.state}
+
+    @router.get("/tournaments")
+    def list_tournaments() -> list[dict[str, Any]]:
+        return [record.summary() for record in auto.list()]
+
+    @router.get("/tournaments/{tournament_id}")
+    def tournament(tournament_id: str) -> dict[str, Any]:
+        try:
+            record = auto.get(tournament_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc.args[0])) from None
+        auto.refresh(record)
+        return tournament_view(record)
+
+    @router.get("/advisor")
+    def advice(
+        team_id: str = Query(..., min_length=1),
+        scenario: str | None = Query(None, min_length=1, max_length=64),
+        objective: Preset = "balanced",
+        routing_mode: RoutingMode = "llm",
+        provider: ProviderName | None = None,
+        model: str | None = Query(None, min_length=1),
+    ) -> dict[str, Any]:
+        """The Advisor's pick from history; ``objective`` is a preset (custom needs weights)."""
+        if objective == "custom":
+            raise HTTPException(
+                status_code=400, detail="the advisor endpoint takes a preset"
+            )
+        try:
+            result = advisor.advise(
+                team_id,
+                scenario=scenario,
+                objective=Objective(preset=objective),
+                routing_mode=routing_mode,
+                provider=provider,
+                model=model,
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc.args[0])) from None
+        return result.model_dump(mode="json")
+
+    @router.get("/insights")
+    def history_insights() -> dict[str, Any]:
+        latest: dict[str, dict[str, Any]] = {}
+        for record in auto.list():  # newest first
+            latest.setdefault(record.spec.team_id, record.summary())
+        return insights(
+            load_history(broker.runner.db_path), teams, latest_tournaments=latest
+        )
+
     def _record(mission_id: str) -> MissionRecord:
         try:
             return broker.get(mission_id)
@@ -350,7 +480,9 @@ def build_mission_router(
             after = max(after, int(last_event_id))
 
         async def stream() -> AsyncIterator[str]:
-            async for event in broker.events(mission_id, after=after, heartbeat_s=HEARTBEAT_S):
+            async for event in broker.events(
+                mission_id, after=after, heartbeat_s=HEARTBEAT_S
+            ):
                 if event is None:
                     yield ": keep-alive\n\n"
                     continue

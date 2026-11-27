@@ -38,6 +38,9 @@ export function Shell({ crumbs = [], children }: { crumbs?: Crumb[]; children: R
           ))}
         </nav>
         <span className="topbar-spacer" />
+        <a className="btn btn-ghost" href={href("insights")} title="History per team and topology, and the Advisor's picks">
+          Insights
+        </a>
         <a className="btn btn-ghost" href="/recorder" title="Benchmark analytics and span-level replay">
           Flight Recorder
         </a>

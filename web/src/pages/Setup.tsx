@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { type AutoChoice, AutoOptions, DEFAULT_AUTO, autoCandidates } from "../components/Auto";
 import { Shell } from "../components/Shell";
 import { type NodeMeta, TopologyGraph } from "../components/TopologyGraph";
 import { Notice, Skeleton } from "../components/ui";
@@ -73,6 +74,8 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
   const [scenario, setScenario] = useState<string | null>(null);
   const [purpleRounds, setPurpleRounds] = useState(3);
   const [counterTopology, setCounterTopology] = useState<Topology>("star");
+  const [auto, setAuto] = useState(false);
+  const [autoChoice, setAutoChoice] = useState<AutoChoice>(DEFAULT_AUTO);
   const [launching, setLaunching] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -160,6 +163,34 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
     }
   }
 
+  const candidates = autoCandidates(autoChoice, routing, guides.data);
+
+  async function launchAuto() {
+    if (!t) return;
+    setLaunching(true);
+    setError(null);
+    try {
+      const started = await api.startTournament({
+        team_id: t.team_id,
+        topologies: candidates,
+        routing_mode: routing,
+        provider,
+        model: provider === "mock" ? null : model || null,
+        task: task.trim() && task.trim() !== t.default_task ? task.trim() : null,
+        scenario: t.scenarios.length ? scenario : null,
+        seed: t.seeded ? seed : null,
+        seeds: autoChoice.replicates,
+        objective: { preset: autoChoice.preset },
+        successive_halving: autoChoice.halving,
+        max_rounds: rounds,
+      });
+      navigate(href("auto", started.tournament_id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setLaunching(false);
+    }
+  }
+
   const isRed = t?.sandbox === "acme" && t.sandbox_mode === "red";
   const isBlue = t?.sandbox === "acme" && t.sandbox_mode === "blue";
 
@@ -216,8 +247,11 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                       key={key}
                       type="button"
                       className="topology-tile"
-                      aria-pressed={topology === key}
-                      onClick={() => setTopology(key)}
+                      aria-pressed={!auto && topology === key}
+                      onClick={() => {
+                        setTopology(key);
+                        setAuto(false);
+                      }}
                     >
                       <div className="mini">
                         <TopologyGraph topology={key} graph={seats.graph} meta={meta} stances={seats.options.stances} mini />
@@ -229,16 +263,28 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                     </button>
                   );
                 })}
-                <button type="button" className="topology-tile" disabled aria-pressed={false} title="Arrives in Phase 6">
+                <button type="button" className="topology-tile" aria-pressed={auto} onClick={() => setAuto(true)}>
                   <div className="mini" style={{ display: "grid", placeItems: "center", fontSize: 32 }} aria-hidden="true">
                     ✨
                   </div>
                   <strong>Auto</strong>
-                  <small>Tournament or Advisor picks the topology (Phase 6)</small>
+                  <small>A tournament picks the topology; the Advisor suggests one from history</small>
                 </button>
               </div>
 
-              <section className="panel">
+              {auto && (
+                <AutoOptions
+                  teamId={t.team_id}
+                  scenario={t.scenarios.length ? scenario : null}
+                  provider={provider}
+                  model={model}
+                  routing={routing}
+                  guides={guides.data}
+                  value={autoChoice}
+                  onChange={setAutoChoice}
+                />
+              )}
+              <section className="panel" hidden={auto}>
                 <div className="panel-head">
                   <h2>{guide?.name ?? topology}</h2>
                   <p>{guide?.summary}</p>
@@ -387,10 +433,10 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={launch}
-                disabled={launching || !availability.ok || (provider !== "mock" && !model)}
+                onClick={auto ? launchAuto : launch}
+                disabled={launching || !availability.ok || (provider !== "mock" && !model) || (auto && !candidates.length)}
               >
-                {launching ? "Launching…" : `▶ Launch ${guide?.name ?? topology} mission`}
+                {launching ? "Launching…" : auto ? `▶ Launch Auto tournament (${candidates.length} topologies)` : `▶ Launch ${guide?.name ?? topology} mission`}
               </button>
 
               {(isRed || isBlue) && (

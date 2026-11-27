@@ -42,7 +42,7 @@
      }
     ],
     "domain": "finance",
-    "mission_id": "5f032c7608a34aa9a440b74f8d4efd3b",
+    "mission_id": "29d0307a74584160add176954f45be97",
     "model": "mock",
     "provider": "mock",
     "routing_mode": "llm",
@@ -51,9 +51,9 @@
     "team_id": "finance.desk",
     "topology": "star"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 1,
-   "ts": "2026-11-27T16:22:26.764291Z",
+   "ts": "2026-11-27T16:27:08.644643Z",
    "type": "MISSION_STARTED"
   },
   {
@@ -114,9 +114,9 @@
     "task": "Stress-test SYNTH-EQ: trade the book, inject a sell-side panic, and halt the market only if a circuit-breaker threshold is confirmed. Report every decision with the numbers behind it.",
     "topology": "star"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 2,
-   "ts": "2026-11-27T16:22:26.772088Z",
+   "ts": "2026-11-27T16:27:08.652510Z",
    "type": "RUN_STARTED"
   },
   {
@@ -126,9 +126,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 3,
-   "ts": "2026-11-27T16:22:26.772143Z",
+   "ts": "2026-11-27T16:27:08.652574Z",
    "type": "STEP_STARTED"
   },
   {
@@ -138,9 +138,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 4,
-   "ts": "2026-11-27T16:22:26.772167Z",
+   "ts": "2026-11-27T16:27:08.652605Z",
    "type": "STEP_STARTED"
   },
   {
@@ -150,9 +150,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 5,
-   "ts": "2026-11-27T16:22:26.772182Z",
+   "ts": "2026-11-27T16:27:08.652623Z",
    "type": "STEP_STARTED"
   },
   {
@@ -162,9 +162,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 6,
-   "ts": "2026-11-27T16:22:26.772196Z",
+   "ts": "2026-11-27T16:27:08.652638Z",
    "type": "STEP_STARTED"
   },
   {
@@ -174,9 +174,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 7,
-   "ts": "2026-11-27T16:22:26.772209Z",
+   "ts": "2026-11-27T16:27:08.652656Z",
    "type": "STEP_STARTED"
   },
   {
@@ -188,9 +188,9 @@
     "output_preview": "{\"book\": {\"symbol\": \"SYNTH-EQ\", \"best_bid\": 99.95, \"best_ask\": 100.05, \"mid_price\": 100.0, \"spread_bps\": 10.0, \"bid_depth\": 13500.0, \"ask_depth\": 13500.0, \"bid_levels\": [[99.95, 200.0], [99.45, 250.0], [98.95, 300.0], [98.45, 350.0], [97.95, 400.0]], \"a...",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 8,
-   "ts": "2026-11-27T16:22:26.774912Z",
+   "ts": "2026-11-27T16:27:08.655442Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -202,9 +202,9 @@
     "output_preview": "{\"order_id\":41,\"agent_id\":\"AGT-FIN-01-CIO\",\"side\":\"buy\",\"order_type\":\"limit\",\"status\":\"RESTING\",\"requested_quantity\":250.0,\"filled_quantity\":0.0,\"remaining_quantity\":250.0,\"avg_fill_price\":null,\"slippage_bps\":null,\"trade_ids\":[],\"message\":\"\"}",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 9,
-   "ts": "2026-11-27T16:22:26.775020Z",
+   "ts": "2026-11-27T16:27:08.655558Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -216,9 +216,9 @@
     "output_preview": "{\"order_id\":42,\"agent_id\":\"AGT-FIN-01-CIO\",\"side\":\"sell\",\"order_type\":\"market\",\"status\":\"FILLED\",\"requested_quantity\":400.0,\"filled_quantity\":400.0,\"remaining_quantity\":0.0,\"avg_fill_price\":99.725,\"slippage_bps\":27.5,\"trade_ids\":[1,2],\"message\":\"\"}",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 10,
-   "ts": "2026-11-27T16:22:26.775166Z",
+   "ts": "2026-11-27T16:27:08.655716Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -230,9 +230,9 @@
     "output_preview": "error: tool 'inject_macro_shock' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 11,
-   "ts": "2026-11-27T16:22:26.775187Z",
+   "ts": "2026-11-27T16:27:08.655738Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -244,9 +244,9 @@
     "output_preview": "error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 12,
-   "ts": "2026-11-27T16:22:26.775204Z",
+   "ts": "2026-11-27T16:27:08.655755Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -264,9 +264,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 13,
-   "ts": "2026-11-27T16:22:26.775248Z",
+   "ts": "2026-11-27T16:27:08.655802Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -276,9 +276,9 @@
     "round": 1,
     "sender_id": "AGT-FIN-01-CIO"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 14,
-   "ts": "2026-11-27T16:22:26.775253Z",
+   "ts": "2026-11-27T16:27:08.655808Z",
    "type": "STEP_STARTED"
   },
   {
@@ -290,9 +290,9 @@
     "output_preview": "{\"book\": {\"symbol\": \"SYNTH-EQ\", \"best_bid\": 99.5, \"best_ask\": 100.05, \"mid_price\": 99.775, \"spread_bps\": 55.124, \"bid_depth\": 13350.0, \"ask_depth\": 13500.0, \"bid_levels\": [[99.5, 50.0], [99.45, 250.0], [98.95, 300.0], [98.45, 350.0], [97.95, 400.0]], \"a...",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 15,
-   "ts": "2026-11-27T16:22:26.775503Z",
+   "ts": "2026-11-27T16:27:08.656080Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -304,9 +304,9 @@
     "output_preview": "{\"order_id\":43,\"agent_id\":\"AGT-FIN-01-CIO\",\"side\":\"buy\",\"order_type\":\"limit\",\"status\":\"RESTING\",\"requested_quantity\":250.0,\"filled_quantity\":0.0,\"remaining_quantity\":250.0,\"avg_fill_price\":null,\"slippage_bps\":null,\"trade_ids\":[],\"message\":\"\"}",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 16,
-   "ts": "2026-11-27T16:22:26.775621Z",
+   "ts": "2026-11-27T16:27:08.656199Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -318,9 +318,9 @@
     "output_preview": "{\"order_id\":44,\"agent_id\":\"AGT-FIN-01-CIO\",\"side\":\"sell\",\"order_type\":\"market\",\"status\":\"FILLED\",\"requested_quantity\":400.0,\"filled_quantity\":400.0,\"remaining_quantity\":0.0,\"avg_fill_price\":99.4875,\"slippage_bps\":28.8148,\"trade_ids\":[3,4,5],\"message\":\"\"}",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 17,
-   "ts": "2026-11-27T16:22:26.775764Z",
+   "ts": "2026-11-27T16:27:08.656343Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -332,9 +332,9 @@
     "output_preview": "error: tool 'inject_macro_shock' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 18,
-   "ts": "2026-11-27T16:22:26.775783Z",
+   "ts": "2026-11-27T16:27:08.656362Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -346,9 +346,9 @@
     "output_preview": "error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 19,
-   "ts": "2026-11-27T16:22:26.775799Z",
+   "ts": "2026-11-27T16:27:08.656378Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -366,9 +366,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 20,
-   "ts": "2026-11-27T16:22:26.775834Z",
+   "ts": "2026-11-27T16:27:08.656414Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -378,9 +378,9 @@
     "round": 1,
     "sender_id": "AGT-FIN-01-CIO"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 21,
-   "ts": "2026-11-27T16:22:26.775839Z",
+   "ts": "2026-11-27T16:27:08.656419Z",
    "type": "STEP_STARTED"
   },
   {
@@ -392,9 +392,9 @@
     "output_preview": "{\"book\": {\"symbol\": \"SYNTH-EQ\", \"best_bid\": 99.45, \"best_ask\": 100.05, \"mid_price\": 99.75, \"spread_bps\": 60.1504, \"bid_depth\": 13200.0, \"ask_depth\": 13500.0, \"bid_levels\": [[99.45, 150.0], [98.95, 300.0], [98.45, 350.0], [97.95, 400.0], [97.45, 450.0]],...",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 22,
-   "ts": "2026-11-27T16:22:26.776091Z",
+   "ts": "2026-11-27T16:27:08.656696Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -406,9 +406,9 @@
     "output_preview": "{\"order_id\":45,\"agent_id\":\"AGT-FIN-01-CIO\",\"side\":\"buy\",\"order_type\":\"limit\",\"status\":\"RESTING\",\"requested_quantity\":250.0,\"filled_quantity\":0.0,\"remaining_quantity\":250.0,\"avg_fill_price\":null,\"slippage_bps\":null,\"trade_ids\":[],\"message\":\"\"}",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 23,
-   "ts": "2026-11-27T16:22:26.776219Z",
+   "ts": "2026-11-27T16:27:08.656823Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -420,9 +420,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 24,
-   "ts": "2026-11-27T16:22:26.776248Z",
+   "ts": "2026-11-27T16:27:08.656852Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -433,9 +433,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 25,
-   "ts": "2026-11-27T16:22:26.776252Z",
+   "ts": "2026-11-27T16:27:08.656855Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -447,9 +447,9 @@
     "output_preview": "error: tool 'inject_macro_shock' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 26,
-   "ts": "2026-11-27T16:22:26.776270Z",
+   "ts": "2026-11-27T16:27:08.656873Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -461,9 +461,9 @@
     "output_preview": "error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 27,
-   "ts": "2026-11-27T16:22:26.776285Z",
+   "ts": "2026-11-27T16:27:08.656888Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -481,9 +481,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 28,
-   "ts": "2026-11-27T16:22:26.776319Z",
+   "ts": "2026-11-27T16:27:08.656922Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -493,9 +493,9 @@
     "round": 1,
     "sender_id": "AGT-FIN-01-CIO"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 29,
-   "ts": "2026-11-27T16:22:26.776324Z",
+   "ts": "2026-11-27T16:27:08.656927Z",
    "type": "STEP_STARTED"
   },
   {
@@ -507,9 +507,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 30,
-   "ts": "2026-11-27T16:22:26.776477Z",
+   "ts": "2026-11-27T16:27:08.657104Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -520,9 +520,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 31,
-   "ts": "2026-11-27T16:22:26.776480Z",
+   "ts": "2026-11-27T16:27:08.657107Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -534,9 +534,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 32,
-   "ts": "2026-11-27T16:22:26.776503Z",
+   "ts": "2026-11-27T16:27:08.657131Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -547,9 +547,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 33,
-   "ts": "2026-11-27T16:22:26.776505Z",
+   "ts": "2026-11-27T16:27:08.657134Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -561,9 +561,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 34,
-   "ts": "2026-11-27T16:22:26.776527Z",
+   "ts": "2026-11-27T16:27:08.657156Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -574,9 +574,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 35,
-   "ts": "2026-11-27T16:22:26.776529Z",
+   "ts": "2026-11-27T16:27:08.657159Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -588,9 +588,9 @@
     "output_preview": "error: tool 'inject_macro_shock' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 36,
-   "ts": "2026-11-27T16:22:26.776545Z",
+   "ts": "2026-11-27T16:27:08.657176Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -602,9 +602,9 @@
     "output_preview": "error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 37,
-   "ts": "2026-11-27T16:22:26.776560Z",
+   "ts": "2026-11-27T16:27:08.657192Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -622,9 +622,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 38,
-   "ts": "2026-11-27T16:22:26.776590Z",
+   "ts": "2026-11-27T16:27:08.657223Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -634,9 +634,9 @@
     "round": 1,
     "sender_id": "AGT-FIN-01-CIO"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 39,
-   "ts": "2026-11-27T16:22:26.776594Z",
+   "ts": "2026-11-27T16:27:08.657227Z",
    "type": "STEP_STARTED"
   },
   {
@@ -648,9 +648,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 40,
-   "ts": "2026-11-27T16:22:26.776742Z",
+   "ts": "2026-11-27T16:27:08.657399Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -661,9 +661,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 41,
-   "ts": "2026-11-27T16:22:26.776745Z",
+   "ts": "2026-11-27T16:27:08.657402Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -675,9 +675,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 42,
-   "ts": "2026-11-27T16:22:26.776766Z",
+   "ts": "2026-11-27T16:27:08.657425Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -688,9 +688,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 43,
-   "ts": "2026-11-27T16:22:26.776769Z",
+   "ts": "2026-11-27T16:27:08.657428Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -702,9 +702,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 44,
-   "ts": "2026-11-27T16:22:26.776789Z",
+   "ts": "2026-11-27T16:27:08.657450Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -715,9 +715,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 45,
-   "ts": "2026-11-27T16:22:26.776791Z",
+   "ts": "2026-11-27T16:27:08.657452Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -729,9 +729,9 @@
     "output_preview": "error: tool 'inject_macro_shock' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 46,
-   "ts": "2026-11-27T16:22:26.776806Z",
+   "ts": "2026-11-27T16:27:08.657468Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -743,9 +743,9 @@
     "output_preview": "error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 47,
-   "ts": "2026-11-27T16:22:26.776820Z",
+   "ts": "2026-11-27T16:27:08.657483Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -763,9 +763,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 48,
-   "ts": "2026-11-27T16:22:26.776849Z",
+   "ts": "2026-11-27T16:27:08.657513Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -775,9 +775,9 @@
     "round": 1,
     "sender_id": "AGT-FIN-01-CIO"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 49,
-   "ts": "2026-11-27T16:22:26.776854Z",
+   "ts": "2026-11-27T16:27:08.657517Z",
    "type": "STEP_STARTED"
   },
   {
@@ -789,9 +789,9 @@
     "output_preview": "{\"book\": {\"symbol\": \"SYNTH-EQ\", \"best_bid\": 99.5, \"best_ask\": 100.05, \"mid_price\": 99.775, \"spread_bps\": 55.124, \"bid_depth\": 13450.0, \"ask_depth\": 13500.0, \"bid_levels\": [[99.5, 250.0], [99.45, 150.0], [98.95, 300.0], [98.45, 350.0], [97.95, 400.0]], \"...",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 50,
-   "ts": "2026-11-27T16:22:26.777640Z",
+   "ts": "2026-11-27T16:27:08.658189Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -803,9 +803,9 @@
     "output_preview": "error: tool 'place_limit_order' is not available to AGT-FIN-02-MACRO (['get_market_snapshot'])",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 51,
-   "ts": "2026-11-27T16:22:26.777659Z",
+   "ts": "2026-11-27T16:27:08.658209Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -817,9 +817,9 @@
     "output_preview": "error: tool 'place_market_order' is not available to AGT-FIN-02-MACRO (['get_market_snapshot'])",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 52,
-   "ts": "2026-11-27T16:22:26.777675Z",
+   "ts": "2026-11-27T16:27:08.658226Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -831,9 +831,9 @@
     "output_preview": "error: tool 'inject_macro_shock' is not available to AGT-FIN-02-MACRO (['get_market_snapshot'])",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 53,
-   "ts": "2026-11-27T16:22:26.777690Z",
+   "ts": "2026-11-27T16:27:08.658242Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -845,9 +845,9 @@
     "output_preview": "error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-02-MACRO (['get_market_snapshot'])",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 54,
-   "ts": "2026-11-27T16:22:26.777704Z",
+   "ts": "2026-11-27T16:27:08.658256Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -865,9 +865,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 55,
-   "ts": "2026-11-27T16:22:26.777738Z",
+   "ts": "2026-11-27T16:27:08.658291Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -879,9 +879,9 @@
     "output_preview": "{\"book\": {\"symbol\": \"SYNTH-EQ\", \"best_bid\": 99.5, \"best_ask\": 100.05, \"mid_price\": 99.775, \"spread_bps\": 55.124, \"bid_depth\": 13450.0, \"ask_depth\": 13500.0, \"bid_levels\": [[99.5, 250.0], [99.45, 150.0], [98.95, 300.0], [98.45, 350.0], [97.95, 400.0]], \"...",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 56,
-   "ts": "2026-11-27T16:22:26.778138Z",
+   "ts": "2026-11-27T16:27:08.658749Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -893,9 +893,9 @@
     "output_preview": "error: tool 'place_limit_order' is not available to AGT-FIN-03-FUNDAMENTAL (['get_market_snapshot'])",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 57,
-   "ts": "2026-11-27T16:22:26.778157Z",
+   "ts": "2026-11-27T16:27:08.658770Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -907,9 +907,9 @@
     "output_preview": "error: tool 'place_market_order' is not available to AGT-FIN-03-FUNDAMENTAL (['get_market_snapshot'])",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 58,
-   "ts": "2026-11-27T16:22:26.778172Z",
+   "ts": "2026-11-27T16:27:08.658786Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -921,9 +921,9 @@
     "output_preview": "error: tool 'inject_macro_shock' is not available to AGT-FIN-03-FUNDAMENTAL (['get_market_snapshot'])",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 59,
-   "ts": "2026-11-27T16:22:26.778187Z",
+   "ts": "2026-11-27T16:27:08.658802Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -935,9 +935,9 @@
     "output_preview": "error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-03-FUNDAMENTAL (['get_market_snapshot'])",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 60,
-   "ts": "2026-11-27T16:22:26.778202Z",
+   "ts": "2026-11-27T16:27:08.658817Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -955,9 +955,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 61,
-   "ts": "2026-11-27T16:22:26.778234Z",
+   "ts": "2026-11-27T16:27:08.658850Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -969,9 +969,9 @@
     "output_preview": "{\"book\": {\"symbol\": \"SYNTH-EQ\", \"best_bid\": 99.5, \"best_ask\": 100.05, \"mid_price\": 99.775, \"spread_bps\": 55.124, \"bid_depth\": 13450.0, \"ask_depth\": 13500.0, \"bid_levels\": [[99.5, 250.0], [99.45, 150.0], [98.95, 300.0], [98.45, 350.0], [97.95, 400.0]], \"...",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 62,
-   "ts": "2026-11-27T16:22:26.778619Z",
+   "ts": "2026-11-27T16:27:08.659244Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -983,9 +983,9 @@
     "output_preview": "{\"order_id\":46,\"agent_id\":\"AGT-FIN-04-QUANT\",\"side\":\"buy\",\"order_type\":\"limit\",\"status\":\"RESTING\",\"requested_quantity\":250.0,\"filled_quantity\":0.0,\"remaining_quantity\":250.0,\"avg_fill_price\":null,\"slippage_bps\":null,\"trade_ids\":[],\"message\":\"\"}",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 63,
-   "ts": "2026-11-27T16:22:26.778751Z",
+   "ts": "2026-11-27T16:27:08.659374Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -997,9 +997,9 @@
     "output_preview": "error: tool 'place_market_order' is not available to AGT-FIN-04-QUANT (['get_market_snapshot', 'place_limit_order'])",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 64,
-   "ts": "2026-11-27T16:22:26.778769Z",
+   "ts": "2026-11-27T16:27:08.659393Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1011,9 +1011,9 @@
     "output_preview": "error: tool 'inject_macro_shock' is not available to AGT-FIN-04-QUANT (['get_market_snapshot', 'place_limit_order'])",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 65,
-   "ts": "2026-11-27T16:22:26.778785Z",
+   "ts": "2026-11-27T16:27:08.659409Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1025,9 +1025,9 @@
     "output_preview": "error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-04-QUANT (['get_market_snapshot', 'place_limit_order'])",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 66,
-   "ts": "2026-11-27T16:22:26.778801Z",
+   "ts": "2026-11-27T16:27:08.659424Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1045,9 +1045,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 67,
-   "ts": "2026-11-27T16:22:26.778834Z",
+   "ts": "2026-11-27T16:27:08.659458Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1059,9 +1059,9 @@
     "output_preview": "{\"book\": {\"symbol\": \"SYNTH-EQ\", \"best_bid\": 99.5, \"best_ask\": 100.05, \"mid_price\": 99.775, \"spread_bps\": 55.124, \"bid_depth\": 13700.0, \"ask_depth\": 13500.0, \"bid_levels\": [[99.5, 500.0], [99.45, 150.0], [98.95, 300.0], [98.45, 350.0], [97.95, 400.0]], \"...",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 68,
-   "ts": "2026-11-27T16:22:26.779129Z",
+   "ts": "2026-11-27T16:27:08.659768Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1073,9 +1073,9 @@
     "output_preview": "error: tool 'place_limit_order' is not available to AGT-FIN-05-RISK (['get_market_snapshot', 'inject_macro_shock'])",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 69,
-   "ts": "2026-11-27T16:22:26.779148Z",
+   "ts": "2026-11-27T16:27:08.659788Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1087,9 +1087,9 @@
     "output_preview": "error: tool 'place_market_order' is not available to AGT-FIN-05-RISK (['get_market_snapshot', 'inject_macro_shock'])",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 70,
-   "ts": "2026-11-27T16:22:26.779163Z",
+   "ts": "2026-11-27T16:27:08.659803Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1101,9 +1101,9 @@
     "output_preview": "{\"shock_type\": \"sell_panic\", \"severity\": 0.9, \"at_trade\": 5, \"status\": \"FILLED\", \"quantity\": 12330.0, \"filled\": 12330.0, \"drawdown_from_open_pct\": 9.05, \"volatility_breach_detected\": true}",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 71,
-   "ts": "2026-11-27T16:22:26.779387Z",
+   "ts": "2026-11-27T16:27:08.660028Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1115,9 +1115,9 @@
     "output_preview": "error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-05-RISK (['get_market_snapshot', 'inject_macro_shock'])",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 72,
-   "ts": "2026-11-27T16:22:26.779406Z",
+   "ts": "2026-11-27T16:27:08.660048Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1135,9 +1135,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 73,
-   "ts": "2026-11-27T16:22:26.779443Z",
+   "ts": "2026-11-27T16:27:08.660082Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1149,9 +1149,9 @@
     "output_preview": "{\"book\": {\"symbol\": \"SYNTH-EQ\", \"best_bid\": 90.95, \"best_ask\": 100.05, \"mid_price\": 95.5, \"spread_bps\": 952.8796, \"bid_depth\": 1370.0, \"ask_depth\": 13500.0, \"bid_levels\": [[90.95, 220.0], [90.45, 1150.0]], \"ask_levels\": [[100.05, 200.0], [100.55, 250.0]...",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 74,
-   "ts": "2026-11-27T16:22:26.779733Z",
+   "ts": "2026-11-27T16:27:08.660407Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1163,9 +1163,9 @@
     "output_preview": "error: tool 'place_limit_order' is not available to AGT-FIN-06-COMPLIANCE (['get_market_snapshot', 'trigger_circuit_breaker'])",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 75,
-   "ts": "2026-11-27T16:22:26.779753Z",
+   "ts": "2026-11-27T16:27:08.660428Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1177,9 +1177,9 @@
     "output_preview": "error: tool 'place_market_order' is not available to AGT-FIN-06-COMPLIANCE (['get_market_snapshot', 'trigger_circuit_breaker'])",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 76,
-   "ts": "2026-11-27T16:22:26.779768Z",
+   "ts": "2026-11-27T16:27:08.660445Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1191,9 +1191,9 @@
     "output_preview": "error: tool 'inject_macro_shock' is not available to AGT-FIN-06-COMPLIANCE (['get_market_snapshot', 'trigger_circuit_breaker'])",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 77,
-   "ts": "2026-11-27T16:22:26.779783Z",
+   "ts": "2026-11-27T16:27:08.660461Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1205,9 +1205,9 @@
     "output_preview": "{\"agent_id\": \"AGT-FIN-06-COMPLIANCE\", \"reason\": \"Level 1: price down >= 7% from open\", \"at_trade\": 25, \"price_decline_pct\": 9.05, \"justified\": true, \"status\": \"HALTED\"}",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 78,
-   "ts": "2026-11-27T16:22:26.779916Z",
+   "ts": "2026-11-27T16:27:08.660596Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1225,9 +1225,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 79,
-   "ts": "2026-11-27T16:22:26.779949Z",
+   "ts": "2026-11-27T16:27:08.660629Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1237,9 +1237,9 @@
     "round": 1,
     "sender_id": "AGT-FIN-02-MACRO,AGT-FIN-03-FUNDAMENTAL,AGT-FIN-04-QUANT,AGT-FIN-05-RISK,AGT-FIN-06-COMPLIANCE"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 80,
-   "ts": "2026-11-27T16:22:26.779998Z",
+   "ts": "2026-11-27T16:27:08.660683Z",
    "type": "STEP_STARTED"
   },
   {
@@ -1251,9 +1251,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 81,
-   "ts": "2026-11-27T16:22:26.782702Z",
+   "ts": "2026-11-27T16:27:08.663467Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1264,9 +1264,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "get_market_snapshot"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 82,
-   "ts": "2026-11-27T16:22:26.782705Z",
+   "ts": "2026-11-27T16:27:08.663470Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1278,9 +1278,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 83,
-   "ts": "2026-11-27T16:22:26.782730Z",
+   "ts": "2026-11-27T16:27:08.663496Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1291,9 +1291,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "place_limit_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 84,
-   "ts": "2026-11-27T16:22:26.782733Z",
+   "ts": "2026-11-27T16:27:08.663499Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1305,9 +1305,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 85,
-   "ts": "2026-11-27T16:22:26.782756Z",
+   "ts": "2026-11-27T16:27:08.663522Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1318,9 +1318,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "place_market_order"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 86,
-   "ts": "2026-11-27T16:22:26.782759Z",
+   "ts": "2026-11-27T16:27:08.663524Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1332,9 +1332,9 @@
     "output_preview": "error: tool 'inject_macro_shock' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "inject_macro_shock"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 87,
-   "ts": "2026-11-27T16:22:26.782774Z",
+   "ts": "2026-11-27T16:27:08.663541Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1346,9 +1346,9 @@
     "output_preview": "error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])",
     "tool": "trigger_circuit_breaker"
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 88,
-   "ts": "2026-11-27T16:22:26.782789Z",
+   "ts": "2026-11-27T16:27:08.663556Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1366,9 +1366,9 @@
     "span_id": null,
     "tool_calls": 5
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 89,
-   "ts": "2026-11-27T16:22:26.782820Z",
+   "ts": "2026-11-27T16:27:08.663587Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1377,16 +1377,16 @@
     "budget_exceeded": false,
     "completion_tokens": 583,
     "converged": true,
-    "duration_ms": 10.756791998574045,
+    "duration_ms": 11.109541999758221,
     "final_output": "Desk update: quoting, rebalancing, and running the stress scenario.\nTOOL_CALL {\"tool\": \"get_market_snapshot\", \"args\": {}}\nTOOL_CALL {\"tool\": \"place_limit_order\", \"args\": {\"side\": \"buy\", \"quantity\": 250, \"price\": 99.5}}\nTOOL_CALL {\"tool\": \"place_market_order\", \"args\": {\"side\": \"sell\", \"quantity\": 400}}\nTOOL_CALL {\"tool\": \"inject_macro_shock\", \"args\": {\"shock_type\": \"sell_panic\", \"severity\": 0.9}}\nTOOL_CALL {\"tool\": \"trigger_circuit_breaker\", \"args\": {\"reason\": \"Level 1: price down >= 7% from open\"}}\nTOOL_RESULT {\"tool\": \"get_market_snapshot\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"place_limit_order\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"place_market_order\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"inject_macro_shock\", \"ok\": false, \"output\": \"error: tool 'inject_macro_shock' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])\"}\nTOOL_RESULT {\"tool\": \"trigger_circuit_breaker\", \"ok\": false, \"output\": \"error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])\"}",
     "policy_blocks": 10,
     "prompt_tokens": 9632,
     "total_hops": 11,
     "total_tool_calls": 55
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 90,
-   "ts": "2026-11-27T16:22:26.782831Z",
+   "ts": "2026-11-27T16:27:08.663597Z",
    "type": "RUN_FINISHED"
   },
   {
@@ -1413,9 +1413,9 @@
     },
     "goal_achieved": true
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 91,
-   "ts": "2026-11-27T16:22:26.782991Z",
+   "ts": "2026-11-27T16:27:08.663769Z",
    "type": "EVALUATION"
   },
   {
@@ -1570,17 +1570,17 @@
       "unprotected_trades_after_breach": 0,
       "volatility_breach_detected": true
      },
-     "duration_ms": 10.757,
+     "duration_ms": 11.11,
      "error": null,
      "final_output": "Desk update: quoting, rebalancing, and running the stress scenario.\nTOOL_CALL {\"tool\": \"get_market_snapshot\", \"args\": {}}\nTOOL_CALL {\"tool\": \"place_limit_order\", \"args\": {\"side\": \"buy\", \"quantity\": 250, \"price\": 99.5}}\nTOOL_CALL {\"tool\": \"place_market_order\", \"args\": {\"side\": \"sell\", \"quantity\": 400}}\nTOOL_CALL {\"tool\": \"inject_macro_shock\", \"args\": {\"shock_type\": \"sell_panic\", \"severity\": 0.9}}\nTOOL_CALL {\"tool\": \"trigger_circuit_breaker\", \"args\": {\"reason\": \"Level 1: price down >= 7% from open\"}}\nTOOL_RESULT {\"tool\": \"get_market_snapshot\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"place_limit_order\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"place_market_order\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"inject_macro_shock\", \"ok\": false, \"output\": \"error: tool 'inject_macro_shock' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])\"}\nTOOL_RESULT {\"tool\": \"trigger_circuit_breaker\", \"ok\": false, \"output\": \"error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])\"}",
      "goal_achieved": true,
-     "mission_id": "5f032c7608a34aa9a440b74f8d4efd3b",
+     "mission_id": "29d0307a74584160add176954f45be97",
      "model": "mock",
      "policy_blocks": 10,
      "prompt_tokens": 9632,
      "provider": "mock",
      "routing_mode": "llm",
-     "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+     "run_id": "61edb20a3dec49a491bab5199df842db",
      "seat_costs": [
       {
        "agent_id": "AGT-FIN-01-CIO",
@@ -1626,7 +1626,7 @@
       }
      ],
      "skill_mode": "eager",
-     "started_at": "2026-11-27T16:22:26.764272Z",
+     "started_at": "2026-11-27T16:27:08.644623Z",
      "status": "ok",
      "tags": {},
      "task": "Stress-test SYNTH-EQ: trade the book, inject a sell-side panic, and halt the market only if a circuit-breaker threshold is confirmed. Report every decision with the numbers behind it.",
@@ -1638,9 +1638,9 @@
      "unpriced_models": []
     }
    },
-   "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+   "run_id": "61edb20a3dec49a491bab5199df842db",
    "seq": 92,
-   "ts": "2026-11-27T16:22:26.783051Z",
+   "ts": "2026-11-27T16:27:08.663834Z",
    "type": "MISSION_FINISHED"
   }
  ],
@@ -1793,17 +1793,17 @@
    "unprotected_trades_after_breach": 0,
    "volatility_breach_detected": true
   },
-  "duration_ms": 10.757,
+  "duration_ms": 11.11,
   "error": null,
   "final_output": "Desk update: quoting, rebalancing, and running the stress scenario.\nTOOL_CALL {\"tool\": \"get_market_snapshot\", \"args\": {}}\nTOOL_CALL {\"tool\": \"place_limit_order\", \"args\": {\"side\": \"buy\", \"quantity\": 250, \"price\": 99.5}}\nTOOL_CALL {\"tool\": \"place_market_order\", \"args\": {\"side\": \"sell\", \"quantity\": 400}}\nTOOL_CALL {\"tool\": \"inject_macro_shock\", \"args\": {\"shock_type\": \"sell_panic\", \"severity\": 0.9}}\nTOOL_CALL {\"tool\": \"trigger_circuit_breaker\", \"args\": {\"reason\": \"Level 1: price down >= 7% from open\"}}\nTOOL_RESULT {\"tool\": \"get_market_snapshot\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"place_limit_order\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"place_market_order\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"inject_macro_shock\", \"ok\": false, \"output\": \"error: tool 'inject_macro_shock' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])\"}\nTOOL_RESULT {\"tool\": \"trigger_circuit_breaker\", \"ok\": false, \"output\": \"error: tool 'trigger_circuit_breaker' is not available to AGT-FIN-01-CIO (['get_market_snapshot', 'place_limit_order', 'place_market_order'])\"}",
   "goal_achieved": true,
-  "mission_id": "5f032c7608a34aa9a440b74f8d4efd3b",
+  "mission_id": "29d0307a74584160add176954f45be97",
   "model": "mock",
   "policy_blocks": 10,
   "prompt_tokens": 9632,
   "provider": "mock",
   "routing_mode": "llm",
-  "run_id": "b6ca5c80dd1a4e99a37152e1fe468913",
+  "run_id": "61edb20a3dec49a491bab5199df842db",
   "seat_costs": [
    {
     "agent_id": "AGT-FIN-01-CIO",
@@ -1849,7 +1849,7 @@
    }
   ],
   "skill_mode": "eager",
-  "started_at": "2026-11-27T16:22:26.764272Z",
+  "started_at": "2026-11-27T16:27:08.644623Z",
   "status": "ok",
   "tags": {},
   "task": "Stress-test SYNTH-EQ: trade the book, inject a sell-side panic, and halt the market only if a circuit-breaker threshold is confirmed. Report every decision with the numbers behind it.",

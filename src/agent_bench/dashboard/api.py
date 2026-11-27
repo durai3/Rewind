@@ -25,6 +25,8 @@ from agent_bench.config import RoutingMode, Topology
 from agent_bench.dashboard.missions_api import build_mission_router
 from agent_bench.dashboard.queries import DashboardStore
 from agent_bench.missions import MissionBroker, MissionRunner
+from agent_bench.missions.advisor import Advisor
+from agent_bench.missions.auto import Tournaments
 from agent_bench.missions.finale import Finales
 from agent_bench.missions.purple import PurpleCampaigns
 from agent_bench.principles import PrincipleLibrary
@@ -65,7 +67,9 @@ def create_app(
 ) -> FastAPI:
     """``mock_latency_ms`` paces mock missions so Mission Control has something to watch."""
     store = DashboardStore(db_path)
-    trigger_lock = asyncio.Lock()  # sandboxes are heavy; run live benchmarks one at a time
+    trigger_lock = (
+        asyncio.Lock()
+    )  # sandboxes are heavy; run live benchmarks one at a time
     teams = TeamLibrary(teams_dir)
     broker = MissionBroker(
         MissionRunner(
@@ -79,12 +83,14 @@ def create_app(
 
     campaigns = PurpleCampaigns(broker)
     finales = Finales(broker)
+    tournaments = Tournaments(broker, advisor=Advisor(store.db_path, teams))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
         await campaigns.shutdown()
         await finales.shutdown()
+        await tournaments.shutdown()
         await broker.shutdown()
 
     app = FastAPI(title="REWIND Flight Recorder", version="0.2.0", lifespan=lifespan)
@@ -95,6 +101,7 @@ def create_app(
             broker,
             campaigns=campaigns,
             finales=finales,
+            tournaments=tournaments,
             teams=teams,
             skills=SkillRegistry(skills_dir),
             principles=PrincipleLibrary(principles_dir),
@@ -149,13 +156,17 @@ def create_app(
         try:
             report = TrajectoryAnalyzer(store.db_path).analyze(run_id)
         except (LookupError, FileNotFoundError):
-            raise HTTPException(status_code=404, detail=f"run '{run_id}' not found") from None
+            raise HTTPException(
+                status_code=404, detail=f"run '{run_id}' not found"
+            ) from None
         return report.model_dump()
 
     @app.post("/api/runs/trigger")
     async def trigger(request: TriggerRequest) -> dict[str, Any]:
         if read_only:
-            raise HTTPException(status_code=403, detail="dashboard is running read-only")
+            raise HTTPException(
+                status_code=403, detail="dashboard is running read-only"
+            )
         if not TopologyFactory.supports_routing(request.topology, request.routing_mode):
             raise HTTPException(
                 status_code=400,
