@@ -1,0 +1,6 @@
+{"title": "Rate-Limited Quotes", "tier": 3, "summary": "API keys with a per-key request quota.",
+ "request": "Build a quotes API protected by API keys, where each key may fetch at most 3 quotes and then gets a polite 429.",
+ "preview": [
+  {"method": "POST", "path": "/keys"},
+  {"method": "GET", "path": "/quote", "headers": {"X-API-Key": "missing-key"}}
+ ]}

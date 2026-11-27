@@ -1,0 +1,7 @@
+{"title": "Unit Converter", "tier": 1, "summary": "Temperature and distance conversion with validation.",
+ "request": "Build a unit-conversion API for temperatures (Celsius, Fahrenheit, Kelvin) and distances (metres, kilometres, miles).",
+ "preview": [
+  {"method": "GET", "path": "/convert?value=100&from=c&to=f"},
+  {"method": "GET", "path": "/convert?value=26.2&from=mi&to=km"},
+  {"method": "GET", "path": "/convert?value=5&from=c&to=km"}
+ ]}

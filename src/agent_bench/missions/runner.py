@@ -31,7 +31,14 @@ from agent_bench.config import (
 )
 from agent_bench.events import EventEmitter, clip, emit, emitting
 from agent_bench.llm import BaseLLMProvider, MockLLMProvider
-from agent_bench.missions.domains import SEEDED_SANDBOXES, build_sandbox, mock_responses
+from agent_bench.missions.domains import (
+    SCENARIO_OPTION,
+    SEEDED_SANDBOXES,
+    build_sandbox,
+    check_scenario,
+    default_task,
+    mock_responses,
+)
 from agent_bench.principles import PrincipleLibrary
 from agent_bench.runner.benchmark import BenchmarkRecord, ensure_schema, insert_record
 from agent_bench.skills import SkillRegistry
@@ -61,6 +68,8 @@ class MissionSpec(BaseModel):
     token_budget: int = Field(default=500_000, gt=0, le=5_000_000)
     # Scenario seed for seeded sandboxes (Acme): which weaknesses are live, which flags.
     seed: int | None = Field(default=None, ge=0, le=1_000_000)
+    # Named scenario for sandboxes that offer them (the AppBench app to build).
+    scenario: str | None = Field(default=None, min_length=1, max_length=64)
 
     @model_validator(mode="after")
     def _model_for_cloud(self) -> MissionSpec:
@@ -194,6 +203,12 @@ class MissionRunner:
         options = dict(team.sandbox_options)
         if spec.seed is not None and kind in SEEDED_SANDBOXES:
             options["seed"] = spec.seed
+        if spec.scenario is not None:
+            try:
+                check_scenario(kind, spec.scenario)
+            except ValueError as exc:
+                raise MissionError(str(exc)) from None
+            options[SCENARIO_OPTION[kind]] = spec.scenario
         return kind, options | (overrides or {})
 
     async def run(
@@ -211,6 +226,7 @@ class MissionRunner:
         part of the public MissionSpec.
         """
         team = self.team_for(spec)
+        self.sandbox_for(spec, team)  # validates the scenario before anything starts
         mission_id = mission_id or uuid.uuid4().hex
         if emitter is None:
             return await self._run(spec, team, mission_id, sandbox_overrides)
@@ -225,7 +241,8 @@ class MissionRunner:
         sandbox_overrides: dict[str, Any] | None,
     ) -> MissionScorecard:
         run_id = uuid.uuid4().hex
-        task = spec.task or team.default_task
+        kind, options = self.sandbox_for(spec, team, sandbox_overrides)
+        task = spec.task or default_task(kind, options) or team.default_task
         skill_mode = spec.skill_mode or team.skill_mode
         card = MissionScorecard(
             mission_id=mission_id,
@@ -274,7 +291,6 @@ class MissionRunner:
             config = team.to_config(
                 spec.topology, compute, routing_mode=spec.routing_mode, skill_mode=skill_mode
             )
-            kind, options = self.sandbox_for(spec, team, sandbox_overrides)
             sandbox = build_sandbox(kind, options)
             sandbox.reset()
             if tracer_provider is not None and hasattr(sandbox, "tracer"):

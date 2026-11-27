@@ -1,0 +1,8 @@
+{"title": "Inventory", "tier": 2, "summary": "Stock levels that never go negative.",
+ "request": "Build a warehouse inventory API: register items by SKU, adjust stock up and down, and list items running low.",
+ "preview": [
+  {"method": "POST", "path": "/items", "body": {"sku": "DESK-LAMP", "name": "Desk lamp", "qty": 12}},
+  {"method": "POST", "path": "/items", "body": {"sku": "USB-C-DOCK", "name": "USB-C dock", "qty": 3}},
+  {"method": "POST", "path": "/items/DESK-LAMP/adjust", "body": {"delta": -10}},
+  {"method": "GET", "path": "/items?low_stock=5"}
+ ]}

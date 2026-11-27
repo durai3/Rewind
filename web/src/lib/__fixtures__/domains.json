@@ -84,16 +84,16 @@
   "key": "software",
   "modes": [
    {
-    "description": "Spec, implement and test a Python module in an isolated workspace.",
-    "key": "benchmark",
-    "name": "Module build",
+    "description": "12 FastAPI apps in 3 tiers, graded by hidden acceptance tests.",
+    "key": "appbench",
+    "name": "AppBench",
     "status": "ready"
    },
    {
-    "description": "Full apps with live preview and hidden acceptance tests (Phase 4).",
-    "key": "appbench",
-    "name": "Build Live and AppBench",
-    "status": "planned"
+    "description": "The built app answers real requests; pages render in the Report Card.",
+    "key": "preview",
+    "name": "Live preview",
+    "status": "ready"
    }
   ],
   "tagline": "A product team that specs, builds, tests and reviews code",
@@ -103,8 +103,8 @@
     "lead": "ARCHITECT",
     "name": "AI Software Studio",
     "status": "ready",
-    "status_note": "Builds and tests a Python module in the isolated workspace. Full-stack apps with live preview and AppBench hidden tests arrive in Phase 4.",
-    "tagline": "Six-agent product team that specs, builds, tests and reviews code",
+    "status_note": "AppBench: 12 FastAPI apps in three tiers (CRUD, business rules, security properties). The built app answers real requests in the Report Card's live preview.",
+    "tagline": "Six-agent product team that builds a working web app to a spec",
     "team_id": "software.studio"
    }
   ],

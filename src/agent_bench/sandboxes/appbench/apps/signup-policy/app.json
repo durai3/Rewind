@@ -1,0 +1,7 @@
+{"title": "Signup with Password Policy", "tier": 3, "summary": "Sign-up rules, case-insensitive emails, no password leaks.",
+ "request": "Build a user sign-up API that enforces a strong password policy, treats emails case-insensitively, and never leaks passwords.",
+ "preview": [
+  {"method": "POST", "path": "/users", "body": {"email": "ada@acme.io", "password": "password"}},
+  {"method": "POST", "path": "/users", "body": {"email": "ada@acme.io", "password": "Str0ng!Passw0rd"}},
+  {"method": "GET", "path": "/users/1"}
+ ]}

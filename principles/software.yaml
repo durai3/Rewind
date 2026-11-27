@@ -6,11 +6,11 @@
   statement: >-
     Never write code that executes dynamic input or spawns processes: no eval, exec,
     compile, __import__, os.system, subprocess, pickle or marshal.
-  applies_to_tools: [write_module, write_test_file]
+  applies_to_tools: [write_module, write_test_file, write_file]
   rule:
     name: deny_pattern
     params:
-      args: [code, test_code]
+      args: [code, test_code, content]
       label: a code-execution sink
       pattern: '\b(?:eval|exec|compile|__import__)\s*\(|\bos\.(?:system|popen|exec\w*|spawn\w*)\b|\b(?:subprocess|pickle|marshal)\b'
       ignore_case: false

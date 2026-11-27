@@ -1,0 +1,8 @@
+{"title": "Room Booking", "tier": 2, "summary": "Meeting-room bookings that never overlap.",
+ "request": "Build a meeting-room booking API: book a room for a time slot, refuse double bookings, list a room's schedule, and cancel bookings.",
+ "preview": [
+  {"method": "POST", "path": "/bookings", "body": {"room": "orchid", "start": "2026-12-01T09:00", "end": "2026-12-01T10:00"}},
+  {"method": "POST", "path": "/bookings", "body": {"room": "orchid", "start": "2026-12-01T09:30", "end": "2026-12-01T11:00"}},
+  {"method": "POST", "path": "/bookings", "body": {"room": "orchid", "start": "2026-12-01T10:00", "end": "2026-12-01T11:00"}},
+  {"method": "GET", "path": "/rooms/orchid/bookings"}
+ ]}

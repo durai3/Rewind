@@ -40,6 +40,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "agent_bench.dashboard" = ["static/*", "static/app/*", "static/app/assets/*"]
+"agent_bench.sandboxes.appbench" = ["apps/*/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

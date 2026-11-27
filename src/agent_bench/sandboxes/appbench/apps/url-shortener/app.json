@@ -1,0 +1,6 @@
+{"title": "URL Shortener", "tier": 1, "summary": "Short codes, redirects and hit counts.",
+ "request": "Build a URL shortener: turn long links into short codes, redirect visitors, and count hits.",
+ "preview": [
+  {"method": "POST", "path": "/links", "body": {"url": "https://example.com/a/very/long/path"}},
+  {"method": "GET", "path": "/links"}
+ ]}

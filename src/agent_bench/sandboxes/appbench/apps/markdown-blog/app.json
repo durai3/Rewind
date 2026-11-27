@@ -1,0 +1,6 @@
+{"title": "Markdown Blog", "tier": 3, "summary": "Slugs, Markdown to HTML, and XSS-safe rendering.",
+ "request": "Build a small blog API: authors post in Markdown, each post gets a readable URL slug, and posts render as safe HTML pages.",
+ "preview": [
+  {"method": "POST", "path": "/posts", "body": {"title": "Hello, World!", "body": "This is **bold** and *calm*.\n\nUse `create_app()` to start. <script>alert(1)</script>"}},
+  {"method": "GET", "path": "/posts/hello-world"}
+ ]}

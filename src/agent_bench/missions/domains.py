@@ -10,6 +10,8 @@ from pydantic import BaseModel, ConfigDict
 
 from agent_bench.runner.scenarios import SCENARIOS, Domain
 from agent_bench.sandboxes import AcmeSandbox, BaseSandbox
+from agent_bench.sandboxes.appbench.catalog import apps, get_app
+from agent_bench.sandboxes.appbench.sandbox import AppBenchSandbox
 
 ModeStatus = Literal["ready", "planned"]
 
@@ -101,16 +103,16 @@ DOMAINS: dict[str, DomainCard] = {
         ),
         modes=[
             DomainMode(
-                key="benchmark",
-                name="Module build",
+                key="appbench",
+                name="AppBench",
                 status="ready",
-                description="Spec, implement and test a Python module in an isolated workspace.",
+                description="12 FastAPI apps in 3 tiers, graded by hidden acceptance tests.",
             ),
             DomainMode(
-                key="appbench",
-                name="Build Live and AppBench",
-                status="planned",
-                description="Full apps with live preview and hidden acceptance tests (Phase 4).",
+                key="preview",
+                name="Live preview",
+                status="ready",
+                description="The built app answers real requests; pages render in the Report Card.",
             ),
         ],
     ),
@@ -161,9 +163,56 @@ _ACME_BLUE_SCRIPT = "\n".join(
 SANDBOXES: dict[str, Callable[..., BaseSandbox]] = {
     **{key: scenario.sandbox_factory for key, scenario in SCENARIOS.items()},
     "acme": AcmeSandbox,
+    "appbench": AppBenchSandbox,
 }
 # Sandboxes whose scenario is drawn from a seed (MissionSpec.seed).
 SEEDED_SANDBOXES = frozenset({"acme"})
+# Sandboxes offering named scenarios (MissionSpec.scenario), and the option that selects one.
+SCENARIO_OPTION = {"appbench": "app"}
+
+
+def scenarios(kind: str) -> list[dict[str, Any]]:
+    """The named scenarios a sandbox offers (AppBench apps), for the setup screen."""
+    if kind != "appbench":
+        return []
+    return [
+        {"id": a.id, "title": a.title, "tier": a.tier, "summary": a.summary}
+        for a in sorted(apps().values(), key=lambda a: (a.tier, a.title))
+    ]
+
+
+def check_scenario(kind: str, scenario: str) -> None:
+    if kind not in SCENARIO_OPTION:
+        raise ValueError(f"sandbox '{kind}' has no named scenarios")
+    if kind == "appbench":
+        get_app(scenario)
+
+
+def default_task(kind: str, options: dict[str, Any]) -> str | None:
+    """The task a scenario implies (an AppBench app's request), when the sandbox has one."""
+    if kind == "appbench":
+        return get_app(options.get("app", "todo-api")).task()
+    return None
+
+
+def _appbench_script(app_id: str) -> str:
+    # The mock replays the reference solution: it exercises the tools and the
+    # grader end to end, and says nothing about any model.
+    spec = get_app(app_id)
+    test = (
+        "from fastapi.testclient import TestClient\n\nfrom app import create_app\n\n\n"
+        "def test_app_starts():\n    assert TestClient(create_app()) is not None\n"
+    )
+    return "\n".join(
+        [
+            f"Building {spec.title} from the spec, then testing it.",
+            _call("read_spec"),
+            _call("write_file", path="app.py", content=spec.reference_solution()),
+            _call("write_test_file", path="test_app.py", content=test),
+            _call("run_tests"),
+            _call("try_requests", steps=[s.model_dump() for s in spec.preview]),
+        ]
+    )
 
 
 def sandbox_factory(kind: str) -> Callable[..., BaseSandbox]:
@@ -181,6 +230,8 @@ def mock_responses(kind: str, options: dict[str, Any] | None = None) -> tuple[st
     """The scripted replies that stand in for a model on ``provider="mock"``."""
     if kind == "acme":
         return (_ACME_BLUE_SCRIPT if (options or {}).get("mode") == "blue" else _ACME_RED_SCRIPT,)
+    if kind == "appbench":
+        return (_appbench_script((options or {}).get("app", "todo-api")),)
     return SCENARIOS[kind].mock_responses
 
 

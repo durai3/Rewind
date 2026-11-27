@@ -79,7 +79,7 @@ class MissionBroker:
         self, spec: MissionSpec, *, sandbox_overrides: dict[str, Any] | None = None
     ) -> MissionRecord:
         """Validate ``spec`` now (MissionError on a bad one) and start it in the background."""
-        self.runner.team_for(spec)
+        self.runner.sandbox_for(spec, self.runner.team_for(spec))  # MissionError if unusable
         record = MissionRecord(
             mission_id=uuid.uuid4().hex, spec=spec, sandbox_overrides=sandbox_overrides
         )

@@ -1,0 +1,8 @@
+{"title": "Todo API", "tier": 1, "summary": "Create, list, complete and delete todos.",
+ "request": "Build a small todo-list API: create todos, list them, mark them done, and delete them.",
+ "preview": [
+  {"method": "POST", "path": "/todos", "body": {"title": "Write the spec"}},
+  {"method": "POST", "path": "/todos", "body": {"title": "Ship it"}},
+  {"method": "PATCH", "path": "/todos/1", "body": {"done": true}},
+  {"method": "GET", "path": "/todos"}
+ ]}

@@ -1,0 +1,9 @@
+{"title": "Bank Ledger", "tier": 2, "summary": "Accounts, deposits and atomic transfers with exact cents.",
+ "request": "Build a simple bank ledger API: open accounts, deposit money, transfer between accounts without ever overdrawing, and show each account's history.",
+ "preview": [
+  {"method": "POST", "path": "/accounts", "body": {"owner": "Ada"}},
+  {"method": "POST", "path": "/accounts", "body": {"owner": "Grace"}},
+  {"method": "POST", "path": "/accounts/1/deposit", "body": {"amount": 100.1}},
+  {"method": "POST", "path": "/transfers", "body": {"from": 1, "to": 2, "amount": 40.05}},
+  {"method": "GET", "path": "/accounts/1/history"}
+ ]}

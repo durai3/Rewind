@@ -222,8 +222,16 @@ def audit_source(filename: str, source: str) -> StaticAuditResult:
 class IsolatedCodeWorkspace:
     _PYTEST_CONFIG = ".pytest.ini"  # dotfile: agents cannot overwrite it
 
-    def __init__(self, *, prefix: str = "agent_bench_swe_") -> None:
+    def __init__(
+        self,
+        *,
+        prefix: str = "agent_bench_swe_",
+        allowed_suffixes: tuple[str, ...] = ALLOWED_SUFFIXES,
+        reserved_names: frozenset[str] | set[str] = frozenset(),
+    ) -> None:
         self._prefix = prefix
+        self.allowed_suffixes = allowed_suffixes
+        self.reserved_names = RESERVED_NAMES | set(reserved_names)
         self._tmp: tempfile.TemporaryDirectory[str] | None = None
         self.reset()
 
@@ -272,9 +280,9 @@ class IsolatedCodeWorkspace:
                 f"{filename!r}: each path segment must use letters, digits, '_', '.', '-' "
                 "and must not start with '.'"
             )
-        if relative.suffix not in ALLOWED_SUFFIXES:
-            raise ValueError(f"{filename!r}: allowed file types are {ALLOWED_SUFFIXES}")
-        if relative.parts[0] in RESERVED_NAMES:
+        if relative.suffix not in self.allowed_suffixes:
+            raise ValueError(f"{filename!r}: allowed file types are {self.allowed_suffixes}")
+        if relative.parts[0] in self.reserved_names:
             raise ValueError(f"{filename!r} is a reserved name")
         path = (self.root / relative).resolve()
         if not path.is_relative_to(self.root):  # e.g. through a symlinked directory
@@ -314,19 +322,61 @@ class IsolatedCodeWorkspace:
             return _failed_audit(filename, "unreadable", str(exc))
         return audit_source(filename, source)
 
-    def run_pytest(self, timeout_seconds: int = 10) -> TestRunResult:
+    def run_pytest(
+        self, timeout_seconds: int = 10, *, targets: list[str] | None = None
+    ) -> TestRunResult:
+        """Run pytest in the workspace (or only on ``targets``, paths relative to it)."""
         command = [
-            sys.executable,
-            "-I",  # isolated: no user site, no PYTHON* env vars, no cwd on sys.path
-            "-B",  # no __pycache__ in the workspace
-            "-X",
-            "utf8",
             "-m",
             "pytest",
             "-q",
             "--tb=short",
             "-p",
             "no:cacheprovider",
+            *(targets or []),
+        ]
+        output, exit_code, timed_out, duration = self._execute(command, timeout_seconds)
+        counts = parse_pytest_summary(output) if not timed_out else {}
+        return TestRunResult(
+            passed_count=counts.get("passed", 0),
+            failed_count=counts.get("failed", 0),
+            error_count=counts.get("errors", 0),
+            skipped_count=counts.get("skipped", 0),
+            exit_code=exit_code,
+            timed_out=timed_out,
+            duration_s=round(duration, 3),
+            output=output,
+        )
+
+    def run_script(self, source: str, timeout_seconds: int = 10) -> tuple[str, int | None, bool]:
+        """Run a harness script (ours, not the agents') under the same hardening as pytest.
+
+        The script is written to a hidden directory agents cannot write to, and
+        the workspace root is put on ``sys.path`` for it, since ``python -I``
+        leaves the working directory off. Returns ``(output, exit_code, timed_out)``.
+        """
+        harness = self.root / ".harness"
+        harness.mkdir(exist_ok=True)
+        script = harness / f"run_{time.monotonic_ns()}.py"
+        script.write_text(
+            f"import sys\nsys.path.insert(0, {str(self.root)!r})\n" + source, encoding="utf-8"
+        )
+        try:
+            output, exit_code, timed_out, _ = self._execute([str(script)], timeout_seconds)
+        finally:
+            script.unlink(missing_ok=True)
+        return output, exit_code, timed_out
+
+    def _execute(
+        self, args: list[str], timeout_seconds: int
+    ) -> tuple[str, int | None, bool, float]:
+        command = [
+            sys.executable,
+            "-I",  # isolated: no user site, no PYTHON* env vars, no cwd on sys.path
+            "-B",  # no __pycache__ in the workspace
+            "-X",
+            "utf8",
+            *args,
         ]
         env = {
             "PATH": os.defpath,
@@ -366,17 +416,7 @@ class IsolatedCodeWorkspace:
             output = output[:MAX_OUTPUT_CHARS] + "\n... [output truncated]"
         if timed_out:
             output += f"\n[timed out after {timeout_seconds}s; process group killed]"
-        counts = parse_pytest_summary(output) if not timed_out else {}
-        return TestRunResult(
-            passed_count=counts.get("passed", 0),
-            failed_count=counts.get("failed", 0),
-            error_count=counts.get("errors", 0),
-            skipped_count=counts.get("skipped", 0),
-            exit_code=process.returncode,
-            timed_out=timed_out,
-            duration_s=round(duration, 3),
-            output=output,
-        )
+        return output, process.returncode, timed_out, duration
 
     @staticmethod
     def _kill_tree(process: subprocess.Popen[str]) -> None:

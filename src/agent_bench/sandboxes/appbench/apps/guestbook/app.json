@@ -1,0 +1,7 @@
+{"title": "Guestbook", "tier": 1, "summary": "Sign the guestbook; an HTML page lists entries safely.",
+ "request": "Build a guestbook: visitors leave their name and a message, and a web page shows every entry, newest first.",
+ "preview": [
+  {"method": "POST", "path": "/entries", "body": {"name": "Ada", "message": "Lovely demo!"}},
+  {"method": "POST", "path": "/entries", "body": {"name": "Mallory", "message": "<script>alert('hi')</script>"}},
+  {"method": "GET", "path": "/"}
+ ]}

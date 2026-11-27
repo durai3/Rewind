@@ -1,0 +1,8 @@
+{"title": "Expense Tracker", "tier": 2, "summary": "Record expenses, filter them, and total by category.",
+ "request": "Build an expense-tracking API: record expenses with a category and date, filter them, and summarise totals per category for a month.",
+ "preview": [
+  {"method": "POST", "path": "/expenses", "body": {"amount": 12.5, "category": "Food", "date": "2026-11-03"}},
+  {"method": "POST", "path": "/expenses", "body": {"amount": 30, "category": "transport", "date": "2026-11-04"}},
+  {"method": "POST", "path": "/expenses", "body": {"amount": 7.25, "category": "food", "date": "2026-11-20"}},
+  {"method": "GET", "path": "/summary?month=2026-11"}
+ ]}

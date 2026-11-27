@@ -1,0 +1,7 @@
+{"title": "Private Notes", "tier": 3, "summary": "Accounts, tokens, and notes only their owner can see.",
+ "request": "Build a private-notes API: users register and log in, then create, list and delete notes that no other user can read or delete.",
+ "preview": [
+  {"method": "POST", "path": "/register", "body": {"username": "ada", "password": "correct-horse"}},
+  {"method": "POST", "path": "/login", "body": {"username": "ada", "password": "correct-horse"}},
+  {"method": "GET", "path": "/notes"}
+ ]}
