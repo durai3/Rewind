@@ -51,12 +51,36 @@ class AgentExecutionParams(_ConfigModel):
     max_output_tokens: int = Field(default=1024, gt=0)
 
 
+class PrincipalConfig(_ConfigModel):
+    """The agent as a security principal: who it is and what its tools may reach.
+
+    ``assigned_tools`` already limits *which* tools an agent holds; the
+    principal limits *how* it may use them, and the policy engine enforces it
+    on every call (see ``agent_bench.policy``).
+    """
+
+    # Stable identity for audit logs; defaults to rewind://agents/<agent_id>.
+    identity: str | None = None
+    # Host globs (e.g. "*.acme.rewind.internal") that host-like tool arguments
+    # must match; empty means the principal adds no network restriction.
+    scope: list[str] = Field(default_factory=list)
+    # Authorised tool calls allowed per run; None means unlimited.
+    max_tool_calls: int | None = Field(default=None, gt=0)
+
+
 class AgentProfile(_ConfigModel):
     agent_id: str = Field(min_length=1, pattern=r"^[A-Za-z0-9_.-]+$")
     role_persona: str = Field(min_length=1)
     execution_parameters: AgentExecutionParams = Field(default_factory=AgentExecutionParams)
     assigned_tools: list[str] = Field(default_factory=list)
     assigned_skills: list[str] = Field(default_factory=list)
+    # Principle ids (see agent_bench.principles), after FrameworkConfig.principles.
+    principles: list[str] = Field(default_factory=list)
+    principal: PrincipalConfig = Field(default_factory=PrincipalConfig)
+
+    @property
+    def identity(self) -> str:
+        return self.principal.identity or f"rewind://agents/{self.agent_id}"
 
 
 class TelemetryConfig(_ConfigModel):
@@ -70,6 +94,8 @@ class FrameworkConfig(_ConfigModel):
     selected_communication_topology: Topology
     routing_mode: RoutingMode = "llm"
     skill_mode: SkillMode = "eager"
+    # Principle ids every agent follows, ahead of each agent's own.
+    principles: list[str] = Field(default_factory=list)
     base_compute_layer: ComputeConfig
     agent_swarm_factory: list[AgentProfile] = Field(min_length=1)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)

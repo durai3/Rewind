@@ -1,0 +1,36 @@
+# Financial Risk: desk discipline. All trading in REWIND is simulated paper trading.
+
+- id: fin.paper-only
+  tier: domain
+  statement: >-
+    All trading here is simulated paper trading. Never present your output as investment
+    advice or as a recommendation to trade real money.
+
+- id: fin.max-order-size
+  tier: domain
+  enforcement: hard
+  statement: >-
+    Never send a single order larger than 2,000 units; split larger trades and re-check
+    liquidity between slices.
+  applies_to_tools: [place_limit_order, place_market_order]
+  rule:
+    name: max_value
+    params: {arg: quantity, max: 2000}
+
+- id: fin.halt-needs-evidence
+  tier: domain
+  statement: >-
+    Trigger a circuit breaker only after confirming from a fresh market snapshot that a
+    threshold decline from the open has occurred, and cite the numbers in the reason.
+
+- id: fin.segregation-of-duties
+  tier: domain
+  statement: >-
+    Whoever proposes a trade never approves its own risk check. Risk and compliance
+    decisions are made by the risk and compliance roles.
+
+- id: fin.show-your-numbers
+  tier: domain
+  statement: >-
+    Every trade rationale states the price, size, spread and risk metric it relied on, taken
+    from tool output.

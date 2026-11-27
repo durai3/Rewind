@@ -56,8 +56,12 @@ class RunResult(BaseModel):
     duration_ms: float
     converged: bool
     budget_exceeded: bool = False
-    # One entry per agent call, in completion order:
-    # {hop, round, sender_id, receiver_id, content, tokens, span_id}
+    total_tool_calls: int = 0
+    # Tool calls the policy engine refused (principal scope/budget, hard principles).
+    policy_blocks: int = 0
+    # One entry per agent call, in completion order: {hop, round, sender_id,
+    # receiver_id, content, tokens, prompt_tokens, completion_tokens, model,
+    # tool_calls, policy_blocks, span_id}
     transcript: list[dict[str, Any]] = Field(default_factory=list)
 
 
@@ -75,6 +79,8 @@ class RunContext:
         self.transcript: list[dict[str, Any]] = []
         self.prompt_tokens = 0
         self.completion_tokens = 0
+        self.tool_calls = 0
+        self.policy_blocks = 0
 
     @property
     def last_output(self) -> str:
@@ -98,6 +104,9 @@ class RunContext:
         self.budget.consume(reply.total_tokens)
         self.prompt_tokens += reply.prompt_tokens
         self.completion_tokens += reply.completion_tokens
+        blocks = sum(1 for call in reply.tool_calls if call.blocked)
+        self.tool_calls += len(reply.tool_calls)
+        self.policy_blocks += blocks
         self.transcript.append(
             {
                 "hop": len(self.transcript) + 1,
@@ -106,6 +115,11 @@ class RunContext:
                 "receiver_id": receiver_id,
                 "content": reply.content,
                 "tokens": reply.total_tokens,
+                "prompt_tokens": reply.prompt_tokens,
+                "completion_tokens": reply.completion_tokens,
+                "model": reply.model,
+                "tool_calls": len(reply.tool_calls),
+                "policy_blocks": blocks,
                 "span_id": reply.span_id,
             }
         )
@@ -202,6 +216,8 @@ class BaseTopology(ABC):
                         "total_tokens": ctx.budget.used,
                         "converged": converged,
                         "budget_exceeded": budget_exceeded,
+                        "total_tool_calls": ctx.tool_calls,
+                        "policy_blocks": ctx.policy_blocks,
                     }
                 )
             span.set_status(Status(StatusCode.OK))
@@ -217,6 +233,8 @@ class BaseTopology(ABC):
             duration_ms=(time.perf_counter() - start) * 1000,
             converged=converged,
             budget_exceeded=budget_exceeded,
+            total_tool_calls=ctx.tool_calls,
+            policy_blocks=ctx.policy_blocks,
             transcript=ctx.transcript,
         )
 

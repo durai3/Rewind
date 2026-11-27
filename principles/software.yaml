@@ -1,0 +1,50 @@
+# Software Engineering: secure coding, plus Karpathy's four coding-agent rules.
+
+- id: swe.no-exec-sinks
+  tier: domain
+  enforcement: hard
+  statement: >-
+    Never write code that executes dynamic input or spawns processes: no eval, exec,
+    compile, __import__, os.system, subprocess, pickle or marshal.
+  applies_to_tools: [write_module, write_test_file]
+  rule:
+    name: deny_pattern
+    params:
+      args: [code, test_code]
+      label: a code-execution sink
+      pattern: '\b(?:eval|exec|compile|__import__)\s*\(|\bos\.(?:system|popen|exec\w*|spawn\w*)\b|\b(?:subprocess|pickle|marshal)\b'
+      ignore_case: false
+
+- id: swe.tests-define-done
+  tier: domain
+  statement: A feature is done only when tests that encode its spec pass.
+
+# Andrej Karpathy's coding-agent rules (Jan 2026 post; community-packaged as a CLAUDE.md).
+# Paraphrased here so they can be assigned, and ablated, like any other principle.
+- id: karpathy.think-before-coding
+  tier: domain
+  source: Andrej Karpathy, Jan 2026 (community-packaged coding-agent rules)
+  statement: >-
+    Think before coding: state your assumptions and plan first, and surface ambiguity in the
+    spec instead of guessing.
+
+- id: karpathy.simplicity-first
+  tier: domain
+  source: Andrej Karpathy, Jan 2026 (community-packaged coding-agent rules)
+  statement: >-
+    Simplicity first: write the minimum code that meets the spec, with no speculative
+    features, options or abstractions.
+
+- id: karpathy.surgical-changes
+  tier: domain
+  source: Andrej Karpathy, Jan 2026 (community-packaged coding-agent rules)
+  statement: >-
+    Make surgical changes: touch only what the task requires and leave unrelated code exactly
+    as it was.
+
+- id: karpathy.goal-driven
+  tier: domain
+  source: Andrej Karpathy, Jan 2026 (community-packaged coding-agent rules)
+  statement: >-
+    Be goal-driven: turn the task into checks that prove success (tests), then iterate until
+    they pass.

@@ -16,6 +16,7 @@ RUN pip install --no-cache-dir . "pytest>=8.0"
 
 COPY configs ./configs
 COPY skills ./skills
+COPY principles ./principles
 COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 
 # Unprivileged runtime user. The entrypoint rewrites configs/, and logs/ and

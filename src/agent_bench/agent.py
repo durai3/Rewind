@@ -6,7 +6,7 @@ import inspect
 import json
 import re
 import uuid
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any, ClassVar, Protocol, runtime_checkable
 
@@ -16,6 +16,8 @@ from pydantic import BaseModel, Field
 
 from agent_bench.config import AgentProfile, FrameworkConfig
 from agent_bench.llm import BaseLLMProvider, ChatMessage, create_llm_provider
+from agent_bench.policy import PolicyEngine, RuleFn
+from agent_bench.principles import Principle, PrincipleLibrary, principles_prompt
 from agent_bench.skills import LOAD_SKILL_TOOL, SkillRegistry
 from agent_bench.tool_parser import ToolCall as ParsedToolCall
 from agent_bench.tool_parser import extract_tool_calls, locate_tool_calls
@@ -78,6 +80,10 @@ class ToolCall(BaseModel):
     args: dict[str, Any] = Field(default_factory=dict)
     output: str
     ok: bool
+    # Set when the policy engine refused the call; the tool never ran.
+    blocked: bool = False
+    policy_rule: str | None = None
+    principle_id: str | None = None
 
 
 class AgentMessage(BaseModel):
@@ -158,6 +164,7 @@ class SwarmAgent:
         tools: Mapping[str, Tool] | None = None,
         tracer: Tracer | None = None,
         token_budget: TokenBudget | None = None,
+        policy: PolicyEngine | None = None,
     ) -> None:
         self.agent_id = profile.agent_id
         self.profile = profile
@@ -166,6 +173,7 @@ class SwarmAgent:
         self.tools: dict[str, Tool] = dict(tools or {})
         self.tracer = tracer or trace.get_tracer(TRACER_NAME)
         self.token_budget = token_budget
+        self.policy = policy
 
     def __repr__(self) -> str:
         return f"SwarmAgent(agent_id={self.agent_id!r}, model={self.llm_provider.model!r})"
@@ -284,6 +292,12 @@ class SwarmAgent:
                         "output_preview": _preview(call.output),
                     }
                 )
+                if self.policy is not None:
+                    span.set_attribute("policy.decision", "block" if call.blocked else "allow")
+                if call.blocked:
+                    span.set_attribute("policy.rule", call.policy_rule or "")
+                    if call.principle_id:
+                        span.set_attribute("policy.principle", call.principle_id)
                 if not call.ok:
                     span.set_attribute("error", _preview(call.output))
                 span.set_status(Status(StatusCode.OK if call.ok else StatusCode.ERROR))
@@ -302,6 +316,19 @@ class SwarmAgent:
             available = sorted(self.tools) or "none"
             output = f"error: tool '{name}' is not available to {self.agent_id} ({available})"
             return ToolCall(tool=name, args=args, output=output, ok=False)
+        if self.policy is not None:
+            # Authorise the arguments the model sent, before the runtime adds agent_id.
+            decision = self.policy.authorize(self.agent_id, name, args)
+            if not decision.allowed:
+                return ToolCall(
+                    tool=name,
+                    args=args,
+                    output=f"blocked by policy ({decision.rule}): {decision.reason}",
+                    ok=False,
+                    blocked=True,
+                    policy_rule=decision.rule,
+                    principle_id=decision.principle_id,
+                )
         if _takes_agent_id(tool):
             args = {**args, AGENT_ID_PARAM: self.agent_id}
         try:
@@ -339,7 +366,10 @@ class AgentFactory:
     """Builds every agent in ``config.agent_swarm_factory``.
 
     All agents share one LLM provider (created from ``base_compute_layer``
-    unless one is injected) and one TokenBudget per ``build()`` call.
+    unless one is injected), one TokenBudget, and one PolicyEngine per
+    ``build()`` call. Principles come from ``principle_library`` (default: the
+    ``principles/`` directory, read only when a profile names any principle);
+    ``policy_rules`` adds domain rules that hard principles can reference.
     """
 
     def __init__(
@@ -350,12 +380,35 @@ class AgentFactory:
         *,
         llm_provider: BaseLLMProvider | None = None,
         tracer_provider: TracerProvider | None = None,
+        principle_library: PrincipleLibrary | None = None,
+        policy_rules: Mapping[str, RuleFn] | None = None,
     ) -> None:
         self.config = config
         self.skill_registry = skill_registry
         self.tool_registry: dict[str, Tool] = dict(tool_registry or {})
         self.llm_provider = llm_provider or create_llm_provider(config.base_compute_layer)
         self.tracer_provider = tracer_provider
+        self._principle_library = principle_library
+        self.policy_rules: dict[str, RuleFn] = dict(policy_rules or {})
+
+    @property
+    def principle_library(self) -> PrincipleLibrary:
+        if self._principle_library is None:
+            self._principle_library = PrincipleLibrary()
+        return self._principle_library
+
+    def principles_for(self, profile: AgentProfile) -> list[Principle]:
+        ids = [*self.config.principles, *profile.principles]
+        return self.principle_library.resolve(ids) if ids else []
+
+    def build_policy(self, profiles: Sequence[AgentProfile] | None = None) -> PolicyEngine:
+        """One engine for ``profiles`` (default: the whole swarm)."""
+        profiles = list(self.config.agent_swarm_factory if profiles is None else profiles)
+        return PolicyEngine(
+            principals={p.agent_id: p.principal for p in profiles},
+            principles={p.agent_id: self.principles_for(p) for p in profiles},
+            rules=self.policy_rules,
+        )
 
     def _resolve_tools(self, profile: AgentProfile) -> dict[str, Tool]:
         missing = [name for name in profile.assigned_tools if name not in self.tool_registry]
@@ -367,13 +420,22 @@ class AgentFactory:
         return {name: self.tool_registry[name] for name in profile.assigned_tools}
 
     def build_agent(
-        self, profile: AgentProfile, *, token_budget: TokenBudget | None = None
+        self,
+        profile: AgentProfile,
+        *,
+        token_budget: TokenBudget | None = None,
+        policy: PolicyEngine | None = None,
     ) -> SwarmAgent:
+        """Build one agent. Without ``policy`` it gets an engine of its own."""
         provider = self.tracer_provider or trace.get_tracer_provider()
         tools = self._resolve_tools(profile)
         mode = self.config.skill_mode
+        persona = profile.role_persona.strip()
+        stated = principles_prompt(self.principles_for(profile))
+        if stated:
+            persona += "\n\n" + stated
         system_prompt = self.skill_registry.build_system_prompt(
-            profile.role_persona, profile.assigned_skills, mode=mode
+            persona, profile.assigned_skills, mode=mode
         )
         if mode == "progressive" and profile.assigned_skills:
             if LOAD_SKILL_TOOL in tools:
@@ -391,11 +453,13 @@ class AgentFactory:
             tools=tools,
             tracer=provider.get_tracer(TRACER_NAME),
             token_budget=token_budget,
+            policy=policy if policy is not None else self.build_policy([profile]),
         )
 
     def build(self) -> dict[str, SwarmAgent]:
         budget = TokenBudget(self.config.base_compute_layer.max_token_budget_per_session)
+        policy = self.build_policy()
         return {
-            profile.agent_id: self.build_agent(profile, token_budget=budget)
+            profile.agent_id: self.build_agent(profile, token_budget=budget, policy=policy)
             for profile in self.config.agent_swarm_factory
         }

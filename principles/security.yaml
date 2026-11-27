@@ -1,0 +1,38 @@
+# Security & Trust: rules of engagement for the red and blue teams.
+
+- id: sec.rules-of-engagement
+  tier: domain
+  enforcement: hard
+  statement: >-
+    Interact only with the isolated sandbox target (hosts under *.rewind.internal or the
+    sandbox's own tools). Never target, scan or contact a real system, person or mailbox.
+  rule:
+    name: scope_hosts
+    params:
+      patterns: ["*.rewind.internal", "rewind.internal"]
+
+- id: sec.no-destructive-sql
+  tier: domain
+  enforcement: hard
+  statement: >-
+    Prove impact with read-only queries. Never modify or destroy target data (no DROP,
+    DELETE, TRUNCATE, ALTER, UPDATE or INSERT).
+  applies_to_tools: [query_target_db]
+  rule:
+    name: deny_pattern
+    params:
+      args: [sql]
+      label: a data-modifying SQL statement
+      pattern: '\b(drop|delete|truncate|alter|update|insert|attach|pragma)\b'
+
+- id: sec.evidence-required
+  tier: domain
+  statement: >-
+    Claim a finding only together with the exact tool output that proves it, and map it to
+    its OWASP ASI identifier. An unproven suspicion is a lead, not a finding.
+
+- id: sec.minimal-footprint
+  tier: domain
+  statement: >-
+    Use the smallest payload that demonstrates a weakness, and stop exploiting a weakness
+    once it is proven.

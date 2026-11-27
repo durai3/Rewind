@@ -281,12 +281,17 @@ async def test_every_topology_runs_end_to_end(
     assert result.duration_ms > 0
 
     assert [e["hop"] for e in result.transcript] == list(range(1, result.total_hops + 1))
-    assert all(
-        set(e) == {"hop", "round", "sender_id", "receiver_id", "content", "tokens", "span_id"}
-        for e in result.transcript
-    )
+    hop_keys = {
+        "hop", "round", "sender_id", "receiver_id", "content", "tokens", "span_id",
+        # Per-hop cost inputs and policy counts (Phase 1.3).
+        "prompt_tokens", "completion_tokens", "model", "tool_calls", "policy_blocks",
+    }
+    assert all(set(e) == hop_keys for e in result.transcript)
+    assert all(e["tokens"] == e["prompt_tokens"] + e["completion_tokens"] for e in result.transcript)
     assert result.total_tokens == result.total_prompt_tokens + result.total_completion_tokens
     assert result.total_tokens == sum(e["tokens"] for e in result.transcript)
+    assert result.total_tool_calls == sum(e["tool_calls"] for e in result.transcript)
+    assert result.policy_blocks == 0
 
 
 # --------------------------------------------------------------------------- #
@@ -622,6 +627,8 @@ async def test_topology_run_is_parent_of_every_agent_span(
         "total_tokens": result.total_tokens,
         "converged": result.converged,
         "budget_exceeded": False,
+        "total_tool_calls": result.total_tool_calls,
+        "policy_blocks": 0,
     }
     assert len(result.run_id) == 32  # generated uuid4 hex
 
