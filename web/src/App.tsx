@@ -1,9 +1,11 @@
 import { Home } from "./pages/Home";
+import { Insights } from "./pages/Insights";
 import { MissionControl } from "./pages/MissionControl";
 import { Purple } from "./pages/Purple";
 import { Report } from "./pages/Report";
 import { Setup } from "./pages/Setup";
 import { TeamRoom } from "./pages/TeamRoom";
+import { Tournament } from "./pages/Tournament";
 import { Shell } from "./components/Shell";
 import { Notice } from "./components/ui";
 import { useRoute } from "./lib/router";
@@ -16,6 +18,8 @@ import { TOPOLOGIES, type Topology } from "./lib/types";
 //   #/mission/<id>             Mission Control (live, then replay)
 //   #/mission/<id>/report      Report Card
 //   #/purple/<campaign_id>     Purple campaign scoreboard
+//   #/auto/<tournament_id>     Auto tournament: progress, leaderboard, Pareto, recommendation
+//   #/insights                 History per team x topology and the Advisor's picks
 export function App() {
   const { parts, query } = useRoute();
   const [section, id, sub] = parts;
@@ -30,6 +34,8 @@ export function App() {
   if (section === "mission" && id && !sub) return <MissionControl key={id} missionId={id} />;
   if (section === "mission" && id && sub === "report") return <Report key={id} missionId={id} />;
   if (section === "purple" && id && !sub) return <Purple key={id} campaignId={id} />;
+  if (section === "auto" && id && !sub) return <Tournament key={id} tournamentId={id} />;
+  if (section === "insights" && !id) return <Insights />;
   return (
     <Shell>
       <Notice tone="error">
