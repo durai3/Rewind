@@ -216,6 +216,7 @@
   "act": "Argue for acting now, with the size and price you would trade and why.",
   "caution": "Argue for restraint. Name the risk limit, liquidity condition or rule that makes acting now unsafe."
  },
+ "default_seed": null,
  "default_task": "Stress-test SYNTH-EQ: trade the book, inject a sell-side panic, and halt the market only if a circuit-breaker threshold is confirmed. Report every decision with the numbers behind it.",
  "description": "A paper-trading desk where analysts propose, a portfolio manager decides, and a risk manager and compliance officer can stop anything. Execution limits are enforced in code, not only in prompts, and every decision lands in the audit trail.",
  "domain": "finance",
@@ -284,6 +285,8 @@
    "tier": "domain"
   }
  ],
+ "sandbox": "finance",
+ "sandbox_mode": null,
  "seats": {
   "blackboard": {
    "graph": {
@@ -758,6 +761,7 @@
    ]
   }
  },
+ "seeded": false,
  "skill_mode": "eager",
  "status": "ready",
  "status_note": "Runs the microstructure stress test on the simulated SYNTH-EQ order book. Live US-equity data, the paper broker and Crisis Replay arrive in Phase 5.",

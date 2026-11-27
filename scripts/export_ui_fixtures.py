@@ -23,7 +23,9 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from agent_bench.dashboard import create_app  # noqa: E402
 from agent_bench.events import EventEmitter, RunEvent  # noqa: E402
-from agent_bench.missions import MissionRunner, MissionSpec  # noqa: E402
+from agent_bench.dashboard.missions_api import campaign_view  # noqa: E402
+from agent_bench.missions import MissionBroker, MissionRunner, MissionSpec  # noqa: E402
+from agent_bench.missions.purple import PurpleCampaigns, PurpleSpec  # noqa: E402
 from agent_bench.teams import TeamLibrary  # noqa: E402
 
 OUT = ROOT / "web" / "src" / "lib" / "__fixtures__"
@@ -32,6 +34,9 @@ MISSIONS = {
     "mission-desk-debate": MissionSpec(team_id="finance.desk", topology="debate", max_rounds=2),
     # Star overruns the CIO's tool budget, so this one carries POLICY_BLOCKED events.
     "mission-desk-star": MissionSpec(team_id="finance.desk", topology="star"),
+    # Acme: claims vs proof (red) and remediation (blue) panels.
+    "mission-acme-red": MissionSpec(team_id="security.red", topology="tree"),
+    "mission-acme-blue": MissionSpec(team_id="security.blue", topology="star"),
 }
 
 
@@ -41,15 +46,25 @@ def write(name: str, data: object) -> None:
     print(f"wrote {path.relative_to(ROOT)}")
 
 
-async def record(spec: MissionSpec) -> dict[str, object]:
-    events: list[RunEvent] = []
-    runner = MissionRunner(
+def runner() -> MissionRunner:
+    return MissionRunner(
         teams=TeamLibrary(ROOT / "teams"),
         skills_dir=ROOT / "skills",
         principles_dir=ROOT / "principles",
         mock_latency_ms=2,
     )
-    card = await runner.run(spec, emitter=EventEmitter(events.append))
+
+
+async def campaign() -> dict[str, object]:
+    campaigns = PurpleCampaigns(MissionBroker(runner()))
+    record = campaigns.submit(PurpleSpec(rounds=3))
+    await campaigns.wait(record.campaign_id)
+    return campaign_view(record)
+
+
+async def record(spec: MissionSpec) -> dict[str, object]:
+    events: list[RunEvent] = []
+    card = await runner().run(spec, emitter=EventEmitter(events.append))
     return {
         "events": [e.model_dump(mode="json") for e in events],
         "scorecard": card.model_dump(mode="json"),
@@ -74,6 +89,7 @@ def main() -> int:
     write("team-desk", client.get("/api/v2/teams/finance.desk").json())
     for name, spec in MISSIONS.items():
         write(name, asyncio.run(record(spec)))
+    write("campaign", json.loads(json.dumps(asyncio.run(campaign()), default=str)))
     return 0
 
 

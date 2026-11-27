@@ -1033,6 +1033,7 @@ table.data tbody tr:hover {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px;
+  align-items: start;
 }
 .chart-box {
   padding: 8px 20px 20px;

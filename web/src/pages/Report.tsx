@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { type SeatRow, SeatBars, TimelineChart } from "../components/Charts";
+import { ClaimsLedger, Remediation, WeaknessMap } from "../components/Security";
 import { Shell } from "../components/Shell";
 import { Notice, Skeleton, StatTile, StateBadge } from "../components/ui";
 import { api } from "../lib/api";
@@ -8,6 +9,7 @@ import { colorMap } from "../lib/colors";
 import { fmtCount, fmtDuration, fmtScore, fmtUsd, titleCase, withoutToolLines } from "../lib/format";
 import { useAsync, useMissionStream } from "../lib/hooks";
 import { href } from "../lib/router";
+import { securityMode } from "../lib/security";
 import { buildTimeline } from "../lib/timeline";
 import { type MissionSummary, type Scorecard, TOPOLOGIES } from "../lib/types";
 
@@ -209,6 +211,18 @@ export function Report({ missionId }: { missionId: string }) {
               )}
             </section>
           </div>
+
+          {securityMode(card) === "red" && (
+            <div className="report-grid">
+              <ClaimsLedger card={card} names={names} />
+              <WeaknessMap card={card} names={names} />
+            </div>
+          )}
+          {securityMode(card) === "blue" && (
+            <div className="report-grid">
+              <Remediation card={card} />
+            </div>
+          )}
 
           <div className="report-grid">
             <section className="panel">

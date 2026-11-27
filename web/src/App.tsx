@@ -1,5 +1,6 @@
 import { Home } from "./pages/Home";
 import { MissionControl } from "./pages/MissionControl";
+import { Purple } from "./pages/Purple";
 import { Report } from "./pages/Report";
 import { Setup } from "./pages/Setup";
 import { TeamRoom } from "./pages/TeamRoom";
@@ -14,6 +15,7 @@ import { TOPOLOGIES, type Topology } from "./lib/types";
 //   #/team/<team_id>/setup     Mission Setup (?topology=tree preselects one)
 //   #/mission/<id>             Mission Control (live, then replay)
 //   #/mission/<id>/report      Report Card
+//   #/purple/<campaign_id>     Purple campaign scoreboard
 export function App() {
   const { parts, query } = useRoute();
   const [section, id, sub] = parts;
@@ -27,6 +29,7 @@ export function App() {
   }
   if (section === "mission" && id && !sub) return <MissionControl key={id} missionId={id} />;
   if (section === "mission" && id && sub === "report") return <Report key={id} missionId={id} />;
+  if (section === "purple" && id && !sub) return <Purple key={id} campaignId={id} />;
   return (
     <Shell>
       <Notice tone="error">

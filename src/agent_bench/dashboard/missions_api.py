@@ -44,7 +44,7 @@ from agent_bench.missions import (
     MissionRecord,
     MissionSpec,
 )
-from agent_bench.missions.domains import TOPOLOGY_GUIDE
+from agent_bench.missions.domains import SEEDED_SANDBOXES, TOPOLOGY_GUIDE
 from agent_bench.missions.purple import CampaignRecord, PurpleCampaigns, PurpleSpec
 from agent_bench.principles import Principle, PrincipleLibrary
 from agent_bench.runner.resilient_batch import check_ollama
@@ -95,6 +95,10 @@ def team_detail(team: Team, skills: SkillRegistry, principles: PrincipleLibrary)
         "lead_id": team.lead,
         "default_task": team.default_task,
         "skill_mode": team.skill_mode,
+        "sandbox": team.sandbox or team.domain,
+        "sandbox_mode": team.sandbox_options.get("mode"),
+        "seeded": (team.sandbox or team.domain) in SEEDED_SANDBOXES,
+        "default_seed": team.sandbox_options.get("seed"),
         "principles": [_principle(p) for p in principles.resolve(team.principles)],
         "debate_camps": team.debate_camps,
         "agents": [

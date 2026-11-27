@@ -97,6 +97,7 @@ export function Home() {
   const domains = useAsync(api.domains, []);
   const providers = useAsync(api.providers, []);
   const missions = useAsync(api.missions, []);
+  const campaigns = useAsync(api.campaigns, []);
 
   return (
     <Shell>
@@ -176,6 +177,47 @@ export function Home() {
           {missions.data ? <RecentMissions missions={missions.data} /> : <Skeleton height={80} />}
         </div>
       </section>
+
+      {campaigns.data && campaigns.data.length > 0 && (
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Purple campaigns</h2>
+            <p>Attack, patch, re-attack</p>
+          </div>
+          <div className="table-wrap" style={{ paddingTop: 8 }}>
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Campaign</th>
+                  <th>Red vs blue</th>
+                  <th>State</th>
+                  <th className="num">Rounds</th>
+                  <th className="num">Still exploitable</th>
+                  <th>Started</th>
+                </tr>
+              </thead>
+              <tbody>
+                {campaigns.data.slice(0, 8).map((c) => (
+                  <tr key={c.campaign_id}>
+                    <td>
+                      <a href={href("purple", c.campaign_id)}>{c.campaign_id.slice(0, 8)}</a>
+                    </td>
+                    <td>
+                      {c.spec.red_topology} vs {c.spec.blue_topology}
+                    </td>
+                    <td>
+                      <StateBadge state={c.state} />
+                    </td>
+                    <td className="num">{c.rounds}</td>
+                    <td className="num">{c.exploitable_final ?? "–"}</td>
+                    <td className="muted">{relativeTime(c.created_at)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </Shell>
   );
 }

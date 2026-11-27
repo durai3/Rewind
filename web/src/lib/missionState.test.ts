@@ -43,10 +43,12 @@ describe("viewAt over recorded missions", () => {
   }
 
   it("attaches tool results to the turn that made them", () => {
-    const view = viewAt(recordings.redTree!.events);
+    const { events, scorecard } = recordings.redTree!;
+    const view = viewAt(events);
     const steps = view.feed.filter((f) => f.kind === "step");
-    expect(steps.reduce((n, s) => n + (s.kind === "step" ? s.tools.length : 0), 0)).toBe(44);
-    for (const step of steps) if (step.kind === "step") expect(step.tools.length).toBeGreaterThan(0);
+    const attached = steps.reduce((n, s) => n + (s.kind === "step" ? s.tools.length : 0), 0);
+    expect(attached).toBe(scorecard.tool_calls);
+    expect(attached).toBe(events.filter((e) => e.type === "TOOL_CALL_RESULT").length);
   });
 
   it("surfaces each policy block as an alert", () => {

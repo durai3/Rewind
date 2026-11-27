@@ -39,8 +39,8 @@ platform core that the REWIND UI is built on:
 
 | Team | Status | Lead | Specialists |
 |---|---|---|---|
-| `security.red` | ready | COMMAND | SCOUT, BREACHER, BLENDER, MUTATOR, AUDITOR |
-| `security.blue` | preview (tools arrive with the Phase 3 Acme stack) | SENTINEL | TRIAGE, PATCHER, WARDEN, HUNTER, VERIFIER |
+| `security.red` | ready, attacks Acme Corp (13 weaknesses with canary flags) | COMMAND | SCOUT, BREACHER, BLENDER, MUTATOR, AUDITOR |
+| `security.blue` | ready, hardens Acme Corp; graded by exploit replay × regression suite | SENTINEL | TRIAGE, PATCHER, WARDEN, HUNTER, VERIFIER |
 | `finance.desk` | ready | CIO | MACRO, FUNDAMENTAL, QUANT, RISK, COMPLIANCE |
 | `software.studio` | ready | ARCHITECT | PM, BACKEND, FRONTEND, QA, REVIEWER |
 
@@ -376,6 +376,8 @@ WHERE b.run_id = ?;
 | `POST` | `/api/v2/missions` | Start a mission (202); refused when read-only, and for paid providers unless `--allow-cloud` |
 | `GET` | `/api/v2/missions`, `/api/v2/missions/{id}` | Recent missions; state and scorecard |
 | `GET` | `/api/v2/missions/{id}/events` | Live `text/event-stream`; resumes from `Last-Event-ID`; ends with `END` |
+| `POST` | `/api/v2/campaigns` | Start a purple campaign (red attacks, blue patches, repeat); same guards as missions |
+| `GET` | `/api/v2/campaigns`, `/api/v2/campaigns/{id}` | Recent campaigns; rounds, posture per round, weakness catalogue |
 
 ## Security
 

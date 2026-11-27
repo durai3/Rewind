@@ -1,11 +1,14 @@
 // Typed client for /api/v2, plus the live mission event stream.
 
 import type {
+  CampaignSummary,
+  CampaignView,
   DomainCard,
   MissionDetail,
   MissionSpec,
   MissionSummary,
   Providers,
+  PurpleSpec,
   RunEvent,
   TeamDetail,
   TopologyGuide,
@@ -48,6 +51,13 @@ export const api = {
   team: (teamId: string) => request<TeamDetail>(`/api/v2/teams/${encodeURIComponent(teamId)}`),
   missions: () => request<MissionSummary[]>("/api/v2/missions"),
   mission: (id: string) => request<MissionDetail>(`/api/v2/missions/${encodeURIComponent(id)}`),
+  campaigns: () => request<CampaignSummary[]>("/api/v2/campaigns"),
+  campaign: (id: string) => request<CampaignView>(`/api/v2/campaigns/${encodeURIComponent(id)}`),
+  startCampaign: (spec: PurpleSpec) =>
+    request<{ campaign_id: string; state: string }>("/api/v2/campaigns", {
+      method: "POST",
+      body: JSON.stringify(spec),
+    }),
   startMission: (spec: MissionSpec) =>
     request<{ mission_id: string; state: string; events_url: string }>("/api/v2/missions", {
       method: "POST",

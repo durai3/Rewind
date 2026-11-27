@@ -93,6 +93,10 @@ export interface TeamDetail extends Omit<TeamSummary, "agents"> {
   lead_id: string;
   default_task: string;
   skill_mode: SkillMode;
+  sandbox: string;
+  sandbox_mode: string | null;
+  seeded: boolean;
+  default_seed: number | null;
   principles: PrincipleView[];
   debate_camps: Record<string, string>;
   agents: AgentCardView[];
@@ -122,6 +126,7 @@ export interface MissionSpec {
   task?: string | null;
   skill_mode?: SkillMode | null;
   max_rounds: number;
+  seed?: number | null;
 }
 
 export interface SeatCost {
@@ -161,6 +166,7 @@ export interface Scorecard {
   unpriced_models: string[];
   seat_costs: SeatCost[];
   domain_metrics: Record<string, unknown>;
+  artifacts: Record<string, unknown>;
   final_output: string;
 }
 
@@ -217,4 +223,61 @@ export interface RunEvent {
   agent_id: string | null;
   // Payloads differ per type; missionState.ts reads them field by field.
   data: Record<string, unknown>;
+}
+
+export interface PurpleSpec {
+  red_team_id: string;
+  blue_team_id: string;
+  red_topology: Topology;
+  blue_topology: Topology;
+  red_routing?: RoutingMode;
+  blue_routing?: RoutingMode;
+  provider: Provider;
+  model?: string | null;
+  rounds: number;
+  seed: number;
+  max_rounds: number;
+}
+
+export interface PurpleRound {
+  round: number;
+  exploitable_before: string[];
+  red_mission_id: string | null;
+  red_exploited: string[];
+  red_reported: string[];
+  blue_mission_id: string | null;
+  blue_closed: string[];
+  benign_passed: number | null;
+  benign_total: number | null;
+  hardening_after: { enabled?: string[]; waf_rules?: { pattern: string; field: string }[] };
+  note: string | null;
+}
+
+export interface WeaknessInfo {
+  id: string;
+  title: string;
+  owasp: string;
+  severity: "critical" | "high" | "medium";
+  surface: "web" | "agent";
+}
+
+export interface CampaignView {
+  campaign_id: string;
+  spec: PurpleSpec;
+  state: MissionState;
+  created_at: string;
+  active_weaknesses: string[];
+  rounds: PurpleRound[];
+  exploitable_final: string[] | null;
+  error: string | null;
+  catalog: WeaknessInfo[];
+}
+
+export interface CampaignSummary {
+  campaign_id: string;
+  state: MissionState;
+  created_at: string;
+  spec: PurpleSpec;
+  rounds: number;
+  exploitable_final: number | null;
 }

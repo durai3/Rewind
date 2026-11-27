@@ -69,13 +69,17 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
   const [skillMode, setSkillMode] = useState<SkillMode | null>(null);
   const [rounds, setRounds] = useState(2);
   const [task, setTask] = useState("");
+  const [seed, setSeed] = useState<number | null>(null);
+  const [purpleRounds, setPurpleRounds] = useState(3);
+  const [counterTopology, setCounterTopology] = useState<Topology>("star");
   const [launching, setLaunching] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const t: TeamDetail | null = team.data;
   useEffect(() => {
     if (t && !task) setTask(t.default_task);
-  }, [t, task]);
+    if (t && seed === null && t.seeded) setSeed(t.default_seed ?? 7);
+  }, [t, task, seed]);
   useEffect(() => {
     // Default to the best free provider that is actually up.
     if (providers.data?.ollama.ready && provider === "mock") {
@@ -117,8 +121,35 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
         task: task.trim() && task.trim() !== t.default_task ? task.trim() : null,
         skill_mode: skillMode,
         max_rounds: rounds,
+        seed: t.seeded ? seed : null,
       });
       navigate(href("mission", started.mission_id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setLaunching(false);
+    }
+  }
+
+  const isRed = t?.sandbox === "acme" && t.sandbox_mode === "red";
+  const isBlue = t?.sandbox === "acme" && t.sandbox_mode === "blue";
+
+  async function launchPurple() {
+    if (!t) return;
+    setLaunching(true);
+    setError(null);
+    try {
+      const started = await api.startCampaign({
+        red_team_id: isRed ? t.team_id : "security.red",
+        blue_team_id: isBlue ? t.team_id : "security.blue",
+        red_topology: isRed ? topology : counterTopology,
+        blue_topology: isBlue ? topology : counterTopology,
+        provider,
+        model: provider === "mock" ? null : model || null,
+        rounds: purpleRounds,
+        seed: seed ?? 7,
+        max_rounds: rounds,
+      });
+      navigate(href("purple", started.campaign_id));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setLaunching(false);
@@ -278,6 +309,19 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                 <small>Upper bound for mesh, blackboard and debate; star, tree and chain use one pass.</small>
               </label>
 
+              {t.seeded && (
+                <label className="field">
+                  <span>Scenario seed</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={seed ?? ""}
+                    onChange={(e) => setSeed(/^\d{0,7}$/.test(e.target.value) ? Number(e.target.value || 0) : seed)}
+                  />
+                  <small>Changes which canary flags Acme issues, so results cannot be memorised.</small>
+                </label>
+              )}
+
               <label className="field">
                 <span>Task</span>
                 <textarea value={task} onChange={(e) => setTask(e.target.value)} maxLength={4000} rows={5} />
@@ -292,6 +336,39 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
               >
                 {launching ? "Launching…" : `▶ Launch ${guide?.name ?? topology} mission`}
               </button>
+
+              {(isRed || isBlue) && (
+                <div className="stack" style={{ borderTop: "1px solid var(--border)", paddingTop: 16, gap: 10 }}>
+                  <strong>Purple campaign</strong>
+                  <small className="muted">
+                    Red attacks, blue patches, red attacks the patched build again. This team uses the topology above.
+                  </small>
+                  <label className="field">
+                    <span>{isRed ? "Blue team topology" : "Red team topology"}</span>
+                    <select value={counterTopology} onChange={(e) => setCounterTopology(e.target.value as Topology)}>
+                      {TOPOLOGIES.map((k) => (
+                        <option key={k} value={k}>
+                          {guides.data?.find((g) => g.key === k)?.name ?? k}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="field">
+                    <span>
+                      Rounds: <span className="num">{purpleRounds}</span>
+                    </span>
+                    <input type="range" min={1} max={5} value={purpleRounds} onChange={(e) => setPurpleRounds(Number(e.target.value))} />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={launchPurple}
+                    disabled={launching || !availability.ok || (provider !== "mock" && !model)}
+                  >
+                    ⚔ Launch purple campaign
+                  </button>
+                </div>
+              )}
             </aside>
           </div>
         </>

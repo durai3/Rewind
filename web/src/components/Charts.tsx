@@ -198,3 +198,62 @@ export function TimelineChart({
     </div>
   );
 }
+
+export interface PostureColumn {
+  label: string;
+  value: number;
+  detail: string;
+}
+
+/** Exploitable weaknesses per round: one series, so no legend; the title names it. */
+export function PostureBars({ columns, max }: { columns: PostureColumn[]; max: number }) {
+  const { box, show, hide, node } = useTooltip();
+  const width = 640;
+  const height = 240;
+  const left = 36;
+  const bottom = 28;
+  const top = 18;
+  const plotH = height - top - bottom;
+  const ticks = niceTicks(Math.max(max, 1), 4);
+  const scaleMax = ticks.at(-1) ?? max;
+  const y = (v: number) => top + plotH - (v / scaleMax) * plotH;
+  const band = (width - left - 10) / Math.max(columns.length, 1);
+  const barW = Math.min(24, band * 0.5);
+  return (
+    <div className="chart-box" ref={box}>
+      <svg className="chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Exploitable weaknesses at the start of each round">
+        {ticks.map((t) => (
+          <g key={t}>
+            <line className="grid-line" x1={left} x2={width - 10} y1={y(t)} y2={y(t)} />
+            <text className="axis-text num" x={left - 8} y={y(t) + 4} textAnchor="end">
+              {t}
+            </text>
+          </g>
+        ))}
+        <line className="baseline" x1={left} x2={width - 10} y1={y(0)} y2={y(0)} />
+        {columns.map((c, i) => {
+          const cx = left + band * (i + 0.5);
+          const h = y(0) - y(c.value);
+          const r = Math.min(4, h);
+          const x0 = cx - barW / 2;
+          const path = h > 0
+            ? `M${x0},${y(0)}V${y(c.value) + r}Q${x0},${y(c.value)} ${x0 + r},${y(c.value)}H${x0 + barW - r}Q${x0 + barW},${y(c.value)} ${x0 + barW},${y(c.value) + r}V${y(0)}Z`
+            : "";
+          return (
+            <g key={c.label} onMouseMove={(e) => show(e, <><strong>{c.label}</strong>{c.detail}</>)} onMouseLeave={hide}>
+              {path && <path d={path} fill="var(--seq-strong)" />}
+              <text className="num" x={cx} y={y(c.value) - 6} textAnchor="middle">
+                {c.value}
+              </text>
+              <text className="axis-text" x={cx} y={height - 8} textAnchor="middle">
+                {c.label}
+              </text>
+              <rect className="hit" x={cx - band / 2} y={top} width={band} height={plotH} />
+            </g>
+          );
+        })}
+      </svg>
+      {node}
+    </div>
+  );
+}
