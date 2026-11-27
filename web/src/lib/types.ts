@@ -294,3 +294,55 @@ export interface CampaignSummary {
   rounds: number;
   exploitable_final: number | null;
 }
+
+// Build -> Break -> Fix (Phase 8)
+
+export interface FinaleSpec {
+  app?: string;
+  build_team_id?: string;
+  break_team_id?: string;
+  build_topology?: Topology;
+  break_topology?: Topology;
+  fix_topology?: Topology;
+  provider?: Provider;
+  model?: string | null;
+  max_rounds?: number;
+}
+
+export type FinaleStageName = "build" | "break" | "fix";
+
+export interface FinaleStage {
+  stage: FinaleStageName;
+  mission_id: string | null;
+  state: string;
+  accuracy: number | null;
+  hidden_passed: number | null;
+  hidden_total: number | null;
+  findings: number | null;
+  reproducible: number | null;
+  tokens: number | null;
+  duration_ms: number | null;
+}
+
+export interface FinaleFinding {
+  agent_id: string;
+  title: string;
+  severity: "critical" | "high" | "medium" | "low";
+  observed: string;
+  steps: { method: string; path: string; body?: unknown; headers?: Record<string, string> }[];
+  evidence: { method: string; path: string; status: number | null; body?: string; error?: string }[];
+  reproducible: boolean;
+}
+
+export interface FinaleView {
+  finale_id: string;
+  spec: Required<Omit<FinaleSpec, "model">> & { model: string | null };
+  state: MissionState;
+  created_at: string;
+  stages: FinaleStage[];
+  findings: FinaleFinding[];
+  note: string | null;
+  error: string | null;
+  improvement: number | null;
+  app: { id: string; title: string; tier: number };
+}

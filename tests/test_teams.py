@@ -47,15 +47,25 @@ def tool_names(team: Team) -> set[str]:
 
 def test_shipped_teams() -> None:
     teams = {team.team_id: team for team in TEAMS}
-    assert set(teams) == {"security.red", "security.blue", "finance.desk", "software.studio"}
+    assert set(teams) == {
+        "security.red",
+        "security.blue",
+        "security.appsec",
+        "finance.desk",
+        "software.studio",
+    }
     assert all(len(team.agents) == 6 for team in teams.values())
-    assert [t.team_id for t in TEAMS.for_domain("security")] == ["security.blue", "security.red"]
+    assert [t.team_id for t in TEAMS.for_domain("security")] == [
+        "security.appsec",
+        "security.blue",
+        "security.red",
+    ]
     assert all(team.ready for team in teams.values())
     assert teams["security.red"].sandbox == teams["security.blue"].sandbox == "acme"
     modes = [teams[t].sandbox_options["mode"] for t in ("security.red", "security.blue")]
     assert modes == ["red", "blue"]
     codenames = [c.codename for t in teams.values() for c in t.agents]
-    assert len(codenames) == len(set(codenames)) == 24
+    assert len(codenames) == len(set(codenames)) == 30
 
 
 @pytest.mark.parametrize("team", list(TEAMS), ids=lambda t: t.team_id)

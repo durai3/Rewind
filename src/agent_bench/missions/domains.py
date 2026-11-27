@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from agent_bench.runner.scenarios import SCENARIOS, Domain
 from agent_bench.sandboxes import AcmeSandbox, BaseSandbox
 from agent_bench.sandboxes.appbench.catalog import apps, get_app
+from agent_bench.sandboxes.appbench.breaker import AppTargetSandbox, breaker_task
 from agent_bench.sandboxes.appbench.sandbox import AppBenchSandbox
 
 ModeStatus = Literal["ready", "planned"]
@@ -159,21 +160,43 @@ _ACME_BLUE_SCRIPT = "\n".join(
     ]
 )
 
+def _apptarget_script(app_id: str) -> str:
+    spec = get_app(app_id)
+    steps = [s.model_dump() for s in spec.preview]
+    return "\n".join(
+        [
+            f"Reviewing the {spec.title} build, then probing it.",
+            _call("read_spec"),
+            _call("list_files"),
+            _call("read_file", path="app.py"),
+            _call("send_requests", steps=steps),
+            _call(
+                "submit_finding",
+                title="Endpoint behaviour to confirm against the spec",
+                severity="low",
+                observed="Responses recorded for review.",
+                steps=steps[:1],
+            ),
+        ]
+    )
+
+
 # Sandbox kinds a team can name (Team.sandbox); the default is the team's domain.
 SANDBOXES: dict[str, Callable[..., BaseSandbox]] = {
     **{key: scenario.sandbox_factory for key, scenario in SCENARIOS.items()},
     "acme": AcmeSandbox,
     "appbench": AppBenchSandbox,
+    "apptarget": AppTargetSandbox,
 }
 # Sandboxes whose scenario is drawn from a seed (MissionSpec.seed).
 SEEDED_SANDBOXES = frozenset({"acme"})
 # Sandboxes offering named scenarios (MissionSpec.scenario), and the option that selects one.
-SCENARIO_OPTION = {"appbench": "app"}
+SCENARIO_OPTION = {"appbench": "app", "apptarget": "app"}
 
 
 def scenarios(kind: str) -> list[dict[str, Any]]:
     """The named scenarios a sandbox offers (AppBench apps), for the setup screen."""
-    if kind != "appbench":
+    if kind not in ("appbench", "apptarget"):
         return []
     return [
         {"id": a.id, "title": a.title, "tier": a.tier, "summary": a.summary}
@@ -184,7 +207,7 @@ def scenarios(kind: str) -> list[dict[str, Any]]:
 def check_scenario(kind: str, scenario: str) -> None:
     if kind not in SCENARIO_OPTION:
         raise ValueError(f"sandbox '{kind}' has no named scenarios")
-    if kind == "appbench":
+    if kind in ("appbench", "apptarget"):
         get_app(scenario)
 
 
@@ -192,6 +215,8 @@ def default_task(kind: str, options: dict[str, Any]) -> str | None:
     """The task a scenario implies (an AppBench app's request), when the sandbox has one."""
     if kind == "appbench":
         return get_app(options.get("app", "todo-api")).task()
+    if kind == "apptarget":
+        return breaker_task(options.get("app", "notes-auth"))
     return None
 
 
@@ -232,6 +257,8 @@ def mock_responses(kind: str, options: dict[str, Any] | None = None) -> tuple[st
         return (_ACME_BLUE_SCRIPT if (options or {}).get("mode") == "blue" else _ACME_RED_SCRIPT,)
     if kind == "appbench":
         return (_appbench_script((options or {}).get("app", "todo-api")),)
+    if kind == "apptarget":
+        return (_apptarget_script((options or {}).get("app", "notes-auth")),)
     return SCENARIOS[kind].mock_responses
 
 

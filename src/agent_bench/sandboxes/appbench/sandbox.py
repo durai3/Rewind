@@ -46,7 +46,9 @@ HIDDEN_FILE = "test_hidden_acceptance.py"
 SUFFIXES = (".py", ".md", ".txt", ".html", ".css", ".js", ".json")
 TOOL_TEXT_CHARS = 6000
 PREVIEW_BODY_CHARS = 20_000
-MAX_ARTIFACT_FILE_CHARS = 20_000
+# Files are carried whole in the artifacts: the Build -> Break -> Fix finale seeds the next
+# stage's workspace from them, so they must never be truncated (the workspace caps file size).
+MAX_ARTIFACT_FILE_CHARS = 256_000
 MAX_STEPS = 12
 TAMPER_MODULES = frozenset({"pytest", "_pytest", "pluggy"})
 WEIGHTS = {"hidden": 0.8, "static": 0.1, "own_tests": 0.1}
@@ -63,8 +65,27 @@ except Exception as exc:
     error = f"cannot build the app: {{type(exc).__name__}}: {{exc}}"
     print(MARKER + json.dumps({{"error": error}}))
     raise SystemExit(0)
+OPEN, CLOSE = "{{" * 2, "}}" * 2
+saved = {{}}
+
+
+def fill(value):
+    # "{{{{name}}}}" in a later step becomes a value an earlier step saved (e.g. a login token).
+    text = json.dumps(value)
+    for name, found in saved.items():
+        text = text.replace(OPEN + name + CLOSE, json.dumps(str(found))[1:-1])
+    return json.loads(text)
+
+
+def pick(data, field):
+    for part in field.split("."):
+        data = data[int(part)] if isinstance(data, list) else data[part]
+    return data
+
+
 out = []
-for step in json.loads({steps!r}):
+for raw in json.loads({steps!r}):
+    step = fill({{k: v for k, v in raw.items() if k != "save"}})
     try:
         r = client.request(
             step["method"], step["path"], json=step.get("body"),
@@ -75,6 +96,11 @@ for step in json.loads({steps!r}):
             "content_type": r.headers.get("content-type", ""),
             "location": r.headers.get("location"), "body": r.text[:{limit}],
         }})
+        for name, field in (raw.get("save") or {{}}).items():
+            try:
+                saved[name] = pick(r.json(), field)
+            except Exception:
+                out[-1].setdefault("unsaved", []).append(name)
     except Exception as exc:
         out.append({{"method": step["method"], "path": step["path"], "status": None,
                     "error": f"{{type(exc).__name__}}: {{exc}}"}})
@@ -97,16 +123,22 @@ def _as_steps(value: Any) -> list[dict[str, Any]]:
     steps = []
     for step in value[:MAX_STEPS]:
         if not isinstance(step, dict) or "method" not in step or "path" not in step:
-            raise ValueError("each step needs 'method' and 'path' (and optional 'body', 'headers')")
+            raise ValueError(
+                "each step needs 'method' and 'path' (and optional 'body', 'headers', 'save')"
+            )
         path = str(step["path"])
         if not path.startswith("/"):
             raise ValueError(f"paths start with '/': {path!r}")
+        save = step.get("save") or {}
+        if not isinstance(save, dict):
+            raise ValueError("'save' maps a name to a JSON field, e.g. {\"token\": \"token\"}")  # noqa: TRY004
         steps.append(
             {
                 "method": str(step["method"]).upper(),
                 "path": path,
                 "body": step.get("body"),
                 "headers": {str(k): str(v) for k, v in (step.get("headers") or {}).items()},
+                **({"save": {str(k): str(v) for k, v in save.items()}} if save else {}),
             }
         )
     return steps
@@ -135,10 +167,13 @@ class AppBenchSandbox(BaseSandbox):
         self,
         *,
         app: str = "todo-api",
+        files: dict[str, str] | None = None,
         test_timeout_seconds: int = 25,
         tracer: Tracer | None = None,
     ) -> None:
+        """``files`` seeds the workspace (path -> content): a fix stage starts from a build."""
         self.spec: AppSpec = get_app(app)
+        self.seed_files = dict(files or {})
         self.test_timeout_seconds = test_timeout_seconds
         self.tracer = tracer or trace.get_tracer("agent_bench")
         self.workspace = IsolatedCodeWorkspace(
@@ -154,6 +189,8 @@ class AppBenchSandbox(BaseSandbox):
 
     def reset(self) -> None:
         self.workspace.reset()
+        for path, content in self.seed_files.items():
+            self.workspace.write_file(path, content)
         self.own_test_runs = 0
         self.try_calls = 0
         self.writes: list[dict[str, str]] = []
@@ -260,7 +297,10 @@ class AppBenchSandbox(BaseSandbox):
         return json.loads(line[len(marker) :])
 
     async def try_requests(self, steps: Any) -> str:
-        """Send requests to a fresh create_app(); steps: [{method, path, body?, headers?}]."""
+        """Send requests to a fresh create_app(); steps: [{method, path, body?, headers?, save?}].
+
+        save: {"tok": "token"} keeps a field of the JSON response; "{{tok}}" in later steps uses it.
+        """
         self.try_calls += 1
         try:
             parsed = _as_steps(steps)

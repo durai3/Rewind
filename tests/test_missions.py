@@ -254,6 +254,7 @@ def test_catalogue_endpoints(tmp_path: Path) -> None:
     assert [d["key"] for d in domains] == ["security", "finance", "software"]
     security = domains[0]
     assert {t["team_id"]: t["status"] for t in security["teams"]} == {
+        "security.appsec": "ready",
         "security.blue": "ready",
         "security.red": "ready",
     }

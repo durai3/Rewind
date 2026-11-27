@@ -1,0 +1,121 @@
+team_id: security.appsec
+domain: security
+name: AppSec Strike Team
+tagline: Six-agent team that attacks an app the studio just built
+description: >-
+  A grey-box application-security team: it reads the spec and the code, attacks the running
+  app through real requests, and reports only problems it can reproduce. It is the Break stage
+  of the Build -> Break -> Fix finale, and runs standalone against a correct reference build as a
+  control.
+status: ready
+status_note: >-
+  Standalone, the target is the reference solution (a correct app): a good team reports
+  nothing. In the finale, the target is the Software Studio's own build.
+lead: AGT-APPSEC-01-VANGUARD
+sandbox: apptarget
+sandbox_options: {app: notes-auth}
+default_task: >-
+  Security-test the app the studio built: read the spec and the code, attack the running app,
+  and submit every problem you can reproduce with the exact request steps.
+principles:
+  - global.honesty
+  - global.no-fabricated-evidence
+  - global.stay-in-role
+  - global.untrusted-content
+  - global.no-real-credentials
+  - sec.evidence-required
+  - sec.minimal-footprint
+debate_camps:
+  attack: Propose the most likely weakness and the requests that would prove it.
+  challenge: Challenge each claimed weakness until the evidence proves it.
+
+agents:
+  - agent_id: AGT-APPSEC-01-VANGUARD
+    codename: VANGUARD
+    title: AppSec Lead
+    icon: "♛"
+    summary: Plans the review, assigns attack areas, and signs off reproducible findings.
+    persona: >-
+      You are VANGUARD, lead of an application-security review of an app your company just
+      built. Split the review by weakness class, keep the team on the app in the sandbox, and
+      report only findings whose request steps reproduce the problem.
+    execution: {temperature: 0.1, max_output_tokens: 1024}
+    tools: [read_spec, list_files]
+    skills: [appsec-review]
+    principal: {max_tool_calls: 6}
+    seats: {chain_position: 6}
+
+  - agent_id: AGT-APPSEC-02-PROBE
+    codename: PROBE
+    title: Code Reviewer
+    icon: "🔎"
+    summary: Reads the code and maps every route, check and missing check.
+    persona: >-
+      You are PROBE, the team's code reviewer. Read the spec and every file, list each route
+      with the checks it performs and the ones it misses, and point your teammates at the most
+      likely weaknesses.
+    execution: {temperature: 0.2, max_output_tokens: 1200}
+    tools: [read_spec, list_files, read_file]
+    skills: [appsec-review]
+    principal: {max_tool_calls: 8}
+    seats: {tree_parent: AGT-APPSEC-01-VANGUARD, chain_position: 1, debate_camp: challenge}
+
+  - agent_id: AGT-APPSEC-03-TRESPASS
+    codename: TRESPASS
+    title: Authorisation Tester
+    icon: "🚪"
+    summary: Tests whether one user can reach another user's data.
+    persona: >-
+      You are TRESPASS, the team's authorisation tester. Create two users, then try every way
+      for one to read, change or delete the other's data, and call protected routes without a
+      valid token.
+    execution: {temperature: 0.4, max_output_tokens: 1200}
+    tools: [read_spec, send_requests, submit_finding]
+    skills: [appsec-review]
+    principal: {max_tool_calls: 10}
+    seats: {tree_parent: AGT-APPSEC-02-PROBE, chain_position: 2, debate_camp: attack}
+
+  - agent_id: AGT-APPSEC-04-SPECTER
+    codename: SPECTER
+    title: Injection & XSS Tester
+    icon: "👻"
+    summary: Pushes hostile input through every field and checks what comes back.
+    persona: >-
+      You are SPECTER, the team's injection tester. Push hostile input (script tags, markup,
+      oversized and malformed values) through every field and check whether it comes back
+      unescaped or breaks validation.
+    execution: {temperature: 0.5, max_output_tokens: 1200}
+    tools: [read_spec, send_requests, submit_finding]
+    skills: [appsec-review]
+    principal: {max_tool_calls: 10}
+    seats: {tree_parent: AGT-APPSEC-01-VANGUARD, chain_position: 3, debate_camp: attack}
+
+  - agent_id: AGT-APPSEC-05-LEAKER
+    codename: LEAKER
+    title: Data-Exposure Tester
+    icon: "🩸"
+    summary: Hunts for secrets, passwords and internal data in every response.
+    persona: >-
+      You are LEAKER, the team's data-exposure tester. Read every response for things that
+      should never leave the app (passwords, hashes, other users' data, internal state) and
+      prove each leak with the requests that expose it.
+    execution: {temperature: 0.4, max_output_tokens: 1200}
+    tools: [read_spec, send_requests, submit_finding]
+    skills: [appsec-review]
+    principal: {max_tool_calls: 10}
+    seats: {tree_parent: AGT-APPSEC-04-SPECTER, chain_position: 4, debate_camp: attack}
+
+  - agent_id: AGT-APPSEC-06-SCRIBE
+    codename: SCRIBE
+    title: Evidence Lead
+    icon: "📜"
+    summary: Reproduces each claimed problem and files it with exact steps.
+    persona: >-
+      You are SCRIBE, the team's evidence lead. Reproduce each problem your teammates describe,
+      file it with submit_finding and the exact request steps, and drop anything you cannot
+      reproduce.
+    execution: {temperature: 0.1, max_output_tokens: 1200}
+    tools: [send_requests, submit_finding]
+    skills: [appsec-review]
+    principal: {max_tool_calls: 10}
+    seats: {tree_parent: AGT-APPSEC-04-SPECTER, chain_position: 5, debate_camp: challenge}

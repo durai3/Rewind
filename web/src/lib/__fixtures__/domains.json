@@ -27,6 +27,15 @@
   "teams": [
    {
     "agents": 6,
+    "lead": "VANGUARD",
+    "name": "AppSec Strike Team",
+    "status": "ready",
+    "status_note": "Standalone, the target is the reference solution (a correct app): a good team reports nothing. In the finale, the target is the Software Studio's own build.",
+    "tagline": "Six-agent team that attacks an app the studio just built",
+    "team_id": "security.appsec"
+   },
+   {
+    "agents": 6,
     "lead": "SENTINEL",
     "name": "Blue Team",
     "status": "ready",

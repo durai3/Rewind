@@ -36,7 +36,11 @@ from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
 from agent_bench.config import DEFAULT_OLLAMA_URL, ProviderName, Topology
-from agent_bench.llm import DEFAULT_GEMINI_BASE_URL, LLMProviderError, list_gemini_models
+from agent_bench.llm import (
+    DEFAULT_GEMINI_BASE_URL,
+    LLMProviderError,
+    list_gemini_models,
+)
 from agent_bench.missions import (
     DOMAINS,
     MissionBroker,
@@ -45,6 +49,7 @@ from agent_bench.missions import (
     MissionSpec,
 )
 from agent_bench.missions.domains import SEEDED_SANDBOXES, TOPOLOGY_GUIDE, scenarios
+from agent_bench.missions.finale import Finales, FinaleSpec, finale_view
 from agent_bench.missions.purple import CampaignRecord, PurpleCampaigns, PurpleSpec
 from agent_bench.principles import Principle, PrincipleLibrary
 from agent_bench.runner.resilient_batch import check_ollama
@@ -153,6 +158,7 @@ def build_mission_router(
     broker: MissionBroker,
     *,
     campaigns: PurpleCampaigns | None = None,
+    finales: Finales | None = None,
     teams: TeamLibrary,
     skills: SkillRegistry,
     principles: PrincipleLibrary,
@@ -162,6 +168,7 @@ def build_mission_router(
     router = APIRouter(prefix="/api/v2", tags=["missions"])
     gemini_cache: dict[str, Any] = {}
     purple = campaigns or PurpleCampaigns(broker)
+    finale_runs = finales or Finales(broker)
 
     @router.get("/domains")
     def domains() -> list[dict[str, Any]]:
@@ -269,6 +276,33 @@ def build_mission_router(
         except MissionError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from None
         return {"campaign_id": record.campaign_id, "state": record.state}
+
+    @router.post("/finales", status_code=202)
+    async def start_finale(spec: FinaleSpec) -> dict[str, Any]:
+        """Build -> Break -> Fix: the studio builds, AppSec attacks the build, the studio fixes."""
+        if read_only:
+            raise HTTPException(status_code=403, detail="dashboard is running read-only")
+        if is_paid(spec.provider) and not allow_cloud:
+            raise HTTPException(
+                status_code=403,
+                detail=f"provider '{spec.provider}' is paid; start the dashboard with --allow-cloud",
+            )
+        try:
+            record = finale_runs.submit(spec)
+        except MissionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from None
+        return {"finale_id": record.finale_id, "state": record.state}
+
+    @router.get("/finales")
+    def list_finales() -> list[dict[str, Any]]:
+        return [finale_view(f) for f in finale_runs.list()]
+
+    @router.get("/finales/{finale_id}")
+    def finale(finale_id: str) -> dict[str, Any]:
+        try:
+            return finale_view(finale_runs.get(finale_id))
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc.args[0])) from None
 
     @router.get("/campaigns")
     def list_campaigns() -> list[dict[str, Any]]:

@@ -98,6 +98,7 @@ export function Home() {
   const providers = useAsync(api.providers, []);
   const missions = useAsync(api.missions, []);
   const campaigns = useAsync(api.campaigns, []);
+  const finales = useAsync(api.finales, []);
 
   return (
     <Shell>
@@ -213,6 +214,51 @@ export function Home() {
                     <td className="muted">{relativeTime(c.created_at)}</td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {finales.data && finales.data.length > 0 && (
+        <section className="panel">
+          <div className="panel-head">
+            <h2>Build → Break → Fix</h2>
+            <p>The studio builds, AppSec attacks, the studio fixes</p>
+          </div>
+          <div className="table-wrap" style={{ paddingTop: 8 }}>
+            <table className="data">
+              <thead>
+                <tr>
+                  <th>Finale</th>
+                  <th>App</th>
+                  <th>State</th>
+                  <th className="num">Findings</th>
+                  <th className="num">Hidden tests (before → after)</th>
+                  <th>Started</th>
+                </tr>
+              </thead>
+              <tbody>
+                {finales.data.slice(0, 8).map((f) => {
+                  const [build, , fix] = f.stages;
+                  const pct = (s: typeof build) => (s?.hidden_total ? `${Math.round(((s.hidden_passed ?? 0) / s.hidden_total) * 100)}%` : "–");
+                  return (
+                    <tr key={f.finale_id}>
+                      <td>
+                        <a href={href("finale", f.finale_id)}>{f.finale_id.slice(0, 8)}</a>
+                      </td>
+                      <td>{f.app.title}</td>
+                      <td>
+                        <StateBadge state={f.state} />
+                      </td>
+                      <td className="num">{f.findings.length}</td>
+                      <td className="num">
+                        {pct(build)} → {pct(fix)}
+                      </td>
+                      <td className="muted">{relativeTime(f.created_at)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

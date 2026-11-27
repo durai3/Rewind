@@ -134,6 +134,32 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
     }
   }
 
+  const isBuilder = t?.sandbox === "appbench";
+  const isBreaker = t?.sandbox === "apptarget";
+
+  async function launchFinale() {
+    if (!t || !scenario) return;
+    setLaunching(true);
+    setError(null);
+    try {
+      const started = await api.startFinale({
+        app: scenario,
+        build_team_id: isBuilder ? t.team_id : "software.studio",
+        break_team_id: isBreaker ? t.team_id : "security.appsec",
+        build_topology: isBuilder ? topology : counterTopology,
+        fix_topology: isBuilder ? topology : counterTopology,
+        break_topology: isBreaker ? topology : counterTopology,
+        provider,
+        model: provider === "mock" ? null : model || null,
+        max_rounds: rounds,
+      });
+      navigate(href("finale", started.finale_id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setLaunching(false);
+    }
+  }
+
   const isRed = t?.sandbox === "acme" && t.sandbox_mode === "red";
   const isBlue = t?.sandbox === "acme" && t.sandbox_mode === "blue";
 
@@ -396,6 +422,34 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                     disabled={launching || !availability.ok || (provider !== "mock" && !model)}
                   >
                     ⚔ Launch purple campaign
+                  </button>
+                </div>
+              )}
+
+              {(isBuilder || isBreaker) && (
+                <div className="stack" style={{ borderTop: "1px solid var(--border)", paddingTop: 16, gap: 10 }}>
+                  <strong>Build → Break → Fix</strong>
+                  <small className="muted">
+                    The studio builds the selected app, the AppSec team attacks that exact build, then the studio fixes
+                    what was found. Hidden tests score the app before and after. This team uses the topology above.
+                  </small>
+                  <label className="field">
+                    <span>{isBuilder ? "AppSec team topology" : "Studio topology"}</span>
+                    <select value={counterTopology} onChange={(e) => setCounterTopology(e.target.value as Topology)}>
+                      {TOPOLOGIES.map((k) => (
+                        <option key={k} value={k}>
+                          {guides.data?.find((g) => g.key === k)?.name ?? k}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    className="btn"
+                    onClick={launchFinale}
+                    disabled={launching || !scenario || !availability.ok || (provider !== "mock" && !model)}
+                  >
+                    🔁 Launch Build → Break → Fix
                   </button>
                 </div>
               )}

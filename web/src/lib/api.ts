@@ -4,6 +4,8 @@ import type {
   CampaignSummary,
   CampaignView,
   DomainCard,
+  FinaleSpec,
+  FinaleView,
   MissionDetail,
   MissionSpec,
   MissionSummary,
@@ -55,6 +57,13 @@ export const api = {
   campaign: (id: string) => request<CampaignView>(`/api/v2/campaigns/${encodeURIComponent(id)}`),
   startCampaign: (spec: PurpleSpec) =>
     request<{ campaign_id: string; state: string }>("/api/v2/campaigns", {
+      method: "POST",
+      body: JSON.stringify(spec),
+    }),
+  finales: () => request<FinaleView[]>("/api/v2/finales"),
+  finale: (id: string) => request<FinaleView>(`/api/v2/finales/${encodeURIComponent(id)}`),
+  startFinale: (spec: FinaleSpec) =>
+    request<{ finale_id: string; state: string }>("/api/v2/finales", {
       method: "POST",
       body: JSON.stringify(spec),
     }),
