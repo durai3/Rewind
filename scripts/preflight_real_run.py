@@ -48,12 +48,14 @@ from agent_bench.config import (  # noqa: E402
     AgentExecutionParams,
     AgentProfile,
 )
+from agent_bench.env import load_env_file  # noqa: E402
 from agent_bench.llm import (  # noqa: E402
     BaseLLMProvider,
     GeminiLLMProvider,
     LLMProviderError,
     OllamaLLMProvider,
     OpenAICompatibleProvider,
+    list_gemini_models,
 )
 from agent_bench.runner.resilient_batch import check_ollama  # noqa: E402
 from agent_bench.telemetry import init_telemetry  # noqa: E402
@@ -93,7 +95,25 @@ def check_environment(ollama_url: str) -> dict[str, Any]:
         keys[provider] = bool(os.environ.get(env))
         state = "set" if keys[provider] else "not set"
         print(f"   [{_mark(True if keys[provider] else None)}] {env} {state}")
+    if keys["gemini"]:
+        check_gemini_models(os.environ["GEMINI_API_KEY"])
     return {"ollama": status, "keys": keys}
+
+
+def check_gemini_models(api_key: str) -> None:
+    """List the Gemini models the key can call, so you know what to put in a profile."""
+    try:
+        models = asyncio.run(list_gemini_models(api_key))
+    except LLMProviderError as exc:
+        print(f"   [FAIL] {exc}")
+        print(
+            "          An AI Studio key lists models here. If yours is a Vertex AI "
+            "credential, the Gemini provider needs its Vertex endpoint instead."
+        )
+        return
+    more = f", ... (+{len(models) - 12} more)" if len(models) > 12 else ""
+    shown = ", ".join(models[:12]) + more
+    print(f"   [PASS] Gemini key can call {len(models)} model(s): {shown or 'none'}")
 
 
 def choose_target(
@@ -213,7 +233,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--model", default=None, help="model to test (default per provider)")
     parser.add_argument(
-        "--ollama-url", default=os.environ.get("OLLAMA_HOST") or DEFAULT_OLLAMA_URL
+        "--ollama-url",
+        default=(
+            os.environ.get("OLLAMA_BASE_URL") or os.environ.get("OLLAMA_HOST") or DEFAULT_OLLAMA_URL
+        ),
     )
     parser.add_argument(
         "--base-url", default=None, help="OpenAI-compatible endpoint (default $OPENAI_BASE_URL)"
@@ -226,6 +249,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_env_file(ROOT / ".env")  # before parsing: --ollama-url defaults read the environment
     args = build_parser().parse_args(argv)
     if args.ollama_url and "://" not in args.ollama_url:  # OLLAMA_HOST is often host:port
         args.ollama_url = f"http://{args.ollama_url}"

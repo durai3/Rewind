@@ -477,6 +477,45 @@ class GeminiLLMProvider(_HTTPLLMProvider):
         )
 
 
+async def list_gemini_models(
+    api_key: str,
+    *,
+    base_url: str = DEFAULT_GEMINI_BASE_URL,
+    timeout: float = 15.0,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> list[str]:
+    """Names of the models this key may call with ``generateContent``, sorted.
+
+    Pages through ``GET models``. Raises LLMProviderError on an HTTP error, so a
+    key rejected by AI Studio (for example a Vertex AI credential) fails loudly
+    with the server's message instead of returning an empty list.
+    """
+    names: list[str] = []
+    params: dict[str, str] = {"pageSize": "1000"}
+    async with httpx.AsyncClient(
+        base_url=base_url.rstrip("/") + "/",
+        headers={"x-goog-api-key": api_key},
+        timeout=timeout,
+        transport=transport,
+    ) as client:
+        while True:
+            try:
+                response = await client.get("models", params=params)
+                response.raise_for_status()
+                data = response.json()
+            except (httpx.HTTPError, ValueError) as exc:
+                raise LLMProviderError(
+                    f"Gemini model listing failed: {_describe_http_error(exc)}"
+                ) from exc
+            for model in data.get("models") or []:
+                if "generateContent" in (model.get("supportedGenerationMethods") or []):
+                    names.append(str(model.get("name", "")).removeprefix("models/"))
+            token = data.get("nextPageToken")
+            if not token:
+                return sorted(n for n in names if n)
+            params["pageToken"] = token
+
+
 def create_llm_provider(compute: ComputeConfig) -> BaseLLMProvider:
     if compute.provider == "ollama":
         return OllamaLLMProvider(

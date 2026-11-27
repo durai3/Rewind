@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import get_args
 
 from agent_bench.config import ProviderName
-
+from agent_bench.env import load_env_file
 from agent_bench.runner.benchmark import (
     DOMAINS,
     ROUTING_MODES,
@@ -416,6 +416,8 @@ def export_a2a_command(args: argparse.Namespace) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    # Secrets (GEMINI_API_KEY, ...) come from ./.env; exported variables win.
+    load_env_file(Path.cwd() / ".env")
     args = build_parser().parse_args(argv)
     if args.command == "run":
         return run_command(args)
