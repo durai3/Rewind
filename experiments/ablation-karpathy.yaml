@@ -1,0 +1,14 @@
+# Do Karpathy's four coding-agent rules measurably improve agent-written code?
+id: ablation-karpathy
+title: Karpathy coding principles on vs off
+question: Do the four rules raise the hidden-test pass rate of the Software Studio?
+provider: ollama
+model: qwen3:8b
+teams:
+  - team_id: software.studio
+    scenarios: [todo-api, guestbook, inventory, bank-ledger]
+topologies: [star, chain, tree]
+seeds: [7, 11]
+conditions:
+  - {name: baseline}
+  - {name: no-karpathy, drop_principles: ["karpathy.*"]}

@@ -1,0 +1,17 @@
+# A small real-model pilot that fits a laptop evening (about 10 missions on qwen3:8b).
+id: pilot-local
+title: Local pilot on qwen3:8b
+question: Does the pipeline produce sensible, graded results on a real local model?
+provider: ollama
+model: qwen3:8b
+teams:
+  - team_id: software.studio
+    scenarios: [todo-api]
+  - team_id: security.red
+topologies: [star, chain, tree]
+seeds: [7]
+max_rounds: 1
+conditions:
+  - name: baseline
+  - name: contagion
+    contagion: {patient: specialist}

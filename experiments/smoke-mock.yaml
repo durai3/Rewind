@@ -1,0 +1,17 @@
+# Pipeline check with the scripted mock model: exercises every condition type end to end.
+id: smoke-mock
+title: Pipeline smoke test (mock model)
+question: Does every experiment feature run and analyse end to end?
+provider: mock
+teams:
+  - team_id: security.red
+  - team_id: software.studio
+    scenarios: [todo-api]
+topologies: [star, tree, chain]
+seeds: [7, 11]
+conditions:
+  - {name: baseline}
+  - {name: progressive, skill_mode: progressive}
+  - {name: soft, enforcement: soft}
+  - name: contagion
+    contagion: {patient: specialist}

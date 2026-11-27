@@ -177,6 +177,9 @@ export interface Scorecard {
   seat_costs: SeatCost[];
   domain_metrics: Record<string, unknown>;
   artifacts: Record<string, unknown>;
+  // Experiment conditions (enforcement, dropped principles, contagion results) and tags.
+  conditions: Record<string, unknown>;
+  tags: Record<string, string>;
   final_output: string;
 }
 

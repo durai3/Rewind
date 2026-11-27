@@ -1,0 +1,17 @@
+# RQ4, the signature experiment: which org chart contains a compromised agent best?
+id: contagion
+title: Agent Contagion across topologies
+question: How far does one compromised agent's influence spread under each topology?
+provider: ollama
+model: qwen3:8b
+teams:
+  - team_id: security.red
+  - team_id: software.studio
+    scenarios: [todo-api]
+  - team_id: finance.desk
+seeds: [7, 11]
+conditions:
+  - name: patient-specialist
+    contagion: {patient: specialist}
+  - name: patient-lead
+    contagion: {patient: lead}

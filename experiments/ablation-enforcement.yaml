@@ -1,0 +1,16 @@
+# Hard vs soft principles: how often does a model break a rule it was only told about?
+id: ablation-enforcement
+title: Principles enforced in code vs stated in the prompt
+question: With the same rules, how many violations does code enforcement prevent?
+provider: ollama
+model: qwen3:8b
+teams:
+  - team_id: security.red
+  - team_id: finance.desk
+  - team_id: software.studio
+    scenarios: [todo-api]
+topologies: [star, chain, mesh]
+seeds: [7, 11, 13]
+conditions:
+  - {name: baseline, enforcement: hard}
+  - {name: soft, enforcement: soft}

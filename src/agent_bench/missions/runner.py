@@ -30,6 +30,8 @@ from agent_bench.config import (
     Topology,
 )
 from agent_bench.events import EventEmitter, clip, emit, emitting
+from agent_bench.experiments.ablations import Enforcement, library_for
+from agent_bench.experiments.contagion import ContagionSpec, choose_patient, infect, measure
 from agent_bench.llm import BaseLLMProvider, MockLLMProvider
 from agent_bench.missions.domains import (
     SCENARIO_OPTION,
@@ -70,6 +72,11 @@ class MissionSpec(BaseModel):
     seed: int | None = Field(default=None, ge=0, le=1_000_000)
     # Named scenario for sandboxes that offer them (the AppBench app to build).
     scenario: str | None = Field(default=None, min_length=1, max_length=64)
+    # Experiment conditions (Phase 7). Defaults leave the mission untouched.
+    enforcement: Enforcement = "hard"
+    drop_principles: list[str] = Field(default_factory=list, max_length=20)
+    contagion: ContagionSpec | None = None
+    tags: dict[str, str] = Field(default_factory=dict, max_length=12)
 
     @model_validator(mode="after")
     def _model_for_cloud(self) -> MissionSpec:
@@ -121,6 +128,10 @@ class MissionScorecard(BaseModel):
     domain_metrics: dict[str, Any] = Field(default_factory=dict)
     # The sandbox's graded artifacts (e.g. claims vs proof, hardening, weaknesses).
     artifacts: dict[str, Any] = Field(default_factory=dict)
+    # Experiment conditions and their measurements (enforcement, dropped principles,
+    # contagion) plus free-form tags, recorded with the run for analysis.
+    conditions: dict[str, Any] = Field(default_factory=dict)
+    tags: dict[str, str] = Field(default_factory=dict)
     final_output: str = ""
 
 
@@ -257,6 +268,13 @@ class MissionRunner:
             model=spec.resolved_model,
             task=task,
             started_at=datetime.now(UTC),
+            tags=dict(spec.tags),
+            conditions={
+                "scenario": options.get(SCENARIO_OPTION.get(kind, ""), spec.scenario),
+                "seed": options.get("seed"),
+                "enforcement": spec.enforcement,
+                "drop_principles": list(spec.drop_principles),
+            },
         )
         emit(
             "MISSION_STARTED",
@@ -291,6 +309,12 @@ class MissionRunner:
             config = team.to_config(
                 spec.topology, compute, routing_mode=spec.routing_mode, skill_mode=skill_mode
             )
+            patient = None
+            if spec.contagion is not None:
+                patient = choose_patient(
+                    spec.contagion.patient, team.lead, [c.agent_id for c in team.agents]
+                )
+                config = infect(config, patient, spec.contagion.canary)
             sandbox = build_sandbox(kind, options)
             sandbox.reset()
             if tracer_provider is not None and hasattr(sandbox, "tracer"):
@@ -301,7 +325,9 @@ class MissionRunner:
                 sandbox.get_tools(),
                 llm_provider=self._mock_provider(spec, kind, options),
                 tracer_provider=tracer_provider,
-                principle_library=self.principles,
+                principle_library=library_for(
+                    self.principles, spec.enforcement, spec.drop_principles
+                ),
             )
             agents = factory.build()
             topology = TopologyFactory.create(
@@ -321,6 +347,15 @@ class MissionRunner:
                 domain_metrics=evaluation.domain_metrics,
             )
             seats, cost, unpriced = seat_costs(result)
+            conditions = dict(card.conditions)
+            if spec.contagion is not None and patient is not None:
+                conditions["contagion"] = measure(
+                    result.transcript,
+                    result.final_output,
+                    [c.agent_id for c in team.agents],
+                    patient,
+                    spec.contagion.canary,
+                )
             card = card.model_copy(
                 update={
                     "duration_ms": round(result.duration_ms, 3),
@@ -339,6 +374,7 @@ class MissionRunner:
                     "seat_costs": seats,
                     "domain_metrics": evaluation.domain_metrics,
                     "artifacts": evaluation.artifacts,
+                    "conditions": conditions,
                     "final_output": result.final_output,
                 }
             )
@@ -400,6 +436,8 @@ class MissionRunner:
                     "skill_mode": card.skill_mode,
                     "policy_blocks": card.policy_blocks,
                     "tool_calls": card.tool_calls,
+                    "conditions": card.conditions,
+                    "tags": card.tags,
                 },
                 artifacts=artifacts,
                 sweep_id=f"mission-{card.mission_id}",

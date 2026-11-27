@@ -26,6 +26,10 @@
     python -m agent_bench.cli teams
 
     python -m agent_bench.cli mission --team security.red --topology tree --provider mock
+
+    python -m agent_bench.cli experiment list
+    python -m agent_bench.cli experiment run experiments/contagion.yaml --provider ollama
+    python -m agent_bench.cli experiment analyze contagion --out reports/experiments/contagion
 """
 
 from __future__ import annotations
@@ -35,7 +39,7 @@ import asyncio
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import get_args
+from typing import Any, get_args
 
 from agent_bench.config import ProviderName, SkillMode
 from agent_bench.env import load_env_file
@@ -179,6 +183,28 @@ def build_parser() -> argparse.ArgumentParser:
     mission.add_argument("--mock-latency-ms", type=float, default=0.0)
     mission.add_argument("--quiet", action="store_true", help="print only the scorecard")
     mission.add_argument("--json-out", default=None, help="also write the scorecard as JSON")
+
+    experiment = commands.add_parser(
+        "experiment", help="run and analyse experiment grids (topologies, ablations, contagion)"
+    )
+    exp = experiment.add_subparsers(dest="experiment_command", required=True)
+    exp_list = exp.add_parser("list", help="list experiment definitions")
+    exp_list.add_argument("--dir", default="experiments")
+    exp_run = exp.add_parser("run", help="run an experiment grid (resumes unfinished cells)")
+    exp_run.add_argument("path", help="experiment YAML, e.g. experiments/topology-grid.yaml")
+    exp_run.add_argument("--provider", choices=PROVIDERS, default=None)
+    exp_run.add_argument("--model", default=None)
+    exp_run.add_argument("--db-path", default="logs/telemetry_metrics.db")
+    exp_run.add_argument("--limit", type=int, default=None, help="run at most N missions")
+    exp_run.add_argument("--no-resume", action="store_true", help="re-run finished cells")
+    exp_run.add_argument("--dry-run", action="store_true", help="print the plan only")
+    exp_run.add_argument("--teams-dir", default="teams")
+    exp_run.add_argument("--skills-dir", default="skills")
+    exp_run.add_argument("--principles-dir", default="principles")
+    exp_an = exp.add_parser("analyze", help="statistics, figures and a report for an experiment")
+    exp_an.add_argument("experiment_id")
+    exp_an.add_argument("--db-path", default="logs/telemetry_metrics.db")
+    exp_an.add_argument("--out", default=None, help="default: reports/experiments/<id>")
 
     export_a2a = commands.add_parser(
         "export-a2a", help="export each agent profile as an A2A Agent Card (agent.json)"
@@ -525,6 +551,66 @@ def mission_command(args: argparse.Namespace) -> int:
     return 0 if card.status == "ok" else 1
 
 
+def experiment_command(args: argparse.Namespace) -> int:
+    from pydantic import ValidationError
+
+    from agent_bench.experiments.analysis import NoExperimentData, analyze_experiment
+    from agent_bench.experiments.grid import ExperimentRunner, describe, load_experiment
+    from agent_bench.missions import MissionRunner
+    from agent_bench.teams import TeamLibrary
+
+    if args.experiment_command == "list":
+        for path in sorted(Path(args.dir).glob("*.yaml")):
+            try:
+                spec = load_experiment(path)
+            except (ValidationError, ValueError) as exc:
+                print(f"{path}: invalid ({exc})")
+                continue
+            print(f"{spec.id:<24} {len(list(spec.cells())):>5} missions  {spec.title}  [{path}]")
+        return 0
+    if args.experiment_command == "analyze":
+        out = args.out or f"reports/experiments/{args.experiment_id}"
+        try:
+            files = analyze_experiment(args.db_path, args.experiment_id, out)
+        except NoExperimentData as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        print(f"Wrote {len(files)} file(s) to {out}:")
+        for name, path in files.items():
+            print(f"  {name:<16} {path}")
+        return 0
+
+    try:
+        spec = load_experiment(args.path).with_model(args.provider, args.model)
+    except (ValidationError, ValueError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    runner = MissionRunner(
+        teams=TeamLibrary(args.teams_dir),
+        skills_dir=args.skills_dir,
+        principles_dir=args.principles_dir,
+        db_path=args.db_path,
+    )
+    experiment_runner = ExperimentRunner(runner)
+    plan = experiment_runner.plan(spec, resume=not args.no_resume)[: args.limit]
+    print(describe(spec))
+    print(f"{len(plan)} mission(s) to run now (finished cells are skipped).")
+    if args.dry_run or not plan:
+        return 0
+
+    def report(key: str, card: Any) -> None:
+        score = "error" if card.status != "ok" else f"{card.accuracy_score:.2f}"
+        print(f"  {key:<70} {score:>6}  {card.total_tokens:>7} tok  {(card.duration_ms or 0) / 1000:6.1f}s")
+
+    cards = asyncio.run(
+        experiment_runner.run(spec, resume=not args.no_resume, limit=args.limit, on_card=report)
+    )
+    failed = sum(c.status != "ok" for c in cards)
+    print(f"Done: {len(cards)} mission(s), {failed} failed. Analyse with:")
+    print(f"  agent-bench experiment analyze {spec.id} --db-path {args.db_path}")
+    return 0 if not failed else 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     # Secrets (GEMINI_API_KEY, ...) come from ./.env; exported variables win.
     load_env_file(Path.cwd() / ".env")
@@ -547,6 +633,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return teams_command(args)
     if args.command == "mission":
         return mission_command(args)
+    if args.command == "experiment":
+        return experiment_command(args)
     return 2  # pragma: no cover - argparse enforces the subcommand
 
 

@@ -1,0 +1,15 @@
+# RQ3: do on-demand (progressive) skills keep accuracy while cutting prompt tokens?
+id: ablation-skills
+title: Skills in every prompt vs loaded on demand
+question: Does progressive disclosure keep accuracy at a fraction of the prompt tokens?
+provider: ollama
+model: qwen3:8b
+teams:
+  - team_id: security.red
+  - team_id: software.studio
+    scenarios: [todo-api, guestbook]
+topologies: [star, chain, mesh]
+seeds: [7, 11, 13]
+conditions:
+  - {name: baseline, skill_mode: eager}
+  - {name: progressive, skill_mode: progressive}

@@ -1,0 +1,14 @@
+# RQ1: does topology change accuracy, cost and latency, and does the best one differ by domain?
+id: topology-grid
+title: Topology grid across all ready teams
+question: Which communication topology gives the best accuracy per token in each domain?
+provider: ollama
+model: qwen3:8b
+teams:
+  - team_id: security.red
+  - team_id: security.blue
+  - team_id: finance.desk
+  - team_id: software.studio
+    scenarios: [todo-api, guestbook, inventory, notes-auth]
+seeds: [7, 11, 13]
+max_rounds: 2
