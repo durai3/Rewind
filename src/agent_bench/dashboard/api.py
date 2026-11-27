@@ -25,6 +25,8 @@ from agent_bench.config import RoutingMode, Topology
 from agent_bench.dashboard.missions_api import build_mission_router
 from agent_bench.dashboard.queries import DashboardStore
 from agent_bench.missions import MissionBroker, MissionRunner
+from agent_bench.missions.advisor import Advisor
+from agent_bench.missions.auto import Tournaments
 from agent_bench.missions.purple import PurpleCampaigns
 from agent_bench.principles import PrincipleLibrary
 from agent_bench.runner import BenchmarkRunner
@@ -77,11 +79,13 @@ def create_app(
     )
 
     campaigns = PurpleCampaigns(broker)
+    tournaments = Tournaments(broker, advisor=Advisor(store.db_path, teams))
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
         await campaigns.shutdown()
+        await tournaments.shutdown()
         await broker.shutdown()
 
     app = FastAPI(title="REWIND Flight Recorder", version="0.2.0", lifespan=lifespan)
@@ -91,6 +95,7 @@ def create_app(
         build_mission_router(
             broker,
             campaigns=campaigns,
+            tournaments=tournaments,
             teams=teams,
             skills=SkillRegistry(skills_dir),
             principles=PrincipleLibrary(principles_dir),

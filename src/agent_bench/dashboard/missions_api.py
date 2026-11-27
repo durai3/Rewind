@@ -12,6 +12,11 @@ Mission Setup and Mission Control screens.
     POST /api/v2/campaigns                start a purple campaign (202), unless read-only
     GET  /api/v2/campaigns                recent campaigns
     GET  /api/v2/campaigns/{id}           rounds so far, posture, weakness catalogue
+    POST /api/v2/tournaments              start an Auto tournament (202), unless read-only
+    GET  /api/v2/tournaments              recent tournaments
+    GET  /api/v2/tournaments/{id}         progress, results, Pareto set, tests, recommendation
+    GET  /api/v2/advisor                  a topology pick from history (?team_id=&scenario=)
+    GET  /api/v2/insights                 history per team x topology, latest tournaments
 
 The event stream honours ``Last-Event-ID`` (or ``?after=``), so a viewer that
 reconnects resumes where it left off; the final ``END`` event carries the
@@ -35,7 +40,7 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import StreamingResponse
 
-from agent_bench.config import DEFAULT_OLLAMA_URL, ProviderName, Topology
+from agent_bench.config import DEFAULT_OLLAMA_URL, ProviderName, RoutingMode, Topology
 from agent_bench.llm import DEFAULT_GEMINI_BASE_URL, LLMProviderError, list_gemini_models
 from agent_bench.missions import (
     DOMAINS,
@@ -43,6 +48,14 @@ from agent_bench.missions import (
     MissionError,
     MissionRecord,
     MissionSpec,
+)
+from agent_bench.missions.advisor import Advisor, insights, load_history
+from agent_bench.missions.auto import (
+    Objective,
+    Preset,
+    TournamentRecord,
+    Tournaments,
+    TournamentSpec,
 )
 from agent_bench.missions.domains import SEEDED_SANDBOXES, TOPOLOGY_GUIDE, scenarios
 from agent_bench.missions.purple import CampaignRecord, PurpleCampaigns, PurpleSpec
@@ -149,10 +162,34 @@ def campaign_view(record: CampaignRecord) -> dict[str, Any]:
     }
 
 
+def tournament_view(record: TournamentRecord) -> dict[str, Any]:
+    """The full record plus a progress summary the tournament page polls."""
+    finalists = set(record.rounds[-1].topologies) if record.rounds else set()
+    progress = {}
+    for topology, reps in record.runs.items():
+        done = sum(r.state in ("finished", "error") for r in reps)
+        if not reps:
+            status = "waiting"
+        elif any(r.state in ("queued", "running") for r in reps):
+            status = "running"
+        elif topology in finalists:
+            status = "finalist" if record.state == "finished" else "advanced"
+        else:
+            status = "eliminated"
+        progress[topology] = {"missions": len(reps), "done": done, "status": status}
+    return record.model_dump(mode="json") | {
+        "mission_ids": record.mission_ids(),
+        "progress": progress,
+        "missions_planned": sum(record.schedule),
+        "missions_done": sum(p["done"] for p in progress.values()),
+    }
+
+
 def build_mission_router(
     broker: MissionBroker,
     *,
     campaigns: PurpleCampaigns | None = None,
+    tournaments: Tournaments | None = None,
     teams: TeamLibrary,
     skills: SkillRegistry,
     principles: PrincipleLibrary,
@@ -162,6 +199,17 @@ def build_mission_router(
     router = APIRouter(prefix="/api/v2", tags=["missions"])
     gemini_cache: dict[str, Any] = {}
     purple = campaigns or PurpleCampaigns(broker)
+    advisor = Advisor(broker.runner.db_path, teams)
+    auto = tournaments or Tournaments(broker, advisor=advisor)
+
+    def _guard(provider: ProviderName) -> None:
+        if read_only:
+            raise HTTPException(status_code=403, detail="dashboard is running read-only")
+        if is_paid(provider) and not allow_cloud:
+            raise HTTPException(
+                status_code=403,
+                detail=f"provider '{provider}' is paid; start the dashboard with --allow-cloud",
+            )
 
     @router.get("/domains")
     def domains() -> list[dict[str, Any]]:
@@ -292,6 +340,60 @@ def build_mission_router(
             return campaign_view(purple.get(campaign_id))
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc.args[0])) from None
+
+    @router.post("/tournaments", status_code=202)
+    async def start_tournament(spec: TournamentSpec) -> dict[str, Any]:
+        _guard(spec.provider)
+        try:
+            record = auto.submit(spec)
+        except MissionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from None
+        return {"tournament_id": record.tournament_id, "state": record.state}
+
+    @router.get("/tournaments")
+    def list_tournaments() -> list[dict[str, Any]]:
+        return [record.summary() for record in auto.list()]
+
+    @router.get("/tournaments/{tournament_id}")
+    def tournament(tournament_id: str) -> dict[str, Any]:
+        try:
+            record = auto.get(tournament_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc.args[0])) from None
+        auto.refresh(record)
+        return tournament_view(record)
+
+    @router.get("/advisor")
+    def advice(
+        team_id: str = Query(..., min_length=1),
+        scenario: str | None = Query(None, min_length=1, max_length=64),
+        objective: Preset = "balanced",
+        routing_mode: RoutingMode = "llm",
+        provider: ProviderName | None = None,
+        model: str | None = Query(None, min_length=1),
+    ) -> dict[str, Any]:
+        """The Advisor's pick from history; ``objective`` is a preset (custom needs weights)."""
+        if objective == "custom":
+            raise HTTPException(status_code=400, detail="the advisor endpoint takes a preset")
+        try:
+            result = advisor.advise(
+                team_id,
+                scenario=scenario,
+                objective=Objective(preset=objective),
+                routing_mode=routing_mode,
+                provider=provider,
+                model=model,
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc.args[0])) from None
+        return result.model_dump(mode="json")
+
+    @router.get("/insights")
+    def history_insights() -> dict[str, Any]:
+        latest: dict[str, dict[str, Any]] = {}
+        for record in auto.list():  # newest first
+            latest.setdefault(record.spec.team_id, record.summary())
+        return insights(load_history(broker.runner.db_path), teams, latest_tournaments=latest)
 
     def _record(mission_id: str) -> MissionRecord:
         try:

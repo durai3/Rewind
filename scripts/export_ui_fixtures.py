@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +25,10 @@ from fastapi.testclient import TestClient  # noqa: E402
 from agent_bench.dashboard import create_app  # noqa: E402
 from agent_bench.events import EventEmitter, RunEvent  # noqa: E402
 from agent_bench.dashboard.missions_api import campaign_view  # noqa: E402
+from agent_bench.dashboard.missions_api import tournament_view  # noqa: E402
 from agent_bench.missions import MissionBroker, MissionRunner, MissionSpec  # noqa: E402
+from agent_bench.missions.advisor import Advisor  # noqa: E402
+from agent_bench.missions.auto import Tournaments, TournamentSpec  # noqa: E402
 from agent_bench.missions.purple import PurpleCampaigns, PurpleSpec  # noqa: E402
 from agent_bench.teams import TeamLibrary  # noqa: E402
 
@@ -64,6 +68,29 @@ async def campaign() -> dict[str, object]:
     return campaign_view(record)
 
 
+async def tournament() -> dict[str, object]:
+    """A mock tournament (3 topologies, 2 replicates) with history before it, so the
+    Advisor's prior pick and its regret are filled in."""
+    with tempfile.TemporaryDirectory() as tmp:
+        db = Path(tmp) / "history.db"
+        teams = TeamLibrary(ROOT / "teams")
+        broker = MissionBroker(
+            MissionRunner(
+                teams=teams,
+                skills_dir=ROOT / "skills",
+                principles_dir=ROOT / "principles",
+                db_path=db,
+                mock_latency_ms=2,
+            )
+        )
+        tournaments = Tournaments(broker, advisor=Advisor(db, teams))
+        spec = TournamentSpec(team_id="finance.desk", topologies=["star", "tree", "chain"], seeds=2)
+        await tournaments.wait(tournaments.submit(spec).tournament_id)
+        record = tournaments.submit(spec)
+        await tournaments.wait(record.tournament_id)
+        return tournament_view(record)
+
+
 async def record(spec: MissionSpec) -> dict[str, object]:
     events: list[RunEvent] = []
     card = await runner().run(spec, emitter=EventEmitter(events.append))
@@ -92,6 +119,7 @@ def main() -> int:
     for name, spec in MISSIONS.items():
         write(name, asyncio.run(record(spec)))
     write("campaign", json.loads(json.dumps(asyncio.run(campaign()), default=str)))
+    write("tournament", asyncio.run(tournament()))
     return 0
 
 
