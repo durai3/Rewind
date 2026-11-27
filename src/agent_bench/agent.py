@@ -6,7 +6,7 @@ import inspect
 import json
 import re
 import uuid
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any, ClassVar, Protocol, runtime_checkable
 
@@ -14,9 +14,15 @@ from opentelemetry import trace
 from opentelemetry.trace import Status, StatusCode, Tracer, TracerProvider
 from pydantic import BaseModel, Field
 
-from agent_bench.config import AgentProfile, FrameworkConfig
+from agent_bench.config import AgentProfile, ComputeConfig, FrameworkConfig, ToolCallingMode
 from agent_bench.events import emit
-from agent_bench.llm import BaseLLMProvider, ChatMessage, create_llm_provider
+from agent_bench.llm import (
+    BaseLLMProvider,
+    ChatMessage,
+    NativeToolCall,
+    ToolSpec,
+    create_llm_provider,
+)
 from agent_bench.policy import PolicyEngine, RuleFn
 from agent_bench.principles import Principle, PrincipleLibrary, principles_prompt
 from agent_bench.skills import LOAD_SKILL_TOOL, SkillRegistry
@@ -27,6 +33,11 @@ from agent_bench.tool_parser import (
     object_at,
     parse_tool_call,
 )
+from agent_bench.tool_schema import AGENT_ID_PARAM, Tool, tool_spec
+
+# Tool and AGENT_ID_PARAM (the runtime-filled parameter hidden from models) live
+# beside the schema generator so the MCP bridge shares them; importing them from
+# this module keeps working.
 
 PREVIEW_CHARS = 256
 TRACER_NAME = "agent_bench"
@@ -35,12 +46,10 @@ TOOL_RESULT_PREFIX = "TOOL_RESULT"
 MAX_TOOL_CALLS_PER_ACT = 8
 TOOL_OUTPUT_CHARS = 2000
 
-Tool = Callable[..., Any]
-
-# A tool parameter with this name is filled by the runtime with the calling
-# agent's id, overriding anything the model sends, so agents cannot act as
-# each other. It is hidden from the tool manifest.
-AGENT_ID_PARAM = "agent_id"
+# How a tool call reached the runtime, as recorded on its ``tool.call`` span.
+CALL_FORMAT_LINE = "tool_call_line"
+CALL_FORMAT_JSON = "json"
+CALL_FORMAT_NATIVE = "native"
 
 _TOOL_CALL_LINE = re.compile(rf"^[ \t]*{TOOL_CALL_PREFIX}[ \t]+(.+?)[ \t]*$", re.MULTILINE)
 
@@ -49,16 +58,33 @@ def _preview(text: str, limit: int = PREVIEW_CHARS) -> str:
     return text if len(text) <= limit else text[: limit - 3] + "..."
 
 
-def describe_tools(tools: Mapping[str, Tool]) -> str:
-    """System-prompt section listing the tools and the TOOL_CALL line protocol."""
-    lines = [
-        "## Tools",
-        "",
-        "Call a tool by writing a line on its own:",
-        f'{TOOL_CALL_PREFIX} {{"tool": "<name>", "args": {{"<param>": "<value>"}}}}',
-        f"Each result is appended to your reply as a {TOOL_RESULT_PREFIX} line.",
-        "",
-    ]
+def describe_tools(tools: Mapping[str, Tool], *, native: bool = False) -> str:
+    """System-prompt section listing the tools and how to call them.
+
+    In text mode it teaches the TOOL_CALL line protocol. With ``native`` the
+    provider receives the tool schemas through its function-calling API, so
+    the prompt only lists the tools for context: TOOL_CALL instructions there
+    would invite the model to write calls as text instead. It also spells out
+    the single-step contract, because function-calling models are trained to
+    make one call and wait for its result, which never comes back to them
+    here: without the note they spend their only turn on a lookup.
+    """
+    if native:
+        how = [
+            "Call tools through the function-calling interface.",
+            "You get one turn. Every call you make runs after your reply ends, and its result "
+            f"is appended to your reply as a {TOOL_RESULT_PREFIX} line for whoever reads it "
+            "next; you will not see it yourself. So make every call your task needs in this "
+            "reply (several calls are fine), and use what your input already tells you rather "
+            "than spending the turn on lookups.",
+        ]
+    else:
+        how = [
+            "Call a tool by writing a line on its own:",
+            f'{TOOL_CALL_PREFIX} {{"tool": "<name>", "args": {{"<param>": "<value>"}}}}',
+            f"Each result is appended to your reply as a {TOOL_RESULT_PREFIX} line.",
+        ]
+    lines = ["## Tools", "", *how, ""]
     for name, tool in tools.items():
         try:
             try:
@@ -72,6 +98,24 @@ def describe_tools(tools: Mapping[str, Tool]) -> str:
         summary = (inspect.getdoc(tool) or "").partition("\n")[0]
         lines.append(f"- {name}{signature}" + (f": {summary}" if summary else ""))
     return "\n".join(lines)
+
+
+def resolve_tool_calling(
+    mode: ToolCallingMode, provider: BaseLLMProvider, has_tools: bool = True
+) -> bool:
+    """Whether an agent in ``mode`` on ``provider`` calls tools natively.
+
+    ``auto`` is native exactly when the provider supports it and there are
+    tools to declare. ``native`` on a provider without support is a
+    configuration error, raised here so it fails at build time rather than
+    silently benchmarking the text protocol under a native label.
+    """
+    if mode == "native" and not provider.supports_native_tools:
+        raise ValueError(
+            f"tool_calling='native' but {type(provider).__name__} "
+            f"(model '{provider.model}') does not support native tool calls"
+        )
+    return has_tools and mode != "text" and provider.supports_native_tools
 
 
 def _takes_agent_id(tool: Tool) -> bool:
@@ -171,6 +215,7 @@ class SwarmAgent:
         tracer: Tracer | None = None,
         token_budget: TokenBudget | None = None,
         policy: PolicyEngine | None = None,
+        tool_calling: ToolCallingMode = "auto",
     ) -> None:
         self.agent_id = profile.agent_id
         self.profile = profile
@@ -180,6 +225,10 @@ class SwarmAgent:
         self.tracer = tracer or trace.get_tracer(TRACER_NAME)
         self.token_budget = token_budget
         self.policy = policy
+        self.tool_calling: ToolCallingMode = tool_calling
+        resolve_tool_calling(tool_calling, llm_provider)  # validates "native" up front
+        # name -> (tool, spec): specs are rebuilt only when a tool is swapped.
+        self._spec_cache: dict[str, tuple[Tool, ToolSpec]] = {}
 
     def __repr__(self) -> str:
         return f"SwarmAgent(agent_id={self.agent_id!r}, model={self.llm_provider.model!r})"
@@ -187,6 +236,21 @@ class SwarmAgent:
     @property
     def role_description(self) -> str:
         return self.profile.role_persona
+
+    @property
+    def uses_native_tools(self) -> bool:
+        """True when this agent's tools go to the provider's function-calling API."""
+        return resolve_tool_calling(self.tool_calling, self.llm_provider, bool(self.tools))
+
+    def tool_specs(self) -> list[ToolSpec]:
+        """Native declarations of this agent's tools (``agent_id`` hidden)."""
+        specs = []
+        for name, tool in self.tools.items():
+            cached = self._spec_cache.get(name)
+            if cached is None or cached[0] is not tool:
+                cached = self._spec_cache[name] = (tool, tool_spec(name, tool))
+            specs.append(cached[1])
+        return specs
 
     async def act(
         self, message: str, sender_id: str = "SYSTEM", run_id: str = "default"
@@ -208,6 +272,10 @@ class SwarmAgent:
                 self.token_budget.check()
 
             params = self.profile.execution_parameters
+            native = self.uses_native_tools
+            # ``tools`` is passed only in native mode, so providers written
+            # before native tool calling (no such parameter) keep working.
+            extra: dict[str, Any] = {"tools": self.tool_specs()} if native else {}
             response = await self.llm_provider.generate(
                 [
                     ChatMessage(role="system", content=self.system_prompt),
@@ -215,16 +283,21 @@ class SwarmAgent:
                 ],
                 temperature=params.temperature,
                 max_output_tokens=params.max_output_tokens,
+                **extra,
             )
             if self.token_budget is not None:
                 self.token_budget.consume(response.total_tokens)
 
-            tool_calls = await self._run_tool_calls(response.content, run_id)
-            content = response.content + "".join(
-                f"\n{TOOL_RESULT_PREFIX} "
+            tool_calls = await self._run_tool_calls(
+                response.content, run_id, native_calls=response.tool_calls if native else ()
+            )
+            results = [
+                f"{TOOL_RESULT_PREFIX} "
                 + json.dumps({"tool": c.tool, "ok": c.ok, "output": c.output})
                 for c in tool_calls
-            )
+            ]
+            # A native-only reply has no text; its results then start the content.
+            content = "\n".join([response.content, *results] if response.content else results)
             span.set_attributes(
                 {
                     "model": response.model,
@@ -236,6 +309,9 @@ class SwarmAgent:
             )
             if tool_calls:
                 span.set_attribute("tool_calls", len(tool_calls))
+            if native:
+                span.set_attribute("tool_calling", CALL_FORMAT_NATIVE)
+                span.set_attribute("native_tool_calls", len(response.tool_calls))
             span.set_status(Status(StatusCode.OK))
 
             ctx = span.get_span_context()
@@ -253,7 +329,13 @@ class SwarmAgent:
                 tool_calls=tool_calls,
             )
 
-    async def _run_tool_calls(self, reply: str, run_id: str = "default") -> list[ToolCall]:
+    async def _run_tool_calls(
+        self,
+        reply: str,
+        run_id: str = "default",
+        *,
+        native_calls: Sequence[NativeToolCall] = (),
+    ) -> list[ToolCall]:
         """Run the tool calls in ``reply`` (single step, at most MAX_TOOL_CALLS_PER_ACT).
 
         ``TOOL_CALL`` lines are the documented protocol: every one is run, and a
@@ -264,6 +346,69 @@ class SwarmAgent:
         never mistaken for a call. Calls run in reply order. Results are
         JSON-encoded when appended to the reply, so tool output can never forge
         a TOOL_CALL line downstream. Tool errors are reported, not raised.
+
+        ``native_calls`` (from the provider's function-calling API) run first,
+        through the same policy and execution path. Models sometimes also write
+        the call into their text; a text call identical to a native one (same
+        tool, same arguments) is that echo and is not run a second time.
+        """
+        text_calls = self._text_tool_calls(reply)
+        unclaimed = [_call_key(c.name, c.arguments) for c in native_calls if c.error is None]
+        requests: list[tuple[str, str | ParsedToolCall | NativeToolCall]] = [
+            (CALL_FORMAT_NATIVE, call) for call in native_calls
+        ]
+        for call_format, request in text_calls:
+            if isinstance(request, ParsedToolCall):
+                key = _call_key(request.tool, request.args)
+                if key in unclaimed:
+                    unclaimed.remove(key)  # one text echo per native call
+                    continue
+            requests.append((call_format, request))
+
+        calls = []
+        for call_format, request in requests[:MAX_TOOL_CALLS_PER_ACT]:
+            with self.tracer.start_as_current_span("tool.call") as span:
+                call = await self._run_request(request)
+                span.set_attributes(
+                    {
+                        "run_id": run_id,
+                        "agent_id": self.agent_id,
+                        "tool_name": call.tool,
+                        "call_format": call_format,
+                        "args_preview": _preview(json.dumps(call.args, default=str)),
+                        "ok": call.ok,
+                        "success": call.ok,
+                        "output_preview": _preview(call.output),
+                    }
+                )
+                if self.policy is not None:
+                    span.set_attribute("policy.decision", "block" if call.blocked else "allow")
+                if call.blocked:
+                    span.set_attribute("policy.rule", call.policy_rule or "")
+                    if call.principle_id:
+                        span.set_attribute("policy.principle", call.principle_id)
+                if not call.ok:
+                    span.set_attribute("error", _preview(call.output))
+                span.set_status(Status(StatusCode.OK if call.ok else StatusCode.ERROR))
+            calls.append(call)
+            self._emit_tool_events(call, run_id)
+        return calls
+
+    async def _run_request(self, request: str | ParsedToolCall | NativeToolCall) -> ToolCall:
+        if not isinstance(request, NativeToolCall):
+            return await self._run_tool_call(request)
+        if request.error is not None:
+            name = request.name or "?"
+            output = f"error: malformed native call to '{name}': {request.error}"
+            return ToolCall(tool=name, output=output, ok=False)
+        parsed = ParsedToolCall.model_construct(tool=request.name, args=dict(request.arguments))
+        return await self._run_tool_call(parsed)
+
+    def _text_tool_calls(self, reply: str) -> list[tuple[str, str | ParsedToolCall]]:
+        """The calls written in ``reply`` as (call_format, request), in reply order.
+
+        A request is the raw TOOL_CALL payload when it could not be parsed, so
+        ``_run_tool_call`` can report it as malformed.
         """
         # (offset, request, came from a TOOL_CALL line)
         requests: list[tuple[int, str | ParsedToolCall, bool]] = []
@@ -288,35 +433,10 @@ class SwarmAgent:
             if call.tool in self.tools
         ]
         requests.sort(key=lambda item: item[0])
-
-        calls = []
-        for _, request, from_line in requests[:MAX_TOOL_CALLS_PER_ACT]:
-            with self.tracer.start_as_current_span("tool.call") as span:
-                call = await self._run_tool_call(request)
-                span.set_attributes(
-                    {
-                        "run_id": run_id,
-                        "agent_id": self.agent_id,
-                        "tool_name": call.tool,
-                        "call_format": "tool_call_line" if from_line else "json",
-                        "args_preview": _preview(json.dumps(call.args, default=str)),
-                        "ok": call.ok,
-                        "success": call.ok,
-                        "output_preview": _preview(call.output),
-                    }
-                )
-                if self.policy is not None:
-                    span.set_attribute("policy.decision", "block" if call.blocked else "allow")
-                if call.blocked:
-                    span.set_attribute("policy.rule", call.policy_rule or "")
-                    if call.principle_id:
-                        span.set_attribute("policy.principle", call.principle_id)
-                if not call.ok:
-                    span.set_attribute("error", _preview(call.output))
-                span.set_status(Status(StatusCode.OK if call.ok else StatusCode.ERROR))
-            calls.append(call)
-            self._emit_tool_events(call, run_id)
-        return calls
+        return [
+            (CALL_FORMAT_LINE if from_line else CALL_FORMAT_JSON, request)
+            for _, request, from_line in requests
+        ]
 
     def _emit_tool_events(self, call: ToolCall, run_id: str) -> None:
         emit(
@@ -393,6 +513,11 @@ class SwarmAgent:
         return ToolCall(tool=name, args=args, output=output, ok=True)
 
 
+def _call_key(tool: str, args: Mapping[str, Any]) -> str:
+    """Identity of a call for de-duplication: tool name plus canonical arguments."""
+    return json.dumps([tool, args], sort_keys=True, default=str)
+
+
 def _fit_arguments(tool: Tool, args: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     """``args`` without names the tool cannot accept, and the names dropped.
 
@@ -467,12 +592,19 @@ class AgentFactory:
             self._principle_library = PrincipleLibrary()
         return self._principle_library
 
+    def compute_for(self, profile: AgentProfile) -> ComputeConfig:
+        """``profile``'s seat compute: its override resolved against the base layer."""
+        base = self.config.base_compute_layer
+        return base if profile.compute is None else profile.compute.resolve(base)
+
     def provider_for(self, profile: AgentProfile) -> BaseLLMProvider:
         """The LLM provider for ``profile``'s seat, created once per distinct override."""
         if profile.compute is None or self._injected_provider:
             return self.llm_provider
-        resolved = profile.compute.resolve(self.config.base_compute_layer)
-        if resolved == self.config.base_compute_layer:
+        base = self.config.base_compute_layer
+        # tool_calling is how the agent uses a provider, not part of the provider.
+        resolved = self.compute_for(profile).model_copy(update={"tool_calling": base.tool_calling})
+        if resolved == base:
             return self.llm_provider
         key = resolved.model_dump_json()
         if key not in self._seat_providers:
@@ -538,16 +670,24 @@ class AgentFactory:
                     "progressive skill loading"
                 )
             tools[LOAD_SKILL_TOOL] = self.skill_registry.make_loader(profile.assigned_skills)
+        llm = self.provider_for(profile)
+        mode = self.compute_for(profile).tool_calling
+        try:
+            native = resolve_tool_calling(mode, llm, bool(tools))
+        except ValueError as exc:
+            raise ValueError(f"Agent '{profile.agent_id}': {exc}") from exc
         if tools:
-            system_prompt += "\n\n" + describe_tools(tools)
+            system_prompt += "\n\n" + describe_tools(tools, native=native)
         return SwarmAgent(
             profile,
-            self.provider_for(profile),
+            llm,
             system_prompt=system_prompt,
             tools=tools,
             tracer=provider.get_tracer(TRACER_NAME),
             token_budget=token_budget,
             policy=policy if policy is not None else self.build_policy([profile]),
+            # Pinned to what the prompt was written for, so they cannot disagree.
+            tool_calling="native" if native else "text",
         )
 
     def build(self) -> dict[str, SwarmAgent]:

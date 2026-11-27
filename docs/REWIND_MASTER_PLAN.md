@@ -763,4 +763,17 @@ What it is: the open-source (MIT) Software Agent SDK behind OpenHands. It has co
 
 **Found by a real run, fixed in the runtime:** the first `qwen3:8b` AppBench run (Todo API, chain) wrote no files and scored 0.00. Its `app.py` arrived in a `TOOL_CALL` whose JSON string held real newlines, which the line-based parser dropped, and another call crashed on an argument the tool does not take. Multi-line tool calls and stray arguments are now handled for every domain (`tests/test_tool_robustness.py`). Text tool calls remain fragile for code; native Gemini function calling (§17.2) is the structural fix.
 
+### Native tool calling (done, 28 Nov 2026)
+
+| Item | Shipped as |
+|---|---|
+| Provider API | `generate(..., tools=[ToolSpec])` and `LLMResponse.tool_calls` on Ollama (`/api/chat` `tools`), OpenAI-compatible (`tools`, JSON-string arguments; malformed arguments become a failed call, not a crash) and Gemini (`functionDeclarations`, schemas rewritten into Gemini's OpenAPI subset). Without `tools` every request is byte-for-byte the old one |
+| One schema generator | `agent_bench.tool_schema` (moved out of the MCP bridge) feeds both MCP `tools/list` and native declarations; `agent_id` is hidden from both |
+| Agent | `ComputeConfig.tool_calling` / `SeatCompute.tool_calling`: `auto` (default: native when the provider supports it and the seat has tools), `native`, `text`. `$REWIND_TOOL_CALLING` overrides the default for configs built in code. Native calls take the same path as text ones: policy, `agent_id` injection, argument fitting, events, `tool.call` spans with `call_format="native"`, `TOOL_RESULT` lines in the reply. A text echo of a native call is not run twice. Still one LLM call per act |
+| Checks | `tests/test_native_tools.py` (31 tests); `scripts/check_native_tools.py` (live probe, `--compare` for the text protocol); preflight gains `--tool-calling` |
+
+**Live, `qwen3:8b` on Ollama (smoke tests, one run each):** `check_native_tools.py` passes both probes natively: a lookup, and a 10-line Python module written in one `write_file` call that compiles. Over Ollama's OpenAI-compatible `/v1` the lookup passes but the module arrives with its newlines escaped twice, so it does not compile (a model-side failure, reported as such). The Todo API mission (chain, one round) scored 0.00 in both modes, for different reasons: with native calls every one of the six agents made one well-formed lookup (`read_spec` or `list_files`) and stopped, so no file was written (9.6k tokens, 96 of them completion, 43 s); with the text protocol the backend wrote `app.py` in one multi-line call, but it had an `IndentationError` and the hidden suite could not load it (12.1k tokens, 136 s).
+
+**What that shows:** native calls fix the *format* problem, but under the single-step contract a function-calling model calls one tool and waits for a result that never comes back to it. A prompt note explaining the one-turn contract did not change that for `qwen3:8b`. The next step is a bounded tool loop inside `act` (feed results back for N steps, every step through the same policy path); until then, `REWIND_TOOL_CALLING=text` keeps AppBench missions on the text protocol.
+
 **Next: Phase 5 (Finance: live US-equity desk on a paper broker, Crisis Replay).**

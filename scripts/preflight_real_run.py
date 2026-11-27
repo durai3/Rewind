@@ -6,12 +6,15 @@
     python3 scripts/preflight_real_run.py --provider openai --model gpt-4o-mini
     python3 scripts/preflight_real_run.py --provider gemini --model gemini-2.5-flash
     python3 scripts/preflight_real_run.py --dry-run          # checks 1-2 only, no LLM call
+    python3 scripts/preflight_real_run.py --tool-calling text   # test the TOOL_CALL protocol
 
 1. Is Ollama reachable, and which models are pulled?
 2. Are OPENAI_API_KEY / GEMINI_API_KEY set? (Values are never printed.)
 3. A live one-hop tool-calling test: a SwarmAgent with one probe tool is asked
    to call it. It passes only if the model's reply is parsed into a tool call,
    the tool runs, and its ``tool.call`` span lands in a scratch SQLite database.
+   ``--tool-calling`` (default ``auto``, as in real runs: native function
+   calling where the provider supports it) picks the calling protocol.
 
 With ``--provider auto`` the first ready provider is used (Ollama, then OpenAI,
 then Gemini) and the live test is skipped, with exit code 0, when none is
@@ -41,7 +44,7 @@ try:
 except ModuleNotFoundError:  # running from a checkout without `pip install -e .`
     sys.path.insert(0, str(ROOT / "src"))
 
-from agent_bench.agent import SwarmAgent, describe_tools  # noqa: E402
+from agent_bench.agent import SwarmAgent, describe_tools, resolve_tool_calling  # noqa: E402
 from agent_bench.analytics.cost_model import UnknownModelError, estimate_run_cost  # noqa: E402
 from agent_bench.config import (  # noqa: E402
     DEFAULT_OLLAMA_URL,
@@ -170,12 +173,17 @@ async def live_tool_test(provider_name: str, model: str, args: argparse.Namespac
         tracer_provider = init_telemetry(db)
         try:
             async with build_provider(provider_name, model, args) as llm:
+                mode = getattr(args, "tool_calling", "auto")
+                native = resolve_tool_calling(mode, llm)
+                print(f"   tool calling: {'native' if native else 'text'} ({mode})")
                 agent = SwarmAgent(
                     profile,
                     llm,
-                    system_prompt=f"{profile.role_persona}\n\n{describe_tools(tools)}",
+                    system_prompt=f"{profile.role_persona}\n\n"
+                    + describe_tools(tools, native=native),
                     tools=tools,
                     tracer=tracer_provider.get_tracer("agent_bench"),
+                    tool_calling="native" if native else "text",
                 )
                 reply = await agent.act(TASK, run_id="preflight")
         except LLMProviderError as exc:
@@ -242,6 +250,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--base-url", default=None, help="OpenAI-compatible endpoint (default $OPENAI_BASE_URL)"
     )
     parser.add_argument("--timeout", type=float, default=120.0, help="seconds per LLM call")
+    parser.add_argument(
+        "--tool-calling",
+        choices=("auto", "native", "text"),
+        default="auto",
+        help="native function calling, the TOOL_CALL text protocol, or auto (native if supported)",
+    )
     parser.add_argument(
         "--dry-run", action="store_true", help="run checks 1-2 only; never call an LLM"
     )
