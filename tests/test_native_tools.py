@@ -16,6 +16,7 @@ from pydantic import BaseModel
 
 from agent_bench.agent import (
     MAX_TOOL_CALLS_PER_ACT,
+    MAX_TOOL_STEPS,
     AgentFactory,
     SwarmAgent,
     describe_tools,
@@ -33,6 +34,7 @@ from agent_bench.events import EventEmitter, RunEvent, emitting
 from agent_bench.llm import (
     ChatMessage,
     GeminiLLMProvider,
+    LLMResponse,
     MockLLMProvider,
     MockReply,
     NativeToolCall,
@@ -75,7 +77,9 @@ def _no_tool_calling_override(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv(TOOL_CALLING_ENV, raising=False)
 
 
-def recording_transport(body: dict[str, Any], log: list[dict[str, Any]]) -> httpx.MockTransport:
+def recording_transport(
+    body: dict[str, Any], log: list[dict[str, Any]]
+) -> httpx.MockTransport:
     def handler(request: httpx.Request) -> httpx.Response:
         log.append(json.loads(request.content))
         return httpx.Response(200, json=body)
@@ -98,7 +102,10 @@ def text_call(tool: str, **args: Any) -> str:
 
 def test_tool_spec_hides_agent_id_and_drops_titles() -> None:
     spec = tool_spec("write_file", write_file)
-    assert spec.name == "write_file" and spec.description == "Write a file in the workspace."
+    assert (
+        spec.name == "write_file"
+        and spec.description == "Write a file in the workspace."
+    )
     assert spec.parameters == {
         "type": "object",
         "properties": {"path": {"type": "string"}, "content": {"type": "string"}},
@@ -120,7 +127,9 @@ def test_tool_spec_keeps_a_property_named_title_and_allows_kwargs() -> None:
 def test_mcp_bridge_still_serves_the_shared_schema() -> None:
     (listed,) = MCPToolBridge({"write_file": write_file}).list_tools()
     assert set(listed["inputSchema"]["properties"]) == {"path", "content"}
-    assert listed["inputSchema"]["properties"]["path"]["title"] == "Path"  # unchanged for MCP
+    assert (
+        listed["inputSchema"]["properties"]["path"]["title"] == "Path"
+    )  # unchanged for MCP
 
 
 # --------------------------------------------------------------------------- #
@@ -135,20 +144,29 @@ async def test_ollama_sends_tools_and_parses_native_calls() -> None:
         "message": {
             "content": "",
             "tool_calls": [
-                {"function": {"name": "write_file", "arguments": {"path": "a.py", "content": "x"}}},
+                {
+                    "function": {
+                        "name": "write_file",
+                        "arguments": {"path": "a.py", "content": "x"},
+                    }
+                },
                 {"id": "c2", "function": {"name": "read_spec", "arguments": "{}"}},
             ],
         },
         "eval_count": 12,
     }
-    async with OllamaLLMProvider("qwen3:8b", transport=recording_transport(body, log)) as llm:
+    async with OllamaLLMProvider(
+        "qwen3:8b", transport=recording_transport(body, log)
+    ) as llm:
         response = await llm.generate(MESSAGES, tools=SPECS)
 
     (payload,) = log
     assert payload["think"] is False  # unchanged by tools
     assert [t["type"] for t in payload["tools"]] == ["function", "function"]
     function = payload["tools"][0]["function"]
-    assert function["name"] == "write_file" and "agent_id" not in json.dumps(payload["tools"])
+    assert function["name"] == "write_file" and "agent_id" not in json.dumps(
+        payload["tools"]
+    )
     assert function["parameters"]["required"] == ["path", "content"]
     assert response.content == ""
     assert response.tool_calls == [
@@ -160,7 +178,9 @@ async def test_ollama_sends_tools_and_parses_native_calls() -> None:
 async def test_ollama_without_tools_sends_the_plain_request() -> None:
     log: list[dict[str, Any]] = []
     body = {"message": {"content": "pong", "tool_calls": [{"function": {"name": "x"}}]}}
-    async with OllamaLLMProvider("llama3:8b", transport=recording_transport(body, log)) as llm:
+    async with OllamaLLMProvider(
+        "llama3:8b", transport=recording_transport(body, log)
+    ) as llm:
         response = await llm.generate(MESSAGES)
 
     assert set(log[0]) == {"model", "messages", "stream", "options", "think"}
@@ -180,7 +200,9 @@ async def test_fallback_model_gets_the_tools_too() -> None:
         "big", fallback_model="small", transport=httpx.MockTransport(handler)
     ) as llm:
         await llm.generate(MESSAGES, tools=SPECS)
-    assert [p["model"] for p in log] == ["big", "small"] and all("tools" in p for p in log)
+    assert [p["model"] for p in log] == ["big", "small"] and all(
+        "tools" in p for p in log
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -207,7 +229,9 @@ async def test_openai_sends_tools_and_decodes_string_arguments() -> None:
                     "type": "function",
                     "function": {
                         "name": "write_file",
-                        "arguments": json.dumps({"path": "app.py", "content": "a\nb\n"}),
+                        "arguments": json.dumps(
+                            {"path": "app.py", "content": "a\nb\n"}
+                        ),
                     },
                 }
             ],
@@ -224,7 +248,11 @@ async def test_openai_sends_tools_and_decodes_string_arguments() -> None:
         "function": {
             "name": "read_spec",
             "description": "The app's contract.",
-            "parameters": {"type": "object", "properties": {}, "additionalProperties": False},
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": False,
+            },
         },
     }
     assert "agent_id" not in json.dumps(tools)
@@ -237,7 +265,13 @@ async def test_openai_sends_tools_and_decodes_string_arguments() -> None:
 @pytest.mark.parametrize(
     ("function", "error"),
     [
-        ({"name": "write_file", "arguments": '{"path": "a.py", "content": "unterminated'}, "JSON"),
+        (
+            {
+                "name": "write_file",
+                "arguments": '{"path": "a.py", "content": "unterminated',
+            },
+            "JSON",
+        ),
         ({"name": "write_file", "arguments": "[1, 2]"}, "must be a JSON object"),
         ({"arguments": "{}"}, "without a function name"),
     ],
@@ -245,7 +279,9 @@ async def test_openai_sends_tools_and_decodes_string_arguments() -> None:
 async def test_openai_malformed_tool_calls_are_reported_not_raised(
     function: dict[str, Any], error: str
 ) -> None:
-    body = openai_body({"content": "", "tool_calls": [{"id": "c", "function": function}]})
+    body = openai_body(
+        {"content": "", "tool_calls": [{"id": "c", "function": function}]}
+    )
     async with OpenAICompatibleProvider(
         "m", api_key="k", transport=recording_transport(body, [])
     ) as llm:
@@ -255,15 +291,21 @@ async def test_openai_malformed_tool_calls_are_reported_not_raised(
 
 
 async def test_openai_legacy_function_call_and_plain_requests() -> None:
-    legacy = openai_body({"content": "", "function_call": {"name": "read_spec", "arguments": ""}})
+    legacy = openai_body(
+        {"content": "", "function_call": {"name": "read_spec", "arguments": ""}}
+    )
     async with OpenAICompatibleProvider(
         "m", api_key="k", transport=recording_transport(legacy, [])
     ) as llm:
-        assert (await llm.generate(MESSAGES, tools=SPECS)).tool_calls == [native("read_spec")]
+        assert (await llm.generate(MESSAGES, tools=SPECS)).tool_calls == [
+            native("read_spec")
+        ]
 
     log: list[dict[str, Any]] = []
     async with OpenAICompatibleProvider(
-        "m", api_key="k", transport=recording_transport(openai_body({"content": "hi"}), log)
+        "m",
+        api_key="k",
+        transport=recording_transport(openai_body({"content": "hi"}), log),
     ) as llm:
         response = await llm.generate(MESSAGES)
     assert set(log[0]) == {"model", "messages", "temperature", "max_tokens"}
@@ -313,19 +355,27 @@ async def test_gemini_sends_function_declarations_and_parses_function_calls() ->
             "required": ["path", "content"],
         },
     }
-    assert spec == {"name": "read_spec", "description": "The app's contract."}  # no empty OBJECT
+    assert spec == {
+        "name": "read_spec",
+        "description": "The app's contract.",
+    }  # no empty OBJECT
     assert response.content == "Writing it."
     assert response.tool_calls[:2] == [
         native("write_file", path="a", content="b"),
         native("read_spec", call_id="g1"),
     ]
-    assert response.tool_calls[2].error and "malformed functionCall" in response.tool_calls[2].error
+    assert (
+        response.tool_calls[2].error
+        and "malformed functionCall" in response.tool_calls[2].error
+    )
 
 
 async def test_gemini_without_tools_sends_the_plain_request() -> None:
     log: list[dict[str, Any]] = []
     body = {"candidates": [{"content": {"parts": [{"text": "pong"}]}}]}
-    async with GeminiLLMProvider("g", api_key="k", transport=recording_transport(body, log)) as llm:
+    async with GeminiLLMProvider(
+        "g", api_key="k", transport=recording_transport(body, log)
+    ) as llm:
         response = await llm.generate(MESSAGES)
     assert set(log[0]) == {"contents", "generationConfig", "systemInstruction"}
     assert response.content == "pong" and response.tool_calls == []
@@ -368,13 +418,25 @@ def test_gemini_schema_sanitises_unsupported_json_schema() -> None:
             },
             "retries": {"type": "INTEGER", "nullable": True},
             "mode": {"type": "INTEGER"},  # integer enums are not allowed
-            "headers": {"type": "STRING", "description": "Any JSON value", "nullable": True},
+            "headers": {
+                "type": "STRING",
+                "description": "Any JSON value",
+                "nullable": True,
+            },
             "when": {"type": "STRING"},
             "body": {"type": "STRING", "description": "Any JSON value"},
         },
         "required": ["steps"],
     }
-    banned = ("additionalProperties", "title", "default", "$ref", "$defs", "anyOf", "const")
+    banned = (
+        "additionalProperties",
+        "title",
+        "default",
+        "$ref",
+        "$defs",
+        "anyOf",
+        "const",
+    )
     assert not any(f'"{key}"' in json.dumps(schema) for key in banned)
 
 
@@ -382,11 +444,18 @@ def test_gemini_schema_edge_cases() -> None:
     recursive = {
         "type": "object",
         "properties": {"node": {"$ref": "#/$defs/Node", "description": "a tree"}},
-        "$defs": {"Node": {"type": "object", "properties": {"child": {"$ref": "#/$defs/Node"}}}},
+        "$defs": {
+            "Node": {
+                "type": "object",
+                "properties": {"child": {"$ref": "#/$defs/Node"}},
+            }
+        },
     }
     node = gemini_schema(recursive)["properties"]["node"]
     assert node["description"] == "a tree"
-    assert node["properties"]["child"]["type"] == "STRING"  # recursion cut, not infinite
+    assert (
+        node["properties"]["child"]["type"] == "STRING"
+    )  # recursion cut, not infinite
     formats = gemini_schema(
         {
             "type": "object",
@@ -422,7 +491,10 @@ def test_resolve_tool_calling() -> None:
     assert resolve_tool_calling("native", capable) is True
     with pytest.raises(ValueError, match="does not support native tool calls"):
         resolve_tool_calling("native", text_only)
-    assert OllamaLLMProvider.supports_native_tools and not MockLLMProvider.supports_native_tools
+    assert (
+        OllamaLLMProvider.supports_native_tools
+        and not MockLLMProvider.supports_native_tools
+    )
 
 
 def test_compute_config_tool_calling_defaults_and_seat_override() -> None:
@@ -434,10 +506,14 @@ def test_compute_config_tool_calling_defaults_and_seat_override() -> None:
         ComputeConfig(primary_model="m", tool_calling="sometimes")  # type: ignore[arg-type]
 
 
-def test_environment_overrides_only_the_default(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_environment_overrides_only_the_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setenv(TOOL_CALLING_ENV, " Text ")
     assert ComputeConfig(primary_model="m").tool_calling == "text"
-    assert ComputeConfig(primary_model="m", tool_calling="native").tool_calling == "native"
+    assert (
+        ComputeConfig(primary_model="m", tool_calling="native").tool_calling == "native"
+    )
     monkeypatch.setenv(TOOL_CALLING_ENV, "sometimes")
     with pytest.raises(ValueError, match="REWIND_TOOL_CALLING='sometimes'"):
         ComputeConfig(primary_model="m")
@@ -455,19 +531,27 @@ def framework(*profiles: AgentProfile, **compute: Any) -> FrameworkConfig:
 
 def dev(agent_id: str = "DEV", **kwargs: Any) -> AgentProfile:
     return AgentProfile(
-        agent_id=agent_id, role_persona="Developer", assigned_tools=["write_file"], **kwargs
+        agent_id=agent_id,
+        role_persona="Developer",
+        assigned_tools=["write_file"],
+        **kwargs,
     )
 
 
 def factory(cfg: FrameworkConfig, llm: MockLLMProvider | None = None) -> AgentFactory:
     return AgentFactory(
-        cfg, SkillRegistry(ROOT / "skills"), {"write_file": write_file}, llm_provider=llm
+        cfg,
+        SkillRegistry(ROOT / "skills"),
+        {"write_file": write_file},
+        llm_provider=llm,
     )
 
 
 async def test_factory_auto_mode_goes_native_on_a_capable_provider() -> None:
     llm = MockLLMProvider(native_tools=True, responses=["done"], simulated_latency_ms=0)
-    agents = factory(framework(dev(), AgentProfile(agent_id="PM", role_persona="PM")), llm).build()
+    agents = factory(
+        framework(dev(), AgentProfile(agent_id="PM", role_persona="PM")), llm
+    ).build()
     agent = agents["DEV"]
     assert agent.uses_native_tools and not agents["PM"].uses_native_tools
     assert "TOOL_CALL" not in agent.system_prompt
@@ -550,7 +634,9 @@ def native_agent(
     policy: PolicyEngine | None = None,
 ) -> tuple[SwarmAgent, MockLLMProvider]:
     llm = MockLLMProvider(native_tools=True, responses=[reply], simulated_latency_ms=0)
-    profile = AgentProfile(agent_id="DEV", role_persona="dev", assigned_tools=list(tools))
+    profile = AgentProfile(
+        agent_id="DEV", role_persona="dev", assigned_tools=list(tools)
+    )
     agent = SwarmAgent(
         profile,
         llm,
@@ -571,9 +657,15 @@ async def test_native_calls_run_inject_agent_id_and_append_tool_results(
         return "written"
 
     reply = MockReply(
-        tool_calls=[native("write_file", path="a.py", content="x\ny\n", agent_id="IMPOSTOR", z=1)]
+        tool_calls=[
+            native(
+                "write_file", path="a.py", content="x\ny\n", agent_id="IMPOSTOR", z=1
+            )
+        ]
     )
-    agent, _ = native_agent(reply, {"write_file": write}, tracer_provider=tracer_provider)
+    agent, _ = native_agent(
+        reply, {"write_file": write}, tracer_provider=tracer_provider
+    )
     message = await agent.act("build", run_id="r1")
 
     assert seen == [{"path": "a.py", "content": "x\ny\n", "agent_id": "DEV"}]
@@ -605,7 +697,9 @@ async def test_text_echo_of_a_native_call_is_not_run_twice(
         content="\n".join(
             [
                 "Writing both files.",
-                text_call("write_file", path="a.py", content="A"),  # echo of the native call
+                text_call(
+                    "write_file", path="a.py", content="A"
+                ),  # echo of the native call
                 text_call("write_file", path="b.py", content="B"),  # a different call
             ]
         ),
@@ -618,7 +712,10 @@ async def test_text_echo_of_a_native_call_is_not_run_twice(
     assert message.content.startswith("Writing both files.\nTOOL_CALL")
     assert message.content.count("\nTOOL_RESULT ") == 2
     tracer_provider.force_flush()
-    assert [s["call_format"] for s in spans(db_path, "tool.call")] == ["native", "tool_call_line"]
+    assert [s["call_format"] for s in spans(db_path, "tool.call")] == [
+        "native",
+        "tool_call_line",
+    ]
 
 
 async def test_two_identical_native_calls_both_run() -> None:
@@ -630,7 +727,9 @@ async def test_two_identical_native_calls_both_run() -> None:
     assert runs == ["a.py", "a.py"]
 
 
-async def test_policy_blocks_native_calls(tracer_provider: TracerProvider, db_path: Path) -> None:
+async def test_policy_blocks_native_calls(
+    tracer_provider: TracerProvider, db_path: Path
+) -> None:
     orders: list[int] = []
     principle = Principle(
         id="fin.size",
@@ -639,12 +738,19 @@ async def test_policy_blocks_native_calls(tracer_provider: TracerProvider, db_pa
         rule=RuleRef(name="max_value", params={"arg": "quantity", "max": 100}),
         applies_to_tools=["place_order"],
     )
-    policy = PolicyEngine(principals={"DEV": PrincipalConfig()}, principles={"DEV": [principle]})
+    policy = PolicyEngine(
+        principals={"DEV": PrincipalConfig()}, principles={"DEV": [principle]}
+    )
     tools = {"place_order": lambda quantity: orders.append(quantity) or "filled"}
     reply = MockReply(
-        tool_calls=[native("place_order", quantity=5000), native("place_order", quantity=5)]
+        tool_calls=[
+            native("place_order", quantity=5000),
+            native("place_order", quantity=5),
+        ]
     )
-    agent, _ = native_agent(reply, tools, tracer_provider=tracer_provider, policy=policy)
+    agent, _ = native_agent(
+        reply, tools, tracer_provider=tracer_provider, policy=policy
+    )
     events: list[RunEvent] = []
     with emitting(EventEmitter(events.append)):
         message = await agent.act("trade", run_id="r")
@@ -678,8 +784,12 @@ async def test_malformed_and_unknown_native_calls_fail_without_running() -> None
     agent, _ = native_agent(reply, tools)
     malformed, unknown = (await agent.act("x")).tool_calls
     assert runs == []
-    assert not malformed.ok and "malformed native call to 'write_file'" in malformed.output
-    assert not unknown.ok and "tool 'delete_everything' is not available" in unknown.output
+    assert (
+        not malformed.ok and "malformed native call to 'write_file'" in malformed.output
+    )
+    assert (
+        not unknown.ok and "tool 'delete_everything' is not available" in unknown.output
+    )
 
 
 async def test_native_and_text_calls_share_the_per_act_cap() -> None:
@@ -692,7 +802,16 @@ async def test_native_and_text_calls_share_the_per_act_cap() -> None:
     agent, _ = native_agent(reply, tools)
     message = await agent.act("x")
     assert len(message.tool_calls) == MAX_TOOL_CALLS_PER_ACT
-    assert runs == [0, 1, 2, 3, 4, 100, 101, 102]  # native first, then text in reply order
+    assert runs == [
+        0,
+        1,
+        2,
+        3,
+        4,
+        100,
+        101,
+        102,
+    ]  # native first, then text in reply order
 
 
 async def test_scripted_native_calls_are_only_returned_when_tools_are_offered() -> None:
@@ -702,7 +821,9 @@ async def test_scripted_native_calls_are_only_returned_when_tools_are_offered() 
         simulated_latency_ms=0,
     )
     assert (await llm.generate(MESSAGES)).tool_calls == []
-    assert (await llm.generate(MESSAGES, tools=SPECS)).tool_calls == [native("read_spec")]
+    assert (await llm.generate(MESSAGES, tools=SPECS)).tool_calls == [
+        native("read_spec")
+    ]
     assert llm.tools_offered == [None, SPECS]
 
 
@@ -710,15 +831,24 @@ async def test_text_mode_agent_ignores_native_calls_and_sends_no_tools() -> None
     runs: list[str] = []
     llm = MockLLMProvider(
         native_tools=True,
-        responses=[MockReply(content=text_call("read_spec"), tool_calls=[native("read_spec")])],
+        responses=[
+            MockReply(content=text_call("read_spec"), tool_calls=[native("read_spec")])
+        ],
         simulated_latency_ms=0,
     )
-    profile = AgentProfile(agent_id="DEV", role_persona="dev", assigned_tools=["read_spec"])
+    profile = AgentProfile(
+        agent_id="DEV", role_persona="dev", assigned_tools=["read_spec"]
+    )
     agent = SwarmAgent(
-        profile, llm, tools={"read_spec": lambda: runs.append("x") or "S"}, tool_calling="text"
+        profile,
+        llm,
+        tools={"read_spec": lambda: runs.append("x") or "S"},
+        tool_calling="text",
     )
     message = await agent.act("x")
-    assert llm.tools_offered == [None] and runs == ["x"] and len(message.tool_calls) == 1
+    assert (
+        llm.tools_offered == [None] and runs == ["x"] and len(message.tool_calls) == 1
+    )
 
 
 async def test_agent_over_ollama_end_to_end_in_auto_mode() -> None:
@@ -740,8 +870,12 @@ async def test_agent_over_ollama_end_to_end_in_auto_mode() -> None:
         "prompt_eval_count": 50,
         "eval_count": 20,
     }
-    async with OllamaLLMProvider("qwen3:8b", transport=recording_transport(body, log)) as llm:
-        profile = AgentProfile(agent_id="DEV", role_persona="dev", assigned_tools=["write_file"])
+    async with OllamaLLMProvider(
+        "qwen3:8b", transport=recording_transport(body, log)
+    ) as llm:
+        profile = AgentProfile(
+            agent_id="DEV", role_persona="dev", assigned_tools=["write_file"]
+        )
         tools = {"write_file": write_file}
         agent = SwarmAgent(
             profile,
@@ -751,10 +885,103 @@ async def test_agent_over_ollama_end_to_end_in_auto_mode() -> None:
         )
         message = await agent.act("build")
 
-    assert agent.uses_native_tools and [t["function"]["name"] for t in log[0]["tools"]] == [
-        "write_file"
-    ]
+    assert agent.uses_native_tools and [
+        t["function"]["name"] for t in log[0]["tools"]
+    ] == ["write_file"]
     (call,) = message.tool_calls
     assert call.ok and call.output == "DEV wrote app.py"
-    assert call.args == {"path": "app.py", "content": 'print("hi")\n', "agent_id": "DEV"}
-    assert message.prompt_tokens == 50 and message.completion_tokens == 20
+    assert call.args == {
+        "path": "app.py",
+        "content": 'print("hi")\n',
+        "agent_id": "DEV",
+    }
+    # The fake server answers every request with the same call: the second step sees the
+    # repeat and stops without running it again, so both requests are counted, the call once.
+    assert (
+        len(log) == 2
+        and message.prompt_tokens == 100
+        and message.completion_tokens == 40
+    )
+
+
+# --------------------------------------------------------------------------- #
+# Native tool loop: results go back to the model within one act
+# --------------------------------------------------------------------------- #
+
+
+async def test_native_loop_feeds_results_back_until_the_model_stops() -> None:
+    files: dict[str, str] = {}
+
+    def read_spec() -> str:
+        return "build app.py"
+
+    def write_file(path: str, content: str, agent_id: str) -> str:
+        files[path] = content
+        return f"{agent_id} wrote {path}"
+
+    llm = MockLLMProvider(
+        native_tools=True,
+        simulated_latency_ms=0,
+        responses=[
+            MockReply(tool_calls=[native("read_spec")]),
+            MockReply(
+                tool_calls=[native("write_file", path="app.py", content="x = 1\n")]
+            ),
+            MockReply(content="Done: app.py written."),
+        ],
+    )
+    profile = AgentProfile(
+        agent_id="DEV", role_persona="dev", assigned_tools=["read_spec", "write_file"]
+    )
+    agent = SwarmAgent(
+        profile, llm, tools={"read_spec": read_spec, "write_file": write_file}
+    )
+    message = await agent.act("build")
+
+    assert files == {"app.py": "x = 1\n"}
+    assert [c.tool for c in message.tool_calls] == ["read_spec", "write_file"]
+    assert len(llm.calls) == 3
+    # The second request carries the first step's result; the model saw it.
+    second = llm.calls[1]
+    assert [m.role for m in second] == ["system", "user", "assistant", "user"]
+    assert "build app.py" in second[-1].content and "read_spec" in second[-2].content
+    assert message.content.endswith("Done: app.py written.")
+    assert "TOOL_RESULT" in message.content
+
+
+async def test_native_loop_is_bounded() -> None:
+    counter = iter(range(100))
+
+    def ping(n: int) -> str:
+        return "pong"
+
+    llm = MockLLMProvider(native_tools=True, simulated_latency_ms=0)
+
+    async def generate(messages, **kwargs):  # type: ignore[no-untyped-def]
+        llm.calls.append(list(messages))
+        return LLMResponse(
+            content="",
+            prompt_tokens=1,
+            completion_tokens=1,
+            latency_ms=0,
+            model="mock",
+            tool_calls=[native("ping", n=next(counter))],
+        )
+
+    llm.generate = generate  # type: ignore[method-assign]
+    profile = AgentProfile(agent_id="DEV", role_persona="dev", assigned_tools=["ping"])
+    agent = SwarmAgent(profile, llm, tools={"ping": ping})
+    message = await agent.act("go")
+    assert (
+        len(llm.calls) == MAX_TOOL_STEPS and len(message.tool_calls) == MAX_TOOL_STEPS
+    )
+
+
+async def test_text_mode_stays_single_step() -> None:
+    llm = MockLLMProvider(
+        simulated_latency_ms=0, responses=['TOOL_CALL {"tool": "ping", "args": {}}']
+    )
+    profile = AgentProfile(agent_id="DEV", role_persona="dev", assigned_tools=["ping"])
+    agent = SwarmAgent(profile, llm, tools={"ping": lambda: "pong"})
+    message = await agent.act("go")
+    assert len(llm.calls) == 1 and len(message.tool_calls) == 1
