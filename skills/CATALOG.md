@@ -18,6 +18,8 @@ This file is an index, not a skill pack. Never assign `CATALOG` to an agent.
 | `proving-findings` | Security & Trust (Acme) | COMMAND, AUDITOR | ~205 | 150 | `teams/security/red.yaml` |
 | `hardening-controls` | Security & Trust (Acme) | TRIAGE, PATCHER, WARDEN, HUNTER | ~350 | 200 | `teams/security/blue.yaml` |
 | `verify-and-regress` | Security & Trust (Acme) | SENTINEL, VERIFIER | ~175 | 130 | `teams/security/blue.yaml` |
+| `fastapi-service-building` | Software Engineering (AppBench) | ARCHITECT, BACKEND, FRONTEND | ~420 | 260 | `teams/software/studio.yaml` |
+| `api-acceptance-testing` | Software Engineering (AppBench) | PM, QA | ~300 | 200 | `teams/software/studio.yaml` |
 | `circuit-breaker-compliance` | Financial Risk | AGT-FIN-REGULATOR | ~370 | 241 | `finance_poc` |
 | `market-microstructure-risk` | Financial Risk | AGT-FIN-RETAIL, AGT-FIN-INSTITUTIONAL, AGT-FIN-REGULATOR | ~410 | 265 | `finance_poc` |
 | `liquidity-crunch-simulation` | Financial Risk | AGT-FIN-REGULATOR (only holder of `inject_macro_shock`) | ~515 | 322 | not yet assigned |

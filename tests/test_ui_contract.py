@@ -83,6 +83,18 @@ def test_frontend_never_injects_raw_html() -> None:
             assert sink not in text, f"{path.relative_to(ROOT)} uses {sink}"
 
 
+def test_untrusted_pages_only_render_in_fully_sandboxed_iframes() -> None:
+    """Built apps' HTML is shown via srcDoc; every such iframe must carry an empty sandbox."""
+    for path in WEB_SRC.rglob("*.tsx"):
+        text = path.read_text()
+        for match in re.finditer(r"<iframe\b(.*?)/>", text, re.DOTALL):
+            if "srcDoc" in match.group(1):
+                assert 'sandbox=""' in match.group(1), f"{path.name}: srcDoc iframe without sandbox"
+        assert text.count("srcDoc") == len(
+            [m for m in re.finditer(r"<iframe\b(.*?)/>", text, re.DOTALL) if "srcDoc" in m.group(1)]
+        ), f"{path.name}: srcDoc outside an iframe"
+
+
 # --------------------------------------------------------------------------- #
 # Providers
 # --------------------------------------------------------------------------- #

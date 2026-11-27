@@ -169,6 +169,8 @@ def build_parser() -> argparse.ArgumentParser:
     mission.add_argument("--task", default=None, help="override the team's default task")
     mission.add_argument("--skill-mode", choices=SKILL_MODES, default=None)
     mission.add_argument("--max-rounds", type=int, default=2)
+    mission.add_argument("--scenario", default=None, help="named scenario, e.g. an AppBench app")
+    mission.add_argument("--seed", type=int, default=None, help="scenario seed (Acme)")
     mission.add_argument("--db-path", default="logs/telemetry_metrics.db")
     mission.add_argument("--no-record", action="store_true", help="do not write telemetry")
     mission.add_argument("--teams-dir", default="teams")
@@ -488,6 +490,8 @@ def mission_command(args: argparse.Namespace) -> int:
             task=args.task,
             skill_mode=args.skill_mode,
             max_rounds=args.max_rounds,
+            scenario=args.scenario,
+            seed=args.seed,
         )
     except ValidationError as exc:
         print(f"error: {exc.errors()[0]['msg']}", file=sys.stderr)
@@ -502,11 +506,13 @@ def mission_command(args: argparse.Namespace) -> int:
     )
     try:
         team = runner.team_for(spec)
+        runner.sandbox_for(spec, team)
     except MissionError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     print(f"REWIND mission: {team.name} ({team.team_id})")
-    print(f"  task: {spec.task or team.default_task}")
+    if spec.task:
+        print(f"  task: {spec.task}")
     printer = MissionPrinter({c.agent_id: c.codename for c in team.agents}, quiet=args.quiet)
     card = asyncio.run(runner.run(spec, emitter=EventEmitter(printer)))
     print()

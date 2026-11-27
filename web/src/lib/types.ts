@@ -97,6 +97,8 @@ export interface TeamDetail extends Omit<TeamSummary, "agents"> {
   sandbox_mode: string | null;
   seeded: boolean;
   default_seed: number | null;
+  scenarios: ScenarioInfo[];
+  default_scenario: string | null;
   principles: PrincipleView[];
   debate_camps: Record<string, string>;
   agents: AgentCardView[];
@@ -127,6 +129,14 @@ export interface MissionSpec {
   skill_mode?: SkillMode | null;
   max_rounds: number;
   seed?: number | null;
+  scenario?: string | null;
+}
+
+export interface ScenarioInfo {
+  id: string;
+  title: string;
+  tier: number;
+  summary: string;
 }
 
 export interface SeatCost {

@@ -37,6 +37,8 @@ MISSIONS = {
     # Acme: claims vs proof (red) and remediation (blue) panels.
     "mission-acme-red": MissionSpec(team_id="security.red", topology="tree"),
     "mission-acme-blue": MissionSpec(team_id="security.blue", topology="star"),
+    # AppBench: hidden tests, live preview (an HTML page), code.
+    "mission-appbench": MissionSpec(team_id="software.studio", topology="star", scenario="guestbook"),
 }
 
 

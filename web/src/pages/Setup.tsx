@@ -70,6 +70,7 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
   const [rounds, setRounds] = useState(2);
   const [task, setTask] = useState("");
   const [seed, setSeed] = useState<number | null>(null);
+  const [scenario, setScenario] = useState<string | null>(null);
   const [purpleRounds, setPurpleRounds] = useState(3);
   const [counterTopology, setCounterTopology] = useState<Topology>("star");
   const [launching, setLaunching] = useState(false);
@@ -77,9 +78,11 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
 
   const t: TeamDetail | null = team.data;
   useEffect(() => {
-    if (t && !task) setTask(t.default_task);
+    // Teams with named scenarios take their task from the scenario, so leave it blank.
+    if (t && !task && !t.scenarios.length) setTask(t.default_task);
     if (t && seed === null && t.seeded) setSeed(t.default_seed ?? 7);
-  }, [t, task, seed]);
+    if (t && scenario === null && t.scenarios.length) setScenario(t.default_scenario ?? t.scenarios[0]!.id);
+  }, [t, task, seed, scenario]);
   useEffect(() => {
     // Default to the best free provider that is actually up.
     if (providers.data?.ollama.ready && provider === "mock") {
@@ -122,6 +125,7 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
         skill_mode: skillMode,
         max_rounds: rounds,
         seed: t.seeded ? seed : null,
+        scenario: t.scenarios.length ? scenario : null,
       });
       navigate(href("mission", started.mission_id));
     } catch (e) {
@@ -309,6 +313,26 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                 <small>Upper bound for mesh, blackboard and debate; star, tree and chain use one pass.</small>
               </label>
 
+              {t.scenarios.length > 0 && (
+                <label className="field">
+                  <span>App to build</span>
+                  <select value={scenario ?? ""} onChange={(e) => setScenario(e.target.value)}>
+                    {[1, 2, 3].map((tier) => (
+                      <optgroup key={tier} label={["", "Tier 1 · single resource", "Tier 2 · business rules", "Tier 3 · security properties"][tier]}>
+                        {t.scenarios
+                          .filter((s) => s.tier === tier)
+                          .map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.title}
+                            </option>
+                          ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <small>{t.scenarios.find((s) => s.id === scenario)?.summary} Graded by hidden acceptance tests.</small>
+                </label>
+              )}
+
               {t.seeded && (
                 <label className="field">
                   <span>Scenario seed</span>
@@ -324,7 +348,13 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
 
               <label className="field">
                 <span>Task</span>
-                <textarea value={task} onChange={(e) => setTask(e.target.value)} maxLength={4000} rows={5} />
+                <textarea
+                  value={task}
+                  onChange={(e) => setTask(e.target.value)}
+                  maxLength={4000}
+                  rows={5}
+                  placeholder={t.scenarios.length ? "Leave blank to use the app's own request" : undefined}
+                />
               </label>
 
               {error && <Notice tone="error">{error}</Notice>}

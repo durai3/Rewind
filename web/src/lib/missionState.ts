@@ -108,6 +108,8 @@ export interface MissionView {
   finalOutput: string | null;
   converged: boolean | null;
   error: string | null;
+  /** Workspace files the team has written so far (software missions), in first-write order. */
+  files: { path: string; agent: string }[];
   /** Tool results seen for an agent whose turn has not finished yet. */
   pending: Record<string, ToolActivity[]>;
 }
@@ -136,9 +138,13 @@ export function initialView(): MissionView {
     finalOutput: null,
     converged: null,
     error: null,
+    files: [],
     pending: {},
   };
 }
+
+const WRITE_TOOLS = new Set(["write_file", "write_test_file", "write_module", "write_spec"]);
+const PATH_ARG = /"(?:path|filename)":\s*"([^"]+)"/;
 
 export function edgeKey(a: string, b: string): string {
   return a < b ? `${a}|${b}` : `${b}|${a}`;
@@ -220,7 +226,11 @@ export function reduce(view: MissionView, event: RunEvent): MissionView {
         args: str(d, "args_preview"),
         output: str(d, "output_preview"),
       };
-      return { ...base, pending: { ...base.pending, [id]: [...(base.pending[id] ?? []), activity] } };
+      const pending = { ...base.pending, [id]: [...(base.pending[id] ?? []), activity] };
+      const path = activity.ok && WRITE_TOOLS.has(activity.tool) ? PATH_ARG.exec(activity.args)?.[1] : undefined;
+      const files =
+        path && !base.files.some((f) => f.path === path) ? [...base.files, { path, agent: id }] : base.files;
+      return { ...base, pending, files };
     }
     case "POLICY_BLOCKED": {
       const id = event.agent_id ?? "";

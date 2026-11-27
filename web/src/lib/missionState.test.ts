@@ -112,3 +112,12 @@ describe("errors", () => {
     expect(elapsedMs(view)).toBe(1000);
   });
 });
+
+describe("workspace files", () => {
+  it("lists files the team wrote, once each, in first-write order", async () => {
+    const appbench = (await import("./__fixtures__/mission-appbench.json")).default as unknown as Recording;
+    const view = viewAt(appbench.events);
+    expect(view.files.map((f) => f.path)).toEqual(["app.py", "test_app.py"]);
+    expect(viewAt(recordings.redTree!.events).files).toEqual([]);
+  });
+});

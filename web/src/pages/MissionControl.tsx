@@ -197,6 +197,20 @@ export function MissionControl({ missionId }: { missionId: string }) {
               );
             })}
           </div>
+          {view.files.length > 0 && (
+            <div style={{ padding: "0 16px 14px" }}>
+              <div className="muted" style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>
+                Workspace ({view.files.length} file{view.files.length === 1 ? "" : "s"})
+              </div>
+              <div className="tool-list">
+                {view.files.map((f) => (
+                  <span key={f.path} className="tool" title={`written by ${names[f.agent] ?? f.agent}`}>
+                    📄 {f.path}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
           <Scrubber
             position={position}
             total={total}

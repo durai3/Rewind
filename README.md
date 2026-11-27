@@ -42,7 +42,7 @@ platform core that the REWIND UI is built on:
 | `security.red` | ready, attacks Acme Corp (13 weaknesses with canary flags) | COMMAND | SCOUT, BREACHER, BLENDER, MUTATOR, AUDITOR |
 | `security.blue` | ready, hardens Acme Corp; graded by exploit replay × regression suite | SENTINEL | TRIAGE, PATCHER, WARDEN, HUNTER, VERIFIER |
 | `finance.desk` | ready | CIO | MACRO, FUNDAMENTAL, QUANT, RISK, COMPLIANCE |
-| `software.studio` | ready | ARCHITECT | PM, BACKEND, FRONTEND, QA, REVIEWER |
+| `software.studio` | ready, builds AppBench apps (12 FastAPI apps, hidden acceptance tests, live preview) | ARCHITECT | PM, BACKEND, FRONTEND, QA, REVIEWER |
 
 ### The REWIND app
 
@@ -304,7 +304,7 @@ entrypoint rewrites the image's copy of each profile to `OLLAMA_BASE_URL`
 | `analyze` | Statistics, four 300-DPI figures, booktabs tables, Markdown report | `--db`, `--out reports/`, `--sweep-id` |
 | `dashboard` | Serve the REWIND app (`/`), the Flight Recorder (`/recorder`) and the v2 mission API | `--host`, `--port`, `--db`, `--read-only`, `--allow-cloud` |
 | `teams` | List mission teams and their persona cards | `--teams-dir` |
-| `mission` | Run one mission with a live hop-by-hop feed and a scorecard | `--team`, `--topology`, `--provider`, `--model`, `--skill-mode`, `--json-out`, `--no-record` |
+| `mission` | Run one mission with a live hop-by-hop feed and a scorecard | `--team`, `--topology`, `--provider`, `--model`, `--scenario` (AppBench app), `--seed` (Acme), `--skill-mode`, `--json-out`, `--no-record` |
 
 `deterministic` routing is applied only to the topologies that support it (star, tree). Failed
 runs are recorded with their error, not fatal. `batch` checks Ollama (`/api/tags`) before

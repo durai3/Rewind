@@ -747,4 +747,18 @@ What it is: the open-source (MIT) Software Agent SDK behind OpenHands. It has co
 
 **Deferred:** a containerised Acme (Docker) and third-party targets (Juice Shop, crAPI) remain §7.1 target-tier items; the Agent Contagion experiment (§7.6) is Phase 7.
 
-**Next: Phase 4 (Software Studio: full-stack builds, live preview, AppBench hidden tests).**
+### Phase 4: Software Studio (done, 27 Nov 2026)
+
+| Plan item (§9) | Shipped as |
+|---|---|
+| AppBench (~20 specs, 3 tiers, hidden tests) | 12 FastAPI apps, four per tier: CRUD (todo, URL shortener, unit converter, guestbook); business rules (expenses, inventory, room booking, bank ledger); security properties (owner-only notes, per-key rate limits, password policy, XSS-safe Markdown). 75 hidden tests in total, each suite proven passable by a reference solution |
+| Build Live | `AppBenchSandbox` tools: read_spec, file tools, run_static_audit, run_tests, try_requests (a fresh `create_app()` per call in the hardened subprocess). Mission Control lists the workspace files as the team writes them |
+| Live preview | Grading replays each app's preview requests against the team's build. HTML pages render in the Report Card inside a fully sandboxed iframe (no scripts, no same-origin) |
+| Scoring (§9.3) | 0.8 × hidden pass rate + 0.1 × clean static audit + 0.1 × own tests; goal = every hidden test passing with a clean audit |
+| Report Card | Hidden acceptance tests (per test, with failure messages), live preview, code viewer with static audit findings |
+
+**Grader integrity:** the hidden suite runs with `--noconftest`, so a team-written `conftest.py` cannot fake results. A build whose app code imports pytest internals, or contains code-execution sinks, is not run at all. The hidden file's name is reserved, and the grader writes it only at grading time and deletes it after.
+
+**Deferred:** Playwright end-to-end tests (contract tests use FastAPI's TestClient); the Fix-It mode (SWE-bench subset); the OpenHands adapter seat; React front ends (apps are FastAPI, with HTML pages where the spec asks).
+
+**Next: Phase 5 (Finance: live US-equity desk on a paper broker, Crisis Replay).**
