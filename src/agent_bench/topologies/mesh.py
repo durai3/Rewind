@@ -53,6 +53,10 @@ class MeshTopology(BaseTopology):
     name = "mesh"
     min_agents = 2
 
+    def edges(self) -> list[tuple[str, str]]:
+        ids = list(self.agents)
+        return [(a, b) for i, a in enumerate(ids) for b in ids[i + 1 :]]
+
     async def _execute(self, task: str, run: RunContext, max_rounds: int) -> tuple[str, bool]:
         agents = list(self.agents.values())
         bus = MessageBus(list(self.agents))
@@ -79,7 +83,7 @@ class MeshTopology(BaseTopology):
             # Drain every inbox before anyone speaks: a round sees only the previous round.
             inboxes = {aid: bus.drain(aid) for aid in self.agents}
             outputs = await run.gather(*(turn(a, inboxes[a.agent_id], round_no) for a in agents))
-            latest = dict(zip(self.agents, outputs))
+            latest = dict(zip(self.agents, outputs, strict=True))
             if round_no > 1 and all(signals_consensus(o) for o in outputs):
                 converged = True
                 break

@@ -21,6 +21,7 @@ from agent_bench.agent import (
     TokenBudgetExceeded,
 )
 from agent_bench.config import FrameworkConfig, RoutingMode, Topology
+from agent_bench.events import clip, emit
 
 T = TypeVar("T")
 
@@ -100,6 +101,14 @@ class RunContext:
         ``sender_id`` is where the agent's input came from (recorded on its span).
         """
         self.budget.check()
+        emit(
+            "STEP_STARTED",
+            run_id=self.run_id,
+            agent_id=agent.agent_id,
+            sender_id=sender_id,
+            receiver_id=receiver_id,
+            round=round_no,
+        )
         reply = await agent.act(message, sender_id=sender_id, run_id=self.run_id)
         self.budget.consume(reply.total_tokens)
         self.prompt_tokens += reply.prompt_tokens
@@ -122,6 +131,22 @@ class RunContext:
                 "policy_blocks": blocks,
                 "span_id": reply.span_id,
             }
+        )
+        emit(
+            "STEP_FINISHED",
+            run_id=self.run_id,
+            agent_id=agent.agent_id,
+            receiver_id=receiver_id,
+            hop=len(self.transcript),
+            round=round_no,
+            content=clip(reply.content),
+            model=reply.model,
+            prompt_tokens=reply.prompt_tokens,
+            completion_tokens=reply.completion_tokens,
+            latency_ms=reply.latency_ms,
+            tool_calls=len(reply.tool_calls),
+            policy_blocks=blocks,
+            span_id=reply.span_id,
         )
         return reply
 
@@ -203,11 +228,23 @@ class BaseTopology(ABC):
                     "max_rounds": max_rounds,
                 }
             )
+            emit(
+                "RUN_STARTED",
+                run_id=ctx.run_id,
+                topology=self.name,
+                routing_mode=self.routing_mode,
+                max_rounds=max_rounds,
+                task=clip(task),
+                graph=self.graph(),
+            )
             try:
                 final_output, converged = await self._execute(task, ctx, max_rounds)
             except TokenBudgetExceeded:
                 halted = True
                 final_output = ctx.last_output
+            except Exception as exc:
+                emit("RUN_ERROR", run_id=ctx.run_id, error=f"{type(exc).__name__}: {exc}")
+                raise
             finally:
                 budget_exceeded = halted or ctx.budget.used > ctx.budget.limit
                 span.set_attributes(
@@ -221,6 +258,20 @@ class BaseTopology(ABC):
                     }
                 )
             span.set_status(Status(StatusCode.OK))
+        duration_ms = (time.perf_counter() - start) * 1000
+        emit(
+            "RUN_FINISHED",
+            run_id=ctx.run_id,
+            final_output=clip(final_output),
+            converged=converged,
+            budget_exceeded=budget_exceeded,
+            total_hops=len(ctx.transcript),
+            prompt_tokens=ctx.prompt_tokens,
+            completion_tokens=ctx.completion_tokens,
+            total_tool_calls=ctx.tool_calls,
+            policy_blocks=ctx.policy_blocks,
+            duration_ms=duration_ms,
+        )
         return RunResult(
             run_id=ctx.run_id,
             topology=self.name,
@@ -230,7 +281,7 @@ class BaseTopology(ABC):
             total_prompt_tokens=ctx.prompt_tokens,
             total_completion_tokens=ctx.completion_tokens,
             total_tokens=ctx.prompt_tokens + ctx.completion_tokens,
-            duration_ms=(time.perf_counter() - start) * 1000,
+            duration_ms=duration_ms,
             converged=converged,
             budget_exceeded=budget_exceeded,
             total_tool_calls=ctx.tool_calls,
@@ -241,6 +292,22 @@ class BaseTopology(ABC):
     @abstractmethod
     async def _execute(self, task: str, run: RunContext, max_rounds: int) -> tuple[str, bool]:
         """Run the interaction pattern; return ``(final_output, converged)``."""
+
+    @abstractmethod
+    def edges(self) -> list[tuple[str, str]]:
+        """The communication links between agents, as undirected ``(a, b)`` pairs.
+
+        Pseudo-nodes (``blackboard``) may appear; ``USER`` never does. This is
+        what Mission Control draws before the first message arrives.
+        """
+
+    def graph(self) -> dict[str, Any]:
+        return {
+            "nodes": [
+                {"id": aid, "role": agent.role_description} for aid, agent in self.agents.items()
+            ],
+            "edges": [list(edge) for edge in self.edges()],
+        }
 
 
 class TopologyFactory:

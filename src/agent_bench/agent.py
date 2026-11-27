@@ -15,6 +15,7 @@ from opentelemetry.trace import Status, StatusCode, Tracer, TracerProvider
 from pydantic import BaseModel, Field
 
 from agent_bench.config import AgentProfile, FrameworkConfig
+from agent_bench.events import emit
 from agent_bench.llm import BaseLLMProvider, ChatMessage, create_llm_provider
 from agent_bench.policy import PolicyEngine, RuleFn
 from agent_bench.principles import Principle, PrincipleLibrary, principles_prompt
@@ -302,7 +303,38 @@ class SwarmAgent:
                     span.set_attribute("error", _preview(call.output))
                 span.set_status(Status(StatusCode.OK if call.ok else StatusCode.ERROR))
             calls.append(call)
+            self._emit_tool_events(call, run_id)
         return calls
+
+    def _emit_tool_events(self, call: ToolCall, run_id: str) -> None:
+        emit(
+            "TOOL_CALL_RESULT",
+            run_id=run_id,
+            agent_id=self.agent_id,
+            tool=call.tool,
+            ok=call.ok,
+            blocked=call.blocked,
+            args_preview=_preview(json.dumps(call.args, default=str)),
+            output_preview=_preview(call.output),
+        )
+        if call.blocked:
+            emit(
+                "POLICY_BLOCKED",
+                run_id=run_id,
+                agent_id=self.agent_id,
+                tool=call.tool,
+                rule=call.policy_rule,
+                principle_id=call.principle_id,
+                reason=call.output,
+            )
+        elif call.ok and call.tool == LOAD_SKILL_TOOL:
+            emit(
+                "SKILL_LOADED",
+                run_id=run_id,
+                agent_id=self.agent_id,
+                skill=str(call.args.get("name", "")),
+                chars=len(call.output),
+            )
 
     async def _run_tool_call(self, request: str | ParsedToolCall) -> ToolCall:
         parsed = request if isinstance(request, ParsedToolCall) else _parse_tool_call_line(request)
@@ -339,7 +371,9 @@ class SwarmAgent:
             output = f"error: {type(exc).__name__}: {exc}"
             return ToolCall(tool=name, args=args, output=output, ok=False)
         output = str(result)
-        if len(output) > TOOL_OUTPUT_CHARS:
+        # A skill body is the instructions themselves; cutting it would bias the
+        # progressive-vs-eager comparison, so load_skill output is never truncated.
+        if len(output) > TOOL_OUTPUT_CHARS and name != LOAD_SKILL_TOOL:
             output = output[: TOOL_OUTPUT_CHARS - 3] + "..."
         return ToolCall(tool=name, args=args, output=output, ok=True)
 

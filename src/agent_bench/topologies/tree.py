@@ -41,6 +41,9 @@ class HierarchicalTopology(BaseTopology):
     def _build_children(self, agent_ids: list[str]) -> dict[str, list[str]]:
         """Map every agent id to its ordered child ids (``[]`` for leaves)."""
 
+    def edges(self) -> list[tuple[str, str]]:
+        return [(parent, child) for parent, kids in self.children.items() for child in kids]
+
     async def _execute(self, task: str, run: RunContext, max_rounds: int) -> tuple[str, bool]:
         return await self._solve(run, self.agents[self.root_id], task, None, USER), True
 
@@ -60,7 +63,7 @@ class HierarchicalTopology(BaseTopology):
             reports = await run.gather(
                 *(self._solve(run, self.agents[c], task, None, node.agent_id) for c in child_ids)
             )
-            return format_reports(zip(child_ids, reports))
+            return format_reports(zip(child_ids, reports, strict=True))
 
         async def delegate(child_id: str) -> str:
             child = self.agents[child_id]
@@ -73,8 +76,9 @@ class HierarchicalTopology(BaseTopology):
             return await self._solve(run, child, task, instructions.content, node.agent_id)
 
         reports = await run.gather(*(delegate(c) for c in child_ids))
+        team_reports = format_reports(zip(child_ids, reports, strict=True))
         prompt = (
-            f"{context}\n\nReports from your team:\n\n{format_reports(zip(child_ids, reports))}"
+            f"{context}\n\nReports from your team:\n\n{team_reports}"
             "\n\nCombine these reports into one answer."
         )
         reply = await run.act(node, prompt, sender_id=",".join(child_ids), receiver_id=upstream)

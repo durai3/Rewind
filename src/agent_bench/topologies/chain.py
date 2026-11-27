@@ -11,6 +11,10 @@ class ChainTopology(BaseTopology):
 
     name = "chain"
 
+    def edges(self) -> list[tuple[str, str]]:
+        ids = list(self.agents)
+        return list(zip(ids, ids[1:], strict=False))
+
     async def _execute(self, task: str, run: RunContext, max_rounds: int) -> tuple[str, bool]:
         agents = list(self.agents.values())
         output, upstream = "", USER

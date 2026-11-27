@@ -27,6 +27,12 @@ class DebateTopology(BaseTopology):
     name = "debate"
     min_agents = 3
 
+    def edges(self) -> list[tuple[str, str]]:
+        judge, *debaters = self.agents
+        return [(judge, d) for d in debaters] + [
+            (a, b) for i, a in enumerate(debaters) for b in debaters[i + 1 :]
+        ]
+
     async def _execute(self, task: str, run: RunContext, max_rounds: int) -> tuple[str, bool]:
         judge, *debaters = self.agents.values()
         positions: dict[str, str] = {}
@@ -51,7 +57,7 @@ class DebateTopology(BaseTopology):
 
         for round_no in range(1, max_rounds + 1):
             outputs = await run.gather(*(argue(d, round_no) for d in debaters))
-            positions = {d.agent_id: out for d, out in zip(debaters, outputs)}
+            positions = {d.agent_id: out for d, out in zip(debaters, outputs, strict=True)}
             closing = (
                 "This is the final round: declare the winning answer and why."
                 if round_no == max_rounds

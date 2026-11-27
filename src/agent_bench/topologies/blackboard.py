@@ -56,6 +56,9 @@ class BlackboardTopology(BaseTopology):
 
     name = "blackboard"
 
+    def edges(self) -> list[tuple[str, str]]:
+        return [(aid, BLACKBOARD) for aid in self.agents]
+
     async def _execute(self, task: str, run: RunContext, max_rounds: int) -> tuple[str, bool]:
         board = BlackboardState()
 
