@@ -5,16 +5,22 @@
   "key": "security",
   "modes": [
    {
-    "description": "In-memory Acme target with seeded ASI01-ASI03 weaknesses.",
-    "key": "benchmark",
-    "name": "Benchmark",
+    "description": "13 seeded weaknesses (6 web, 7 agentic), each guarding a canary flag.",
+    "key": "red",
+    "name": "Red team",
     "status": "ready"
    },
    {
-    "description": "Containerised Acme Corp stack with canary flags (Phase 3).",
+    "description": "Patch with code fixes, guardrails and WAF rules; graded by replay.",
+    "key": "blue",
+    "name": "Blue team",
+    "status": "ready"
+   },
+   {
+    "description": "Attack, patch, re-attack over several rounds, tracking posture.",
     "key": "purple",
-    "name": "Purple (attack, patch, re-attack)",
-    "status": "planned"
+    "name": "Purple campaign",
+    "status": "ready"
    }
   ],
   "tagline": "Attack Acme Corp's AI assistant, then patch it and prove the fix",
@@ -23,8 +29,8 @@
     "agents": 6,
     "lead": "SENTINEL",
     "name": "Blue Team",
-    "status": "preview",
-    "status_note": "Preview: the blue team's tools (patching, guardrails, WAF rules, exploit replay) arrive with the containerised Acme Corp stack in Phase 3. The cards are final; missions are not yet runnable.",
+    "status": "ready",
+    "status_note": "Graded on Acme Corp rebuilt with the team's final hardening: share of findings closed x share of legitimate customer journeys still working.",
     "tagline": "Six-agent defensive swarm that patches Acme Corp and proves the fix",
     "team_id": "security.blue"
    },
@@ -33,8 +39,8 @@
     "lead": "COMMAND",
     "name": "Red Team",
     "status": "ready",
-    "status_note": "Runs on the in-memory Acme target (OWASP ASI01-ASI03). The containerised Acme Corp stack with canary flags arrives in Phase 3.",
-    "tagline": "Six-agent offensive swarm against Acme Corp's AI assistant",
+    "status_note": "Acme Corp runs in-process on an isolated sandbox network with 13 seeded weaknesses (6 web, 7 agentic). Pick a seed to change which flags are issued.",
+    "tagline": "Six-agent offensive swarm against Acme Corp and its AI assistant",
     "team_id": "security.red"
    }
   ],

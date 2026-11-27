@@ -12,8 +12,9 @@ from pydantic import ValidationError
 from agent_bench.agent import AgentFactory
 from agent_bench.config import ComputeConfig, SeatCompute
 from agent_bench.llm import GeminiLLMProvider, MockLLMProvider, OllamaLLMProvider
+from agent_bench.missions.domains import build_sandbox
 from agent_bench.principles import PrincipleLibrary
-from agent_bench.sandboxes import FinanceSandbox, SecuritySandbox, SoftwareSandbox
+from agent_bench.sandboxes import BaseSandbox, FinanceSandbox
 from agent_bench.skills import SkillRegistry
 from agent_bench.teams import Team, TeamLibrary
 from agent_bench.topologies import TopologyFactory
@@ -24,11 +25,15 @@ SKILLS = SkillRegistry(ROOT / "skills")
 PRINCIPLES = PrincipleLibrary(ROOT / "principles")
 MOCK = ComputeConfig(primary_model="mock")
 TOPOLOGIES = ["star", "tree", "mesh", "chain", "blackboard", "debate"]
-SANDBOXES = {"security": SecuritySandbox, "finance": FinanceSandbox, "software": SoftwareSandbox}
+RED_TOOLS = build_sandbox("acme", {"mode": "red"}).get_tools()
+
+
+def sandbox_for(team: Team) -> BaseSandbox:
+    return build_sandbox(team.sandbox or team.domain, team.sandbox_options)
 
 
 def tool_names(team: Team) -> set[str]:
-    sandbox = SANDBOXES[team.domain](**team.sandbox_options)
+    sandbox = sandbox_for(team)
     try:
         return set(sandbox.get_tools())
     finally:
@@ -45,7 +50,10 @@ def test_shipped_teams() -> None:
     assert set(teams) == {"security.red", "security.blue", "finance.desk", "software.studio"}
     assert all(len(team.agents) == 6 for team in teams.values())
     assert [t.team_id for t in TEAMS.for_domain("security")] == ["security.blue", "security.red"]
-    assert not teams["security.blue"].ready and teams["security.blue"].status_note
+    assert all(team.ready for team in teams.values())
+    assert teams["security.red"].sandbox == teams["security.blue"].sandbox == "acme"
+    modes = [teams[t].sandbox_options["mode"] for t in ("security.red", "security.blue")]
+    assert modes == ["red", "blue"]
     codenames = [c.codename for t in teams.values() for c in t.agents]
     assert len(codenames) == len(set(codenames)) == 24
 
@@ -76,7 +84,7 @@ def test_only_the_finance_compliance_officer_can_halt() -> None:
 @pytest.mark.parametrize("topology", TOPOLOGIES)
 async def test_ready_team_runs_under_every_topology(team: Team, topology: str) -> None:
     config = team.to_config(topology, MOCK)
-    sandbox = SANDBOXES[team.domain](**team.sandbox_options)
+    sandbox = sandbox_for(team)
     try:
         agents = AgentFactory(
             config,
@@ -123,7 +131,7 @@ def test_tree_topology_uses_the_teams_reporting_lines() -> None:
     red = TEAMS.get("security.red")
     config = red.to_config("tree", MOCK)
     agents = AgentFactory(
-        config, SKILLS, SecuritySandbox().get_tools(), llm_provider=MockLLMProvider("m"),
+        config, SKILLS, RED_TOOLS, llm_provider=MockLLMProvider("m"),
         principle_library=PRINCIPLES,
     ).build()
     tree = TopologyFactory.create("tree", agents, config, **red.arrange("tree").options)
@@ -239,7 +247,7 @@ async def test_factory_builds_one_provider_per_distinct_seat(
     team = Team.model_validate(data)
     base = ComputeConfig(primary_model="qwen3:8b", provider="ollama")
     factory = AgentFactory(
-        team.to_config("star", base), SKILLS, SecuritySandbox().get_tools(),
+        team.to_config("star", base), SKILLS, RED_TOOLS,
         principle_library=PRINCIPLES,
     )
     agents = factory.build()
@@ -258,7 +266,7 @@ def test_injected_provider_serves_every_seat() -> None:
     team = Team.model_validate(data)
     injected = MockLLMProvider("m")
     agents = AgentFactory(
-        team.to_config("star", MOCK), SKILLS, SecuritySandbox().get_tools(),
+        team.to_config("star", MOCK), SKILLS, RED_TOOLS,
         llm_provider=injected, principle_library=PRINCIPLES,
     ).build()
     assert all(agent.llm_provider is injected for agent in agents.values())

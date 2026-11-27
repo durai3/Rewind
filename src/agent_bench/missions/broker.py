@@ -15,7 +15,7 @@ from collections import OrderedDict
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Any, Literal
 
 from agent_bench.events import EventEmitter, RunEvent
 from agent_bench.missions.runner import MissionRunner, MissionScorecard, MissionSpec
@@ -28,6 +28,7 @@ MAX_EVENTS_PER_MISSION = 20_000
 class MissionRecord:
     mission_id: str
     spec: MissionSpec
+    sandbox_overrides: dict[str, Any] | None = None
     state: MissionState = "queued"
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     events: list[RunEvent] = field(default_factory=list)
@@ -74,10 +75,14 @@ class MissionBroker:
         self._missions: OrderedDict[str, MissionRecord] = OrderedDict()
         self._slots = asyncio.Semaphore(max_concurrent)
 
-    def submit(self, spec: MissionSpec) -> MissionRecord:
+    def submit(
+        self, spec: MissionSpec, *, sandbox_overrides: dict[str, Any] | None = None
+    ) -> MissionRecord:
         """Validate ``spec`` now (MissionError on a bad one) and start it in the background."""
         self.runner.team_for(spec)
-        record = MissionRecord(mission_id=uuid.uuid4().hex, spec=spec)
+        record = MissionRecord(
+            mission_id=uuid.uuid4().hex, spec=spec, sandbox_overrides=sandbox_overrides
+        )
         self._missions[record.mission_id] = record
         self._evict()
         record.task = asyncio.create_task(self._run(record), name=f"mission-{record.mission_id}")
@@ -92,6 +97,7 @@ class MissionBroker:
                     record.spec,
                     mission_id=record.mission_id,
                     emitter=EventEmitter(record.append),
+                    sandbox_overrides=record.sandbox_overrides,
                 )
             except asyncio.CancelledError:
                 record.error, record.state = "cancelled", "error"

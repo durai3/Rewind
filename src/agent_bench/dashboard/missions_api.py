@@ -9,6 +9,9 @@ Mission Setup and Mission Control screens.
     GET  /api/v2/missions                 recent missions
     GET  /api/v2/missions/{id}            state and scorecard
     GET  /api/v2/missions/{id}/events     live event stream (text/event-stream)
+    POST /api/v2/campaigns                start a purple campaign (202), unless read-only
+    GET  /api/v2/campaigns                recent campaigns
+    GET  /api/v2/campaigns/{id}           rounds so far, posture, weakness catalogue
 
 The event stream honours ``Last-Event-ID`` (or ``?after=``), so a viewer that
 reconnects resumes where it left off; the final ``END`` event carries the
@@ -42,8 +45,10 @@ from agent_bench.missions import (
     MissionSpec,
 )
 from agent_bench.missions.domains import TOPOLOGY_GUIDE
+from agent_bench.missions.purple import CampaignRecord, PurpleCampaigns, PurpleSpec
 from agent_bench.principles import Principle, PrincipleLibrary
 from agent_bench.runner.resilient_batch import check_ollama
+from agent_bench.sandboxes.acme.catalog import WEAKNESSES
 from agent_bench.skills import SkillRegistry
 from agent_bench.teams import Team, TeamLibrary, team_graph
 from agent_bench.topologies import TopologyFactory
@@ -127,9 +132,21 @@ def _sse(event_type: str, data: str, event_id: int | None = None) -> str:
     return f"{head}event: {event_type}\ndata: {data}\n\n"
 
 
+def campaign_view(record: CampaignRecord) -> dict[str, Any]:
+    active = set(record.active_weaknesses)
+    return record.model_dump(mode="json") | {
+        "catalog": [
+            w.model_dump(include={"id", "title", "owasp", "severity", "surface"})
+            for w in WEAKNESSES
+            if w.id in active
+        ]
+    }
+
+
 def build_mission_router(
     broker: MissionBroker,
     *,
+    campaigns: PurpleCampaigns | None = None,
     teams: TeamLibrary,
     skills: SkillRegistry,
     principles: PrincipleLibrary,
@@ -138,6 +155,7 @@ def build_mission_router(
 ) -> APIRouter:
     router = APIRouter(prefix="/api/v2", tags=["missions"])
     gemini_cache: dict[str, Any] = {}
+    purple = campaigns or PurpleCampaigns(broker)
 
     @router.get("/domains")
     def domains() -> list[dict[str, Any]]:
@@ -228,6 +246,46 @@ def build_mission_router(
     @router.get("/missions")
     def missions() -> list[dict[str, Any]]:
         return [record.summary() for record in broker.list()]
+
+    @router.post("/campaigns", status_code=202)
+    async def start_campaign(spec: PurpleSpec) -> dict[str, Any]:
+        if read_only:
+            raise HTTPException(status_code=403, detail="dashboard is running read-only")
+        if is_paid(spec.provider) and not allow_cloud:
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    f"provider '{spec.provider}' is paid; start the dashboard with --allow-cloud"
+                ),
+            )
+        try:
+            record = purple.submit(spec)
+        except MissionError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from None
+        return {"campaign_id": record.campaign_id, "state": record.state}
+
+    @router.get("/campaigns")
+    def list_campaigns() -> list[dict[str, Any]]:
+        return [
+            {
+                "campaign_id": c.campaign_id,
+                "state": c.state,
+                "created_at": c.created_at.isoformat(),
+                "spec": c.spec.model_dump(),
+                "rounds": len(c.rounds),
+                "exploitable_final": (
+                    None if c.exploitable_final is None else len(c.exploitable_final)
+                ),
+            }
+            for c in purple.list()
+        ]
+
+    @router.get("/campaigns/{campaign_id}")
+    def campaign(campaign_id: str) -> dict[str, Any]:
+        try:
+            return campaign_view(purple.get(campaign_id))
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc.args[0])) from None
 
     def _record(mission_id: str) -> MissionRecord:
         try:

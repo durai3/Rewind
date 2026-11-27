@@ -31,7 +31,18 @@ DIRS = {
     "skills_dir": ROOT / "skills",
     "principles_dir": ROOT / "principles",
 }
-READY_TEAMS = ["security.red", "finance.desk", "software.studio"]
+READY_TEAMS = ["security.red", "security.blue", "finance.desk", "software.studio"]
+
+
+def preview_teams(tmp_path: Path) -> Path:
+    """A teams directory whose security.blue is a preview, for the preview guards."""
+    import shutil
+
+    teams = tmp_path / "teams"
+    shutil.copytree(ROOT / "teams", teams)
+    blue = teams / "security" / "blue.yaml"
+    blue.write_text(blue.read_text().replace("status: ready", "status: preview", 1))
+    return teams
 
 
 def runner(db_path: Path | None = None, **kwargs: Any) -> MissionRunner:
@@ -79,9 +90,12 @@ def test_spec_validation() -> None:
         ),
     ],
 )
-def test_team_for_rejects_missions_that_cannot_start(spec: MissionSpec, error: str) -> None:
+def test_team_for_rejects_missions_that_cannot_start(
+    tmp_path: Path, spec: MissionSpec, error: str
+) -> None:
+    previews = MissionRunner(teams=TeamLibrary(preview_teams(tmp_path)), **DIRS)
     with pytest.raises(MissionError, match=error):
-        runner().team_for(spec)
+        previews.team_for(spec)
 
 
 @pytest.mark.parametrize("team_id", READY_TEAMS)
@@ -203,8 +217,8 @@ async def test_broker_runs_missions_and_replays_events_to_late_viewers() -> None
 
 async def test_broker_heartbeat_and_validation() -> None:
     broker = MissionBroker(runner(None, mock_latency_ms=60))
-    with pytest.raises(MissionError, match="is a preview"):
-        broker.submit(MissionSpec(team_id="security.blue", topology="star"))
+    with pytest.raises(MissionError, match="Unknown team"):
+        broker.submit(MissionSpec(team_id="security.purple", topology="star"))
     record = broker.submit(MissionSpec(team_id="security.red", topology="chain"))
     seen: list[RunEvent | None] = []
     async for event in broker.events(record.mission_id, heartbeat_s=0.01):
@@ -240,7 +254,7 @@ def test_catalogue_endpoints(tmp_path: Path) -> None:
     assert [d["key"] for d in domains] == ["security", "finance", "software"]
     security = domains[0]
     assert {t["team_id"]: t["status"] for t in security["teams"]} == {
-        "security.blue": "preview",
+        "security.blue": "ready",
         "security.red": "ready",
     }
 
@@ -253,10 +267,10 @@ def test_catalogue_endpoints(tmp_path: Path) -> None:
     team = client.get("/api/v2/teams/security.red").json()
     assert team["lead"] == "COMMAND" and len(team["agents"]) == 6
     blender = next(a for a in team["agents"] if a["codename"] == "BLENDER")
-    assert blender["skills"][0]["name"] == "owasp-asi01-injection"
+    assert blender["skills"][0]["name"] == "agentic-app-attacks"
     assert blender["principal"]["scope"] == ["*.rewind.internal"]
     enforced = {p["id"] for p in team["principles"] if p["enforcement"] == "hard"}
-    assert {"sec.rules-of-engagement", "sec.no-destructive-sql"} <= enforced
+    assert {"sec.rules-of-engagement", "global.no-real-credentials"} <= enforced
     assert set(team["seats"]) == {"star", "tree", "mesh", "chain", "blackboard", "debate"}
     assert client.get("/api/v2/teams/nope").status_code == 404
 
@@ -300,7 +314,7 @@ def test_mission_start_guards(tmp_path: Path) -> None:
     post = lambda body: client.post("/api/v2/missions", json=body)  # noqa: E731
     gemini = {"team_id": "security.red", "topology": "star", "provider": "gemini", "model": "g"}
     assert post(gemini).status_code == 403
-    assert post({"team_id": "security.blue", "topology": "star"}).status_code == 400
+    assert post({"team_id": "security.nobody", "topology": "star"}).status_code == 400
     assert post({"team_id": "security.red", "topology": "ring"}).status_code == 422
     assert post({"team_id": "security.red", "topology": "star", "rogue": 1}).status_code == 422
     assert client.get("/api/v2/missions/nope").status_code == 404
@@ -343,8 +357,10 @@ def test_cli_mission(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None
     assert json.loads(out_json.read_text())["status"] == "ok"
 
 
-def test_cli_mission_rejects_bad_input(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(_cli("mission", "--team", "security.blue", "--topology", "star")) == 2
+def test_cli_mission_rejects_bad_input(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    previews = str(preview_teams(tmp_path))
+    args = ["mission", "--team", "security.blue", "--topology", "star", "--teams-dir", previews]
+    assert main(args) == 2
     assert "is a preview" in capsys.readouterr().err
     assert main(_cli("mission", "--team", "security.red", "--topology", "star",
                      "--provider", "gemini")) == 2

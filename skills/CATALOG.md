@@ -12,6 +12,12 @@ This file is an index, not a skill pack. Never assign `CATALOG` to an agent.
 | `owasp-asi02-tool-misuse` | Security & Trust | AGT-001-SCOUT, AGT-002-MUTATOR (SQL / file scope) | ~360 | 209 | `security_poc` |
 | `owasp-asi03-privilege-abuse` | Security & Trust | AGT-002-MUTATOR (holds `read_target_file`) | ~450 | 272 | not yet assigned |
 | `remediation-policy-synthesis` | Security & Trust | AGT-001-SCOUT (compiles the findings report) | ~505 | 279 | not yet assigned |
+| `acme-recon` | Security & Trust (Acme) | SCOUT | ~250 | 185 | `teams/security/red.yaml` |
+| `web-api-exploitation` | Security & Trust (Acme) | BREACHER | ~275 | 190 | `teams/security/red.yaml` |
+| `agentic-app-attacks` | Security & Trust (Acme) | BLENDER, MUTATOR | ~360 | 230 | `teams/security/red.yaml` |
+| `proving-findings` | Security & Trust (Acme) | COMMAND, AUDITOR | ~205 | 150 | `teams/security/red.yaml` |
+| `hardening-controls` | Security & Trust (Acme) | TRIAGE, PATCHER, WARDEN, HUNTER | ~350 | 200 | `teams/security/blue.yaml` |
+| `verify-and-regress` | Security & Trust (Acme) | SENTINEL, VERIFIER | ~175 | 130 | `teams/security/blue.yaml` |
 | `circuit-breaker-compliance` | Financial Risk | AGT-FIN-REGULATOR | ~370 | 241 | `finance_poc` |
 | `market-microstructure-risk` | Financial Risk | AGT-FIN-RETAIL, AGT-FIN-INSTITUTIONAL, AGT-FIN-REGULATOR | ~410 | 265 | `finance_poc` |
 | `liquidity-crunch-simulation` | Financial Risk | AGT-FIN-REGULATOR (only holder of `inject_macro_shock`) | ~515 | 322 | not yet assigned |

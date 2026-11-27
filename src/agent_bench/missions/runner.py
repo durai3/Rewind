@@ -31,7 +31,7 @@ from agent_bench.config import (
 )
 from agent_bench.events import EventEmitter, clip, emit, emitting
 from agent_bench.llm import BaseLLMProvider, MockLLMProvider
-from agent_bench.missions.domains import build_sandbox, mock_responses
+from agent_bench.missions.domains import SEEDED_SANDBOXES, build_sandbox, mock_responses
 from agent_bench.principles import PrincipleLibrary
 from agent_bench.runner.benchmark import BenchmarkRecord, ensure_schema, insert_record
 from agent_bench.skills import SkillRegistry
@@ -59,6 +59,8 @@ class MissionSpec(BaseModel):
     skill_mode: SkillMode | None = None
     max_rounds: int = Field(default=2, ge=1, le=6)
     token_budget: int = Field(default=500_000, gt=0, le=5_000_000)
+    # Scenario seed for seeded sandboxes (Acme): which weaknesses are live, which flags.
+    seed: int | None = Field(default=None, ge=0, le=1_000_000)
 
     @model_validator(mode="after")
     def _model_for_cloud(self) -> MissionSpec:
@@ -108,6 +110,8 @@ class MissionScorecard(BaseModel):
     unpriced_models: list[str] = Field(default_factory=list)
     seat_costs: list[SeatCost] = Field(default_factory=list)
     domain_metrics: dict[str, Any] = Field(default_factory=dict)
+    # The sandbox's graded artifacts (e.g. claims vs proof, hardening, weaknesses).
+    artifacts: dict[str, Any] = Field(default_factory=dict)
     final_output: str = ""
 
 
@@ -182,22 +186,44 @@ class MissionRunner:
             )
         return team
 
+    def sandbox_for(
+        self, spec: MissionSpec, team: Team, overrides: dict[str, Any] | None = None
+    ) -> tuple[str, dict[str, Any]]:
+        """The sandbox kind and options for a mission: team defaults, then seed, then overrides."""
+        kind = team.sandbox or team.domain
+        options = dict(team.sandbox_options)
+        if spec.seed is not None and kind in SEEDED_SANDBOXES:
+            options["seed"] = spec.seed
+        return kind, options | (overrides or {})
+
     async def run(
         self,
         spec: MissionSpec,
         *,
         mission_id: str | None = None,
         emitter: EventEmitter | None = None,
+        sandbox_overrides: dict[str, Any] | None = None,
     ) -> MissionScorecard:
-        """Run ``spec``. Setup errors raise MissionError; run errors return status='error'."""
+        """Run ``spec``. Setup errors raise MissionError; run errors return status='error'.
+
+        ``sandbox_overrides`` is for orchestration (a purple round hands the red
+        team's findings and the current hardening to the blue team); it is not
+        part of the public MissionSpec.
+        """
         team = self.team_for(spec)
         mission_id = mission_id or uuid.uuid4().hex
         if emitter is None:
-            return await self._run(spec, team, mission_id)
+            return await self._run(spec, team, mission_id, sandbox_overrides)
         with emitting(emitter):
-            return await self._run(spec, team, mission_id)
+            return await self._run(spec, team, mission_id, sandbox_overrides)
 
-    async def _run(self, spec: MissionSpec, team: Team, mission_id: str) -> MissionScorecard:
+    async def _run(
+        self,
+        spec: MissionSpec,
+        team: Team,
+        mission_id: str,
+        sandbox_overrides: dict[str, Any] | None,
+    ) -> MissionScorecard:
         run_id = uuid.uuid4().hex
         task = spec.task or team.default_task
         skill_mode = spec.skill_mode or team.skill_mode
@@ -248,7 +274,8 @@ class MissionRunner:
             config = team.to_config(
                 spec.topology, compute, routing_mode=spec.routing_mode, skill_mode=skill_mode
             )
-            sandbox = build_sandbox(team.domain, team.sandbox_options)
+            kind, options = self.sandbox_for(spec, team, sandbox_overrides)
+            sandbox = build_sandbox(kind, options)
             sandbox.reset()
             if tracer_provider is not None and hasattr(sandbox, "tracer"):
                 sandbox.tracer = tracer_provider.get_tracer(TRACER_NAME)
@@ -256,7 +283,7 @@ class MissionRunner:
                 config,
                 self.skills,
                 sandbox.get_tools(),
-                llm_provider=self._mock_provider(spec, team),
+                llm_provider=self._mock_provider(spec, kind, options),
                 tracer_provider=tracer_provider,
                 principle_library=self.principles,
             )
@@ -295,6 +322,7 @@ class MissionRunner:
                     "unpriced_models": unpriced,
                     "seat_costs": seats,
                     "domain_metrics": evaluation.domain_metrics,
+                    "artifacts": evaluation.artifacts,
                     "final_output": result.final_output,
                 }
             )
@@ -316,13 +344,15 @@ class MissionRunner:
             emit("MISSION_FINISHED", run_id=run_id, scorecard=card.model_dump(mode="json"))
         return card
 
-    def _mock_provider(self, spec: MissionSpec, team: Team) -> BaseLLMProvider | None:
+    def _mock_provider(
+        self, spec: MissionSpec, kind: str, options: dict[str, Any]
+    ) -> BaseLLMProvider | None:
         if spec.provider != "mock":
             return None  # the factory creates real providers, per seat
         return MockLLMProvider(
             spec.resolved_model,
             simulated_latency_ms=self.mock_latency_ms,
-            responses=mock_responses(team.domain),
+            responses=mock_responses(kind, options),
         )
 
     def _record(self, card: MissionScorecard, artifacts: dict[str, Any]) -> None:

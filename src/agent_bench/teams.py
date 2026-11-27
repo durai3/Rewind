@@ -103,6 +103,8 @@ class Team(_Model):
     default_task: str = Field(min_length=1)
     principles: list[str] = Field(default_factory=list)
     skill_mode: SkillMode = "eager"
+    # Sandbox kind (agent_bench.missions.domains.SANDBOXES); None means the domain's own.
+    sandbox: str | None = None
     sandbox_options: dict[str, Any] = Field(default_factory=dict)
     debate_camps: dict[str, str] = Field(default_factory=dict)
     agents: list[AgentCard] = Field(min_length=2)
