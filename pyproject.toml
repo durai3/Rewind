@@ -31,6 +31,9 @@ dev = [
 langgraph = [
     "langgraph>=0.2",
 ]
+e2e = [
+    "playwright>=1.49",
+]
 
 [project.scripts]
 agent-bench = "agent_bench.cli:main"
