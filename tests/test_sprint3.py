@@ -253,7 +253,8 @@ async def test_tool_failures_are_reported_not_raised(
     assert outputs[0].startswith("error: malformed TOOL_CALL")
     assert outputs[1] == "error: tool 'missing' is not available to caller (['explode'])"
     assert outputs[2] == "error: RuntimeError: kaboom"
-    assert outputs[3].startswith("error: TypeError")
+    # Unknown arguments are dropped and reported, then the tool runs (and here fails).
+    assert outputs[3] == "(ignored unknown argument(s): x)\nerror: RuntimeError: kaboom"
     assert not any(c.ok for c in reply.tool_calls)
     assert {s["status_code"] for s in fetch_spans(db_path, "tool.call")} == {"ERROR"}
     assert fetch_spans(db_path, "agent.act")[0]["status_code"] == "OK"

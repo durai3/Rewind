@@ -21,7 +21,12 @@ from agent_bench.policy import PolicyEngine, RuleFn
 from agent_bench.principles import Principle, PrincipleLibrary, principles_prompt
 from agent_bench.skills import LOAD_SKILL_TOOL, SkillRegistry
 from agent_bench.tool_parser import ToolCall as ParsedToolCall
-from agent_bench.tool_parser import extract_tool_calls, locate_tool_calls
+from agent_bench.tool_parser import (
+    extract_tool_calls,
+    locate_tool_calls,
+    object_at,
+    parse_tool_call,
+)
 
 PREVIEW_CHARS = 256
 TRACER_NAME = "agent_bench"
@@ -260,25 +265,32 @@ class SwarmAgent:
         JSON-encoded when appended to the reply, so tool output can never forge
         a TOOL_CALL line downstream. Tool errors are reported, not raised.
         """
-        requests: list[tuple[int, str | ParsedToolCall]] = []
+        # (offset, request, came from a TOOL_CALL line)
+        requests: list[tuple[int, str | ParsedToolCall, bool]] = []
         remainder = reply
+        consumed = 0
         for match in _TOOL_CALL_LINE.finditer(reply):
-            requests.append((match.start(), match.group(1)))
-            # Blank the line in place so offsets stay comparable for the JSON scan.
-            remainder = (
-                remainder[: match.start()]
-                + " " * (match.end() - match.start())
-                + remainder[match.end() :]
-            )
+            if match.start() < consumed:
+                continue  # inside the multi-line payload of an earlier call
+            request: str | ParsedToolCall = match.group(1)
+            end = match.end()
+            # A payload may span lines (code with real newlines in a string value).
+            spanning = object_at(reply, match.start(1))
+            if spanning is not None and (call := parse_tool_call(spanning[1])) is not None:
+                request, end = call, spanning[0] + 1
+            requests.append((match.start(), request, True))
+            consumed = end
+            # Blank the call in place so offsets stay comparable for the JSON scan.
+            remainder = remainder[: match.start()] + " " * (end - match.start()) + remainder[end:]
         requests += [
-            (offset, call)
+            (offset, call, False)
             for offset, call in locate_tool_calls(remainder)
             if call.tool in self.tools
         ]
         requests.sort(key=lambda item: item[0])
 
         calls = []
-        for _, request in requests[:MAX_TOOL_CALLS_PER_ACT]:
+        for _, request, from_line in requests[:MAX_TOOL_CALLS_PER_ACT]:
             with self.tracer.start_as_current_span("tool.call") as span:
                 call = await self._run_tool_call(request)
                 span.set_attributes(
@@ -286,7 +298,7 @@ class SwarmAgent:
                         "run_id": run_id,
                         "agent_id": self.agent_id,
                         "tool_name": call.tool,
-                        "call_format": "tool_call_line" if isinstance(request, str) else "json",
+                        "call_format": "tool_call_line" if from_line else "json",
                         "args_preview": _preview(json.dumps(call.args, default=str)),
                         "ok": call.ok,
                         "success": call.ok,
@@ -361,6 +373,9 @@ class SwarmAgent:
                     policy_rule=decision.rule,
                     principle_id=decision.principle_id,
                 )
+        args, ignored = _fit_arguments(tool, args)
+        # Models often add arguments a tool does not take; drop them and say so.
+        note = f"(ignored unknown argument(s): {', '.join(ignored)})\n" if ignored else ""
         if _takes_agent_id(tool):
             args = {**args, AGENT_ID_PARAM: self.agent_id}
         try:
@@ -368,14 +383,31 @@ class SwarmAgent:
             if inspect.isawaitable(result):
                 result = await result
         except Exception as exc:  # tool failures are reported to the model, not raised
-            output = f"error: {type(exc).__name__}: {exc}"
+            output = f"{note}error: {type(exc).__name__}: {exc}"
             return ToolCall(tool=name, args=args, output=output, ok=False)
-        output = str(result)
+        output = note + str(result)
         # A skill body is the instructions themselves; cutting it would bias the
         # progressive-vs-eager comparison, so load_skill output is never truncated.
         if len(output) > TOOL_OUTPUT_CHARS and name != LOAD_SKILL_TOOL:
             output = output[: TOOL_OUTPUT_CHARS - 3] + "..."
         return ToolCall(tool=name, args=args, output=output, ok=True)
+
+
+def _fit_arguments(tool: Tool, args: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """``args`` without names the tool cannot accept, and the names dropped.
+
+    ``agent_id`` is always dropped: the runtime fills it in, so a model can
+    never act as another agent. Tools taking ``**kwargs`` keep everything else.
+    """
+    try:
+        params = inspect.signature(tool).parameters
+    except (TypeError, ValueError):
+        return args, []
+    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()):
+        return args, []
+    accepted = {n for n in params if n != AGENT_ID_PARAM}
+    ignored = sorted(k for k in args if k not in accepted and k != AGENT_ID_PARAM)
+    return {k: v for k, v in args.items() if k in accepted}, ignored
 
 
 def _parse_tool_call_line(raw: str) -> ParsedToolCall | None:

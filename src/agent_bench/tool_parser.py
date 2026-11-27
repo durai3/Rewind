@@ -164,14 +164,28 @@ def _matching_close(text: str, start: int, budget: list[int]) -> int:
         budget[0] -= i - start + 1
 
 
+def object_at(text: str, start: int) -> tuple[int, Any] | None:
+    """The JSON object or array opening at ``text[start]`` and the index of its closing
+    bracket, even when it spans several lines; None if there is none there."""
+    if start >= len(text) or text[start] not in "{[":
+        return None
+    end = _matching_close(text, start, [SCAN_STEP_BUDGET])
+    if end <= start:
+        return None
+    value = _loads(text[start : end + 1])
+    return None if value is None else (end, value)
+
+
 def _loads(candidate: str) -> Any:
-    """Strict JSON, then JSON without trailing commas, then a (small) Python literal;
-    None on failure."""
+    """Strict JSON, then JSON without trailing commas, then JSON allowing raw control
+    characters inside strings (models writing code often put real newlines in a
+    string), then a (small) Python literal; None on failure."""
     for attempt in (candidate, _TRAILING_COMMA.sub(r"\1", candidate)):
-        try:
-            return json.loads(attempt)
-        except (ValueError, RecursionError):
-            pass
+        for strict in (True, False):
+            try:
+                return json.loads(attempt, strict=strict)
+            except (ValueError, RecursionError):
+                pass
     if len(candidate) > MAX_LITERAL_CHARS or not any(m in candidate for m in _PYTHON_MARKERS):
         return None
     try:
@@ -181,4 +195,4 @@ def _loads(candidate: str) -> Any:
     return value if isinstance(value, (dict, list)) else None
 
 
-__all__ = ["ToolCall", "extract_tool_calls", "locate_tool_calls", "parse_tool_call"]
+__all__ = ["ToolCall", "extract_tool_calls", "locate_tool_calls", "object_at", "parse_tool_call"]
