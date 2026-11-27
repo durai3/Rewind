@@ -1,3 +1,8 @@
+---
+name: market-microstructure-risk
+description: "Reads a limit order book for spread, depth, slippage and execution cost. Use before placing orders or when assessing market liquidity and stress."
+---
+
 # Market Microstructure Risk
 
 Use this to reason about order book liquidity and execution cost in the agent_bench finance sandbox.

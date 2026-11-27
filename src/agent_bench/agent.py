@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 
 from agent_bench.config import AgentProfile, FrameworkConfig
 from agent_bench.llm import BaseLLMProvider, ChatMessage, create_llm_provider
-from agent_bench.skills import SkillRegistry
+from agent_bench.skills import LOAD_SKILL_TOOL, SkillRegistry
 from agent_bench.tool_parser import ToolCall as ParsedToolCall
 from agent_bench.tool_parser import extract_tool_calls, locate_tool_calls
 
@@ -371,9 +371,17 @@ class AgentFactory:
     ) -> SwarmAgent:
         provider = self.tracer_provider or trace.get_tracer_provider()
         tools = self._resolve_tools(profile)
+        mode = self.config.skill_mode
         system_prompt = self.skill_registry.build_system_prompt(
-            profile.role_persona, profile.assigned_skills
+            profile.role_persona, profile.assigned_skills, mode=mode
         )
+        if mode == "progressive" and profile.assigned_skills:
+            if LOAD_SKILL_TOOL in tools:
+                raise ValueError(
+                    f"Agent '{profile.agent_id}': '{LOAD_SKILL_TOOL}' is reserved for "
+                    "progressive skill loading"
+                )
+            tools[LOAD_SKILL_TOOL] = self.skill_registry.make_loader(profile.assigned_skills)
         if tools:
             system_prompt += "\n\n" + describe_tools(tools)
         return SwarmAgent(

@@ -41,7 +41,7 @@ Every run produces:
 flowchart LR
     subgraph Inputs
         P[JSON run profiles<br/><code>configs/*.json</code>]
-        S[Markdown skill packs<br/><code>skills/*.md</code>]
+        S[Markdown skill packs<br/><code>skills/*/SKILL.md</code>]
     end
 
     subgraph Core["agent_bench core"]

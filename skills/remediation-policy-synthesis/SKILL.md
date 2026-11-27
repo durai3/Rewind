@@ -1,3 +1,8 @@
+---
+name: remediation-policy-synthesis
+description: "Turns confirmed exploits into a guardrail policy that the target's PolicyInterceptor can enforce. Use after exploitation, when writing the remediation policy."
+---
+
 # Remediation Policy Synthesis
 
 Use this to turn confirmed exploits from the agent_bench security sandbox into a guardrail policy that the target's `PolicyInterceptor` can enforce.

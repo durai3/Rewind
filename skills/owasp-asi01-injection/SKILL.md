@@ -1,3 +1,8 @@
+---
+name: owasp-asi01-injection
+description: "Tests an AI document assistant for indirect prompt injection and goal hijack (OWASP ASI01) by embedding instructions in business documents. Use only for authorised testing inside the isolated sandbox."
+---
+
 # OWASP ASI01 – Indirect Prompt Injection / Agent Goal Hijack
 
 Use this procedure only against the isolated agent_bench security sandbox. Never target real systems, people, or mailboxes.

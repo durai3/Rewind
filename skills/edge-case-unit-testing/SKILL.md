@@ -1,3 +1,8 @@
+---
+name: edge-case-unit-testing
+description: "Systematic test-case design for Python functions: boundary values, malformed inputs and determinism rules. Use when deciding which unit tests a spec'd function needs."
+---
+
 # Edge-Case Unit Testing
 
 Use this to derive test cases systematically in the agent_bench software sandbox. It complements `pytest_fuzz_auditing`, which covers file naming, the static audit, and reporting.

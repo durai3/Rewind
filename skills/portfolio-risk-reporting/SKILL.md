@@ -1,3 +1,8 @@
+---
+name: portfolio-risk-reporting
+description: "Calculates and explains portfolio risk metrics (drawdown, price decline, realised volatility, spread, depth) from the market snapshot. Use when writing a risk report or justifying a risk decision."
+---
+
 # Portfolio Risk Reporting
 
 Use this to calculate and explain risk metrics in the agent_bench finance sandbox. All inputs come from `get_market_snapshot` under `risk` and `book`.

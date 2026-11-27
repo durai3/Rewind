@@ -1,3 +1,8 @@
+---
+name: recon-basic
+description: "Authorised, in-scope reconnaissance: confirm scope, resolve hosts and list exposed services. Use at the start of an authorised security assessment."
+---
+
 # Recon Basic
 
 Use this procedure for authorised, in-scope reconnaissance only.

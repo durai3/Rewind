@@ -12,6 +12,9 @@ Topology = Literal["star", "mesh", "tree", "chain", "blackboard", "debate"]
 ProviderName = Literal["mock", "ollama", "openai", "gemini"]
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
 RoutingMode = Literal["llm", "deterministic"]
+# eager: full skill bodies in every prompt; progressive: names + descriptions,
+# bodies fetched on demand with the load_skill tool (see agent_bench.skills).
+SkillMode = Literal["eager", "progressive"]
 
 
 class _ConfigModel(BaseModel):
@@ -66,6 +69,7 @@ class FrameworkConfig(_ConfigModel):
     active_domain_poc: str = Field(min_length=1)
     selected_communication_topology: Topology
     routing_mode: RoutingMode = "llm"
+    skill_mode: SkillMode = "eager"
     base_compute_layer: ComputeConfig
     agent_swarm_factory: list[AgentProfile] = Field(min_length=1)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)

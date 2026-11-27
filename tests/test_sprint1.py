@@ -202,7 +202,8 @@ def test_get_agent_profile_unknown(config: FrameworkConfig) -> None:
 def test_skill_registry_loads_and_injects_recon_basic(skills: SkillRegistry) -> None:
     content = skills.load("recon_basic")
     assert content.startswith("# Recon Basic")
-    assert "recon_basic" in skills.available()
+    # available() lists Agent Skills spec names (hyphens); underscores still resolve.
+    assert "recon-basic" in skills.available()
 
     persona = "You are a defensive security analyst."
     prompt = skills.build_system_prompt(persona, ["recon_basic"])

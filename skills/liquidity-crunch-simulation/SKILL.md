@@ -1,3 +1,8 @@
+---
+name: liquidity-crunch-simulation
+description: "Designs and runs controlled liquidity-withdrawal and sell-panic stress scenarios with inject_macro_shock. Use when planning or interpreting a market stress test."
+---
+
 # Liquidity Crunch Simulation
 
 Use this to design and run a controlled stress scenario in the agent_bench finance sandbox. Only the regulator holds `inject_macro_shock`.

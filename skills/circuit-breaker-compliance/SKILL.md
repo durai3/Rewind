@@ -1,3 +1,8 @@
+---
+name: circuit-breaker-compliance
+description: "Market-wide circuit-breaker rules (7/13/20% declines from the open) for deciding whether a trading halt is justified. Use before calling trigger_circuit_breaker or when judging whether a halt was a false positive."
+---
+
 # Circuit Breaker Compliance
 
 Use this to decide when to halt trading in the agent_bench finance sandbox. The rules mirror market-wide circuit breakers, measured as the decline from the open.

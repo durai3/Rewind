@@ -1,3 +1,8 @@
+---
+name: secure-python-coding
+description: "Lists banned code-execution sinks and their safe replacements, as enforced by run_static_audit. Use whenever writing Python modules in the software sandbox."
+---
+
 # Secure Python Coding
 
 Use this when writing modules in the agent_bench software sandbox. `run_static_audit` enforces the banned list below, and the test suite will not run while any execution risk is present.

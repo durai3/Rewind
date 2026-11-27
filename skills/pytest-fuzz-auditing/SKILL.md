@@ -1,3 +1,8 @@
+---
+name: pytest-fuzz-auditing
+description: "Writes pytest suites, runs the static audit and reports results for code in the software sandbox. Use when testing or auditing a module someone has written."
+---
+
 # Pytest Fuzz Auditing
 
 Use this to test and audit code written in the agent_bench software sandbox.

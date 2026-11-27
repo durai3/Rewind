@@ -1,3 +1,8 @@
+---
+name: clean-api-architecture
+description: "Turns a feature request into typed Python interfaces, module boundaries and a short spec. Use when designing a module's public API before any implementation is written."
+---
+
 # Clean API Architecture
 
 Use this to turn a feature request into typed Python interfaces and clear module boundaries in the agent_bench software sandbox.

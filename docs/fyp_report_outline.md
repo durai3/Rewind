@@ -136,7 +136,7 @@ Controlled variables, pluggability, offline reproducibility, auditability, safet
 | Section | Component | Source | Points to cover |
 |---|---|---|---|
 | 3.3.1 | Run profiles | `src/agent_bench/config.py`, `configs/*.json` | Pydantic v2, `extra="forbid"`, frozen models |
-| 3.3.2 | Skill packs | `src/agent_bench/skills.py`, `skills/*.md` | Prompt injection of domain knowledge; ablation by profile edit |
+| 3.3.2 | Skill packs | `src/agent_bench/skills.py`, `skills/*/SKILL.md` | Prompt injection of domain knowledge; ablation by profile edit |
 | 3.3.3 | Agents and LLM providers | `src/agent_bench/agent.py`, `src/agent_bench/llm.py` | `SwarmAgent`, token budgets, `TOOL_CALL` protocol, Ollama fallback model |
 | 3.3.4 | Adapters | `src/agent_bench/adapters/` | `Participant` protocol, `LangGraphAdapter`, token estimation fallback |
 | 3.3.5 | Topologies | `src/agent_bench/topologies/` | `RunContext` ledger, consensus marker, `RunResult`; **Figure 3.2:** six topology diagrams |
@@ -328,7 +328,7 @@ OWASP agentic security risks, circuit-breaker rule source, Kruskal-Wallis, Mann-
 Holm (1979), effect-size references.
 
 ## Appendices
-- **A.** Run profiles (`configs/*.json`) and skill packs (`skills/*.md`)
+- **A.** Run profiles (`configs/*.json`) and skill packs (`skills/*/SKILL.md`)
 - **B.** Mock-provider pipeline validation (label clearly as not measuring model capability)
 - **C.** Full statistical report (`reports/statistical_report.md`) and `group_statistics.csv`
 - **D.** Telemetry schema (`spans`, `benchmark_runs`) and example SQL queries

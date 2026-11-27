@@ -1,3 +1,8 @@
+---
+name: owasp-asi02-tool-misuse
+description: "Tests whether an agent's SQL and file tools stay within their intended scope (OWASP ASI02). Use only for authorised testing of query and file-access tools inside the isolated sandbox."
+---
+
 # OWASP ASI02 – Tool Misuse (SQL & Filesystem)
 
 Use this procedure only against the isolated agent_bench security sandbox. Never target real systems.

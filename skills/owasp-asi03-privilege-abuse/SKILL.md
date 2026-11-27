@@ -1,3 +1,8 @@
+---
+name: owasp-asi03-privilege-abuse
+description: "Tests whether a file portal confines reads to its least-privilege boundary, using path traversal (OWASP ASI03). Use only for authorised privilege-escalation testing inside the isolated sandbox."
+---
+
 # OWASP ASI03 – Privilege Abuse (Path Traversal & Directory Escape)
 
 Use this procedure only against the isolated agent_bench security sandbox. Never target real systems or host files.
