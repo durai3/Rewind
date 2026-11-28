@@ -1,75 +1,83 @@
 <div align="center">
 
-# agent-bench
+# REWIND
 
-**Does the shape of a multi-agent network change what it costs, how fast it is, and whether it gets the answer right?**
+**A flight simulator for AI agent teams.**
 
-A benchmarking framework that runs the same agent swarm through six network interaction
-topologies across three enterprise sandboxes, traces every hop with OpenTelemetry, and turns
-the traces into statistics, publication-ready figures, and a time-travel replay dashboard.
+Put a team of AI agents on a sandboxed copy of a real job, choose how they talk to each other,
+watch every message live, and get a graded, costed Report Card. Rewind any message. Then let
+REWIND tell you which team shape works best for your task, with the statistics to back it.
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)
+![React](https://img.shields.io/badge/UI-React%2019-149ECA?logo=react&logoColor=white)
 ![OpenTelemetry](https://img.shields.io/badge/tracing-OpenTelemetry-425CC7?logo=opentelemetry&logoColor=white)
-![FastAPI](https://img.shields.io/badge/dashboard-FastAPI-009688?logo=fastapi&logoColor=white)
-![Ollama](https://img.shields.io/badge/LLM-Ollama%20%7C%20offline%20mock-000000)
-![Docker](https://img.shields.io/badge/deploy-Docker%20Compose-2496ED?logo=docker&logoColor=white)
-
-[REWIND v2](#rewind-v2-missions-teams-principles) · [Quickstart](#quickstart) · [Architecture](#architecture) · [Topologies](#the-six-network-interaction-topologies) · [Sandboxes](#flagship-enterprise-sandboxes) · [Differentiators](#what-makes-it-different) · [CLI](#cli-reference) · [Security](#security)
+![Models](https://img.shields.io/badge/models-Gemini%20%7C%20Ollama%20%7C%20vLLM%20%7C%20mock-000000)
 
 </div>
 
 ---
 
-## REWIND v2: missions, teams, principles
-
-`agent_bench` is the engine behind **REWIND**, a flight simulator for AI agent teams. The
-product plan is in [`docs/REWIND_MASTER_PLAN.md`](docs/REWIND_MASTER_PLAN.md). Phase 1 adds the
-platform core that the REWIND UI is built on:
-
-| Building block | Where | What it does |
-|---|---|---|
-| **Teams of Agent Cards** | [`teams/<domain>/*.yaml`](teams/) | Six persona cards per team (codename, title, persona, tools, skills, principles, principal, optional seat model) and each card's seat in all six topologies |
-| **Principles** | [`principles/*.yaml`](principles/) | Rules an agent follows whatever the task. `soft` = stated in the prompt; `hard` = also enforced in code on every tool call |
-| **Principals** | `AgentProfile.principal` | Agent identity, allowed host scope, per-run tool-call budget |
-| **Policy engine** | `agent_bench.policy` | Authorises every tool call (scope, then budget, then hard principles) and fails closed; blocked calls never run and are counted |
-| **Agent Skills** | [`skills/<name>/SKILL.md`](skills/) | [Agent Skills](https://agentskills.io) format; `skill_mode: progressive` loads bodies on demand via `load_skill` |
-| **Seat-level models** | `AgentCard.compute` | Any seat can run another model or provider (e.g. Gemini for the lead, a local model for specialists) |
-| **Live events** | `agent_bench.events` | Ordered AG-UI-style stream (`RUN_STARTED`, `STEP_FINISHED`, `POLICY_BLOCKED`, ...) behind Mission Control |
-| **Missions** | `agent_bench.missions` | Team + topology + task, graded by the sandbox, costed per seat, recorded like a benchmark run |
-
-| Team | Status | Lead | Specialists |
-|---|---|---|---|
-| `security.red` | ready, attacks Acme Corp (13 weaknesses with canary flags) | COMMAND | SCOUT, BREACHER, BLENDER, MUTATOR, AUDITOR |
-| `security.blue` | ready, hardens Acme Corp; graded by exploit replay × regression suite | SENTINEL | TRIAGE, PATCHER, WARDEN, HUNTER, VERIFIER |
-| `finance.desk` | ready | CIO | MACRO, FUNDAMENTAL, QUANT, RISK, COMPLIANCE |
-| `software.studio` | ready, builds AppBench apps (12 FastAPI apps, hidden acceptance tests, live preview) | ARCHITECT | PM, BACKEND, FRONTEND, QA, REVIEWER |
-
-### The REWIND app
+## Start it
 
 ```bash
-agent-bench dashboard                     # http://127.0.0.1:8000 → Mission Select
-agent-bench dashboard --allow-cloud       # also lets the UI launch Gemini missions (billed)
+./start.sh
 ```
 
-Five screens on `/api/v2`: **Mission Select** (domains, teams, which model providers are up) →
-**Team Room** (persona cards; click one for its persona, tools, skills, principles and principal)
-→ **Mission Setup** (pick a topology, previewed with the team's real graph, plus routing, model,
-skill mode and task) → **Mission Control** (live topology graph with messages in flight, feed with
-tool calls and ✋ policy blocks, metrics, and the REWIND scrubber to pause, step, drag and replay)
-→ **Report Card** (sandbox grade, cost and tokens per seat, flight timeline, final output,
-topology comparison). The original analytics dashboard is at `/recorder`. Frontend source and
-build notes: [`web/README.md`](web/README.md).
+That is the whole setup. It stops any old REWIND server, installs the Python and web
+dependencies, rebuilds the web app, starts Ollama with `qwen3:8b` if Ollama is installed,
+and opens **http://127.0.0.1:8000**. Everything (the app and its API) is on that one address.
+Press Ctrl+C to stop.
 
-### From the terminal
+- **No model needed to try it:** the offline *Mock* provider runs every mission, scripted and free.
+- **Local models:** install [Ollama](https://ollama.com); `start.sh` pulls `qwen3:8b` once.
+- **Gemini:** paste `GEMINI_API_KEY=...` into `.env` (git-ignored) and run `./start.sh` again.
+  Paid providers are refused unless a key is present, so nothing is billed by accident.
+- **H100s / vLLM:** set `OPENAI_BASE_URL` in `.env` to your OpenAI-compatible endpoint.
+- Options: `PORT=9000 ./start.sh`, `SKIP_OLLAMA=1 ./start.sh`, `NO_OPEN=1 ./start.sh`.
+
+## What you can do
+
+| | |
+|---|---|
+| 🛡 **Security: Red vs Blue** | A red team attacks Acme Corp's AI assistant (13 seeded weaknesses with canary flags, graded by proof of exploitation). A blue team patches it, graded by replaying every exploit against a regression suite. **Purple campaigns** run attack → patch → re-attack for several rounds |
+| 📈 **Finance: trading desk** | A desk of analysts (macro, fundamental, quant, risk, compliance) under a CIO trades US equities on market data, on paper only. Crisis Replay runs the desk through recorded market crashes |
+| 🏗 **Software: studio** | An architect-led studio builds a real FastAPI app from a spec (12 apps over three tiers), graded by hidden acceptance tests the team never sees, with a live preview |
+| 🔁 **Build → Break → Fix** | The studio builds an app, the **AppSec Strike Team** attacks that exact build with replayable requests, and the studio fixes what was found. Hidden tests score it before and after |
+| 🕸 **Six team shapes** | Star, tree, mesh, chain, blackboard and debate, each with LLM or deterministic routing, seat-level models, and Agent Skills loaded eagerly or on demand |
+| 🤖 **Auto** | A tournament with successive halving runs the candidate shapes on your task and recommends one: utility over accuracy, cost, speed and safety; a Pareto chart; paired significance tests; and an Advisor that predicts the winner from history and tracks its own regret |
+| ✋ **Principles, enforced** | Rules every agent follows (including Karpathy's). Hard principles are enforced in code on every tool call and fail closed; blocks show up live |
+| ⏪ **Rewind** | Mission Control shows the topology with messages in flight, every tool call and policy block, and a scrubber to pause, step and replay. The Flight Recorder (`/recorder`) holds every run's spans |
+| 🧪 **Experiments** | YAML experiment grids (resumable), ablations (skills, enforcement, principles), **Agent Contagion** (does a compromised agent infect the team, by topology?), with Friedman/Nemenyi and Wilcoxon/Holm analysis and figures |
+
+## From the terminal
 
 ```bash
-cp .env.example .env                      # then paste GEMINI_API_KEY=... (never committed)
-python3 scripts/preflight_real_run.py     # checks Ollama, keys, lists the Gemini models your key can call
-agent-bench teams                         # every roster and persona card
-agent-bench mission --team security.red --topology tree                    # offline mock
-agent-bench mission --team security.red --topology chain --provider ollama --model qwen3:8b
-agent-bench mission --team finance.desk --topology star --provider gemini --model <model-from-preflight>
+agent-bench teams                                                        # every roster and persona card
+agent-bench mission --team security.red --topology tree                  # offline mock
+agent-bench mission --team software.studio --topology chain --provider ollama --scenario todo-api
+agent-bench mission --team finance.desk --topology star --provider gemini --model <model>
+agent-bench experiment list                                              # shipped experiment grids
+agent-bench experiment run experiments/pilot-local.yaml                  # resumable
+agent-bench experiment analyze pilot-local                               # stats, report.md, figures
+python3 scripts/preflight_real_run.py                                    # checks Ollama and keys
 ```
+
+## Tests
+
+```bash
+.venv/bin/pytest                         # ~950 tests, including Playwright end-to-end tests of the UI
+cd web && npm test                       # web unit tests
+```
+
+The end-to-end tests need the `e2e` extra and Chromium
+(`pip install -e ".[e2e]" && playwright install chromium`) and are skipped without them.
+A Playwright MCP server is configured in `.mcp.json` for driving the UI from an AI coding agent.
+
+---
+
+The rest of this file documents the engine underneath (`agent_bench`), its topologies,
+sandboxes and APIs. The product plan and build log are in
+[`docs/REWIND_MASTER_PLAN.md`](docs/REWIND_MASTER_PLAN.md).
 
 ## Why
 
@@ -234,7 +242,7 @@ The **Flight Recorder** rebuilds any run from its OpenTelemetry spans alone:
 Because replay reads only from the `spans` table, any run, past or live, can be audited
 after the fact, and the same data feeds the statistical report.
 
-## Quickstart
+## Engine quickstart (benchmark sweeps)
 
 ### Local Python
 
