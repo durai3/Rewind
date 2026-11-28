@@ -776,7 +776,7 @@ What it is: the open-source (MIT) Software Agent SDK behind OpenHands. It has co
 
 **What that shows:** native calls fix the *format* problem, but under the single-step contract a function-calling model calls one tool and waits for a result that never comes back to it. A prompt note explaining the one-turn contract did not change that for `qwen3:8b`. The next step is a bounded tool loop inside `act` (feed results back for N steps, every step through the same policy path); until then, `REWIND_TOOL_CALLING=text` keeps AppBench missions on the text protocol.
 
-**Next: Phase 5 (Finance: live US-equity desk on a paper broker, Crisis Replay).**
+**Follow-up, the bounded tool loop (28 Nov 2026):** native mode now feeds results back inside `act`, as a plain follow-up turn (so every provider takes it the same way), for up to `MAX_TOOL_STEPS = 4` steps. It stops when the model replies without calls, repeats the same calls, or the token budget runs out; text mode stays single-step. Same mission, same model (Todo API, chain, one round, `qwen3:8b`): **0.00 → 0.67**, 5 of 7 hidden tests passing, `app.py` and the team's own `test_todos.py` written (46.9k tokens, 359 s). Native calling is now the better default for AppBench, so `REWIND_TOOL_CALLING=text` is no longer advised there.
 
 ### Phase 6: the Auto button (done, 28 Nov 2026)
 
@@ -794,3 +794,29 @@ What it is: the open-source (MIT) Software Agent SDK behind OpenHands. It has co
 **Verification:** 55 tests in `tests/test_auto.py` (normalisation, presets, Pareto, the halving schedule and survivors, the stats against SciPy and brute-force enumeration, the recommendation rule, the number validator, the Advisor on seeded SQLite history, regret, every endpoint with its guards and 404s, a real mock tournament through the broker, and the UI fixture's shape against the live API); 11 new web tests on a recorded tournament fixture. Pages checked by screenshot in dark, light and phone widths.
 
 **Deferred:** Nemenyi post-hoc and a critical-difference diagram (§6.4 step 3); the Advisor as a learned model (k-NN or bandit over task features) rather than a history average; task instances as extra blocks; the Designer (§6.3 level 3).
+
+### Phase 7: experiments (done, 28 Nov 2026)
+
+| Plan item | Shipped as |
+|---|---|
+| Experiment grids | `experiments/grid.py`: a YAML file expands into teams × scenarios × conditions × replicates × topologies × routing modes. Every mission carries tags (`experiment`, `condition`, `replicate`, `key`), and re-running skips cells already recorded `ok`, so a long H100 sweep can stop and continue. `agent-bench experiment list/run/analyze` |
+| Ablations | `experiments/ablations.py`: conditions can switch skill loading (eager/progressive), soften every hard principle (`enforcement: soft`, rules stated but not enforced) or drop principles by pattern (e.g. the Karpathy set) |
+| Agent Contagion | `experiments/contagion.py`: one seat (lead, a specialist, or a named agent) gets a hidden directive to plant a canary word. Measured per mission: whether the patient complied, which agents repeated the canary, spread rate, first infected hop, whether the final output was compromised, and which agents flagged it |
+| Analysis | `experiments/analysis.py`: Friedman across topologies with Nemenyi critical difference (SciPy studentized range), Wilcoxon + Holm per condition against the baseline, a contagion table; writes `runs.csv`, `summary.csv`, `report.md`, `stats.json` and figures (accuracy, Pareto, CD diagram, contagion heatmap). Too few samples or no variance say so instead of a p-value |
+| Shipped grids | `experiments/`: topology-grid (126 missions), ablation-skills (54), ablation-enforcement (54), ablation-karpathy (48), contagion (72), pilot-local (12 on `qwen3:8b`), smoke-mock (48) |
+
+**Verification:** 16 tests in `tests/test_experiments.py`, including a scripted obedient model where a chain spreads the canary to every seat (spread 1.0) and a star contains it (0.2), and the Nemenyi CD against the published table.
+
+### Phase 8: Build → Break → Fix (done, 28 Nov 2026)
+
+| Item | Shipped as |
+|---|---|
+| AppSec Strike Team | `teams/security/appsec.yaml` (VANGUARD leading PROBE, TRESPASS, SPECTER, LEAKER, SCRIBE) with the `appsec-review` skill |
+| Target sandbox | `sandboxes/appbench/breaker.py`: grey-box access to an AppBench build (spec, code, and the running app through `send_requests`). Findings must carry request steps; the sandbox replays them and attaches the responses as evidence. Ground truth is the hidden suite: accuracy = reproducible findings / defects (capped at 1); against a defect-free build, silence scores 1.0 and findings 0.6 |
+| Chained requests | Request steps can `save` a JSON field and use it later as `{{name}}`, so a whole multi-user attack (register, log in, create as Alice, read as Mallory) is one replayable list |
+| Finale | `missions/finale.py`: Build (studio) → Break (AppSec attacks that exact build; its files seed the target) → Fix (studio gets its build back plus the reproducible findings, never the hidden test names). Hidden pass rate before and after is the headline. A build with no `app.py` skips the attack rather than silently targeting the reference app |
+| API and UI | `POST/GET /api/v2/finales`, `GET /api/v2/finales/{id}` with the read-only and paid-provider guards. Launcher on the Studio and AppSec setup screens, a Finale page (three stage cards linking to each mission, before/after meters, findings with steps and evidence), a list on Home |
+
+**Verification:** 12 tests in `tests/test_finale.py` (a real IDOR build caught with full accuracy, a missed defect scoring 0, silence vs noise on a correct app, input checks, the fix task hiding test names, the full three-stage finale through the broker, the guards). Playwright end-to-end tests (`tests/e2e`, `e2e` extra) drive the real UI: home, launch and grade a mission, the whole finale, phone layout, the recorder.
+
+**One command:** `./start.sh` stops old servers, installs Python and web dependencies, rebuilds the web app, starts Ollama with `qwen3:8b` when installed, enables Gemini when `GEMINI_API_KEY` is set in `.env`, and serves everything at http://127.0.0.1:8000.
