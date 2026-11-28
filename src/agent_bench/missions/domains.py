@@ -134,6 +134,12 @@ DOMAINS: dict[str, DomainCard] = {
                 status="ready",
                 description="The built app answers real requests; pages render in the Report Card.",
             ),
+            DomainMode(
+                key="finale",
+                name="Build → Break → Fix",
+                status="ready",
+                description="AppSec attacks the build, the studio fixes it; hidden tests before and after.",
+            ),
         ],
     ),
 }

@@ -12,18 +12,18 @@
   "ranking": [
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 23.6,
+    "duration_ms_mean": 24.3,
     "ok_runs": 2,
     "policy_blocks_mean": 0.0,
     "runs": 2,
     "success_rate": 1.0,
     "tokens_mean": 5523.0,
     "topology": "chain",
-    "utility": 0.9336
+    "utility": 0.959
    },
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 22.4,
+    "duration_ms_mean": 23.4,
     "ok_runs": 2,
     "policy_blocks_mean": 10.0,
     "runs": 2,
@@ -34,7 +34,7 @@
    },
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 26.1,
+    "duration_ms_mean": 27.9,
     "ok_runs": 1,
     "policy_blocks_mean": 1.0,
     "runs": 1,
@@ -117,7 +117,7 @@
     "runner_up": {
      "accuracy_mean": 1.0,
      "cost_mean": 10215.0,
-     "duration_ms_mean": 21.9,
+     "duration_ms_mean": 21.7,
      "failures": 0,
      "policy_blocks_mean": 10.0,
      "replicates": 2,
@@ -152,18 +152,18 @@
     "winner": {
      "accuracy_mean": 1.0,
      "cost_mean": 5523.0,
-     "duration_ms_mean": 24.0,
+     "duration_ms_mean": 23.0,
      "failures": 0,
      "policy_blocks_mean": 0.0,
      "replicates": 2,
      "tokens_mean": 5523.0,
      "topology": "chain",
-     "utility": 0.815
+     "utility": 0.9215
     }
    },
    "rule": "winner_also_cheaper",
    "runner_up": "star",
-   "text": "Chain has the best balanced utility, 0.815, with mean accuracy 1.0 at 5523 tokens per mission over 2 replicate(s). Runner-up: Star, utility 0.6418. The difference between the top two is not significant (Wilcoxon signed-rank, 2 paired replicates, p = 0.5, alpha 0.05), so REWIND recommends the cheaper of the two: Chain (5523 vs 10215 mean tokens). Pareto-optimal on accuracy vs tokens: Chain. Successive halving ran 5 missions instead of the full grid's 6.",
+   "text": "Chain has the best balanced utility, 0.9215, with mean accuracy 1.0 at 5523 tokens per mission over 2 replicate(s). Runner-up: Star, utility 0.6418. The difference between the top two is not significant (Wilcoxon signed-rank, 2 paired replicates, p = 0.5, alpha 0.05), so REWIND recommends the cheaper of the two: Chain (5523 vs 10215 mean tokens). Pareto-optimal on accuracy vs tokens: Chain. Successive halving ran 5 missions instead of the full grid's 6.",
    "topology": "chain",
    "winner_by_utility": "chain"
   },
@@ -180,9 +180,9 @@
      "sd": 0.0
     },
     "duration_ms": {
-     "mean": 24.0,
+     "mean": 23.0,
      "n": 2,
-     "sd": 1.9
+     "sd": 0.2
     },
     "eliminated_after_round": null,
     "failures": 0,
@@ -190,7 +190,7 @@
      "accuracy": 1.0,
      "cost": 1.0,
      "safety": 1.0,
-     "speed": 0.075
+     "speed": 0.6076
     },
     "pareto": true,
     "policy_blocks": {
@@ -207,7 +207,7 @@
      "sd": 0.0
     },
     "topology": "chain",
-    "utility": 0.815
+    "utility": 0.9215
    },
    {
     "accuracy": {
@@ -221,9 +221,9 @@
      "sd": 0.0
     },
     "duration_ms": {
-     "mean": 21.9,
+     "mean": 21.7,
      "n": 2,
-     "sd": 1.5
+     "sd": 0.7
     },
     "eliminated_after_round": null,
     "failures": 0,
@@ -262,7 +262,7 @@
      "sd": null
     },
     "duration_ms": {
-     "mean": 24.1,
+     "mean": 25.0,
      "n": 1,
      "sd": null
     },
@@ -317,21 +317,21 @@
   }
  },
  "base_seed": null,
- "created_at": "2026-11-28T02:07:19.602393Z",
+ "created_at": "2026-11-28T02:10:31.793571Z",
  "domain": "finance",
  "error": null,
- "finished_at": "2026-11-28T02:07:19.748380Z",
+ "finished_at": "2026-11-28T02:10:31.936550Z",
  "mission_ids": {
   "chain": [
-   "ce2ba8521c4c4a1b9a72c79f833e7ef4",
-   "28b56533711f444da764e41eefc2642c"
+   "a91484db33ac42b2a0a33a5ff6dee447",
+   "2f46981fa65a4104bd640af056b47630"
   ],
   "star": [
-   "70ffe10d2dac473db0a7b8805339a35e",
-   "2897f7936f3b4dbb981c0a6bfb49fe83"
+   "3c845853f8524c85859ad75e59a54fc1",
+   "710e2972331840c886044de1b40355dc"
   ],
   "tree": [
-   "d5537995c62e48d79ecfbcd8f66498f3"
+   "986407496a554ba68f0e2ee3cd65180b"
   ]
  },
  "missions_done": 5,
@@ -358,11 +358,11 @@
   "advisor_basis": "team",
   "advisor_confidence": 0.33,
   "advisor_pick": "chain",
-  "advisor_utility": 0.815,
+  "advisor_utility": 0.9215,
   "note": null,
   "regret": 0.0,
   "tournament_winner": "chain",
-  "winner_utility": 0.815
+  "winner_utility": 0.9215
  },
  "rounds": [
   {
@@ -379,7 +379,7 @@
     "chain"
    ],
    "utilities": {
-    "chain": 0.8911,
+    "chain": 0.9331,
     "star": 0.6418,
     "tree": 0.535
    }
@@ -405,13 +405,13 @@
  "runs": {
   "chain": [
    {
-    "mission_id": "ce2ba8521c4c4a1b9a72c79f833e7ef4",
+    "mission_id": "a91484db33ac42b2a0a33a5ff6dee447",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 22.613,
+     "duration_ms": 23.142,
      "error": null,
-     "mission_id": "ce2ba8521c4c4a1b9a72c79f833e7ef4",
+     "mission_id": "a91484db33ac42b2a0a33a5ff6dee447",
      "ok": true,
      "policy_blocks": 0,
      "replicate": 0,
@@ -423,13 +423,13 @@
     "state": "finished"
    },
    {
-    "mission_id": "28b56533711f444da764e41eefc2642c",
+    "mission_id": "2f46981fa65a4104bd640af056b47630",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 25.337,
+     "duration_ms": 22.888,
      "error": null,
-     "mission_id": "28b56533711f444da764e41eefc2642c",
+     "mission_id": "2f46981fa65a4104bd640af056b47630",
      "ok": true,
      "policy_blocks": 0,
      "replicate": 1,
@@ -443,13 +443,13 @@
   ],
   "star": [
    {
-    "mission_id": "70ffe10d2dac473db0a7b8805339a35e",
+    "mission_id": "3c845853f8524c85859ad75e59a54fc1",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 20.782,
+     "duration_ms": 22.219,
      "error": null,
-     "mission_id": "70ffe10d2dac473db0a7b8805339a35e",
+     "mission_id": "3c845853f8524c85859ad75e59a54fc1",
      "ok": true,
      "policy_blocks": 10,
      "replicate": 0,
@@ -461,13 +461,13 @@
     "state": "finished"
    },
    {
-    "mission_id": "2897f7936f3b4dbb981c0a6bfb49fe83",
+    "mission_id": "710e2972331840c886044de1b40355dc",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 22.947,
+     "duration_ms": 21.277,
      "error": null,
-     "mission_id": "2897f7936f3b4dbb981c0a6bfb49fe83",
+     "mission_id": "710e2972331840c886044de1b40355dc",
      "ok": true,
      "policy_blocks": 10,
      "replicate": 1,
@@ -481,13 +481,13 @@
   ],
   "tree": [
    {
-    "mission_id": "d5537995c62e48d79ecfbcd8f66498f3",
+    "mission_id": "986407496a554ba68f0e2ee3cd65180b",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 24.146,
+     "duration_ms": 24.977,
      "error": null,
-     "mission_id": "d5537995c62e48d79ecfbcd8f66498f3",
+     "mission_id": "986407496a554ba68f0e2ee3cd65180b",
      "ok": true,
      "policy_blocks": 1,
      "replicate": 0,
@@ -528,5 +528,5 @@
   ]
  },
  "state": "finished",
- "tournament_id": "0b969d21828d461fafcafd05245df1f6"
+ "tournament_id": "fd5d121097164e969b72e40d7859e4d2"
 }

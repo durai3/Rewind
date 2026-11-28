@@ -118,6 +118,12 @@
     "key": "preview",
     "name": "Live preview",
     "status": "ready"
+   },
+   {
+    "description": "AppSec attacks the build, the studio fixes it; hidden tests before and after.",
+    "key": "finale",
+    "name": "Build \u2192 Break \u2192 Fix",
+    "status": "ready"
    }
   ],
   "tagline": "A product team that specs, builds, tests and reviews code",
