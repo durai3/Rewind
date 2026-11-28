@@ -43,6 +43,8 @@ MISSIONS = {
     "mission-acme-blue": MissionSpec(team_id="security.blue", topology="star"),
     # AppBench: hidden tests, live preview (an HTML page), code.
     "mission-appbench": MissionSpec(team_id="software.studio", topology="star", scenario="guestbook"),
+    # Trading desk: equity curve vs SPY, an order ledger with fills and stalled orders.
+    "mission-trading": MissionSpec(team_id="finance.trading", topology="star", scenario="covid-2020"),
 }
 
 
@@ -116,6 +118,7 @@ def main() -> int:
     write("topologies", client.get("/api/v2/topologies").json())
     write("team-red", client.get("/api/v2/teams/security.red").json())
     write("team-desk", client.get("/api/v2/teams/finance.desk").json())
+    write("team-trading", client.get("/api/v2/teams/finance.trading").json())
     for name, spec in MISSIONS.items():
         write(name, asyncio.run(record(spec)))
     write("campaign", json.loads(json.dumps(asyncio.run(campaign()), default=str)))

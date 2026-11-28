@@ -183,7 +183,9 @@ def test_gemini_listing_errors_are_reported_not_raised(
 # --------------------------------------------------------------------------- #
 
 
-@pytest.mark.parametrize("team_id", ["security.red", "finance.desk", "software.studio"])
+@pytest.mark.parametrize(
+    "team_id", ["security.red", "finance.desk", "finance.trading", "software.studio"]
+)
 @pytest.mark.parametrize("topology", TOPOLOGIES)
 def test_setup_graph_matches_what_a_run_announces(team_id: str, topology: str) -> None:
     """The setup preview and the live RUN_STARTED graph come from the same topology."""
@@ -236,6 +238,7 @@ def _shape(value: Any) -> Any:
         ("topologies", "/api/v2/topologies"),
         ("team-red", "/api/v2/teams/security.red"),
         ("team-desk", "/api/v2/teams/finance.desk"),
+        ("team-trading", "/api/v2/teams/finance.trading"),
     ],
 )
 def test_api_fixtures_match_the_live_api(tmp_path: Path, name: str, path: str) -> None:

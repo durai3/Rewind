@@ -328,6 +328,7 @@ class MissionRunner:
                 principle_library=library_for(
                     self.principles, spec.enforcement, spec.drop_principles
                 ),
+                policy_rules=sandbox.policy_rules(),
             )
             agents = factory.build()
             topology = TopologyFactory.create(

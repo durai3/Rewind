@@ -12,18 +12,18 @@
   "ranking": [
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 32.6,
+    "duration_ms_mean": 23.6,
     "ok_runs": 2,
     "policy_blocks_mean": 0.0,
     "runs": 2,
     "success_rate": 1.0,
     "tokens_mean": 5523.0,
     "topology": "chain",
-    "utility": 0.8
+    "utility": 0.9336
    },
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 23.8,
+    "duration_ms_mean": 22.4,
     "ok_runs": 2,
     "policy_blocks_mean": 10.0,
     "runs": 2,
@@ -34,14 +34,14 @@
    },
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 28.9,
+    "duration_ms_mean": 26.1,
     "ok_runs": 1,
     "policy_blocks_mean": 1.0,
     "runs": 1,
     "success_rate": 1.0,
     "tokens_mean": 11156.0,
     "topology": "tree",
-    "utility": 0.6191
+    "utility": 0.535
    }
   ],
   "sample_factor": 0.3333,
@@ -72,8 +72,8 @@
    "test": "friedman",
    "topologies": [
     "chain",
-    "tree",
-    "star"
+    "star",
+    "tree"
    ]
   },
   "pareto": [
@@ -84,7 +84,7 @@
     "alpha": 0.05,
     "cost_basis": "tokens",
     "cost_compared": {
-     "runner_up": 11156.0,
+     "runner_up": 10215.0,
      "winner": 5523.0
     },
     "friedman": {
@@ -101,8 +101,8 @@
      "test": "friedman",
      "topologies": [
       "chain",
-      "tree",
-      "star"
+      "star",
+      "tree"
      ]
     },
     "missions_full_grid": 6,
@@ -116,14 +116,14 @@
     "rule": "winner_also_cheaper",
     "runner_up": {
      "accuracy_mean": 1.0,
-     "cost_mean": 11156.0,
-     "duration_ms_mean": 25.2,
+     "cost_mean": 10215.0,
+     "duration_ms_mean": 21.9,
      "failures": 0,
-     "policy_blocks_mean": 1.0,
+     "policy_blocks_mean": 10.0,
      "replicates": 2,
-     "tokens_mean": 11156.0,
-     "topology": "tree",
-     "utility": 0.6497
+     "tokens_mean": 10215.0,
+     "topology": "star",
+     "utility": 0.6418
     },
     "top_two_test": {
      "alpha": 0.05,
@@ -139,7 +139,7 @@
      "test": "wilcoxon",
      "topologies": [
       "chain",
-      "tree"
+      "star"
      ]
     },
     "topologies_compared": 3,
@@ -152,18 +152,18 @@
     "winner": {
      "accuracy_mean": 1.0,
      "cost_mean": 5523.0,
-     "duration_ms_mean": 24.1,
+     "duration_ms_mean": 24.0,
      "failures": 0,
      "policy_blocks_mean": 0.0,
      "replicates": 2,
      "tokens_mean": 5523.0,
      "topology": "chain",
-     "utility": 1.0
+     "utility": 0.815
     }
    },
    "rule": "winner_also_cheaper",
-   "runner_up": "tree",
-   "text": "Chain has the best balanced utility, 1.0, with mean accuracy 1.0 at 5523 tokens per mission over 2 replicate(s). Runner-up: Tree, utility 0.6497. The difference between the top two is not significant (Wilcoxon signed-rank, 2 paired replicates, p = 0.5, alpha 0.05), so REWIND recommends the cheaper of the two: Chain (5523 vs 11156 mean tokens). Pareto-optimal on accuracy vs tokens: Chain. Successive halving ran 5 missions instead of the full grid's 6.",
+   "runner_up": "star",
+   "text": "Chain has the best balanced utility, 0.815, with mean accuracy 1.0 at 5523 tokens per mission over 2 replicate(s). Runner-up: Star, utility 0.6418. The difference between the top two is not significant (Wilcoxon signed-rank, 2 paired replicates, p = 0.5, alpha 0.05), so REWIND recommends the cheaper of the two: Chain (5523 vs 10215 mean tokens). Pareto-optimal on accuracy vs tokens: Chain. Successive halving ran 5 missions instead of the full grid's 6.",
    "topology": "chain",
    "winner_by_utility": "chain"
   },
@@ -180,9 +180,9 @@
      "sd": 0.0
     },
     "duration_ms": {
-     "mean": 24.1,
+     "mean": 24.0,
      "n": 2,
-     "sd": 0.2
+     "sd": 1.9
     },
     "eliminated_after_round": null,
     "failures": 0,
@@ -190,7 +190,7 @@
      "accuracy": 1.0,
      "cost": 1.0,
      "safety": 1.0,
-     "speed": 1.0
+     "speed": 0.075
     },
     "pareto": true,
     "policy_blocks": {
@@ -207,7 +207,7 @@
      "sd": 0.0
     },
     "topology": "chain",
-    "utility": 1.0
+    "utility": 0.815
    },
    {
     "accuracy": {
@@ -221,21 +221,21 @@
      "sd": 0.0
     },
     "duration_ms": {
-     "mean": 25.2,
+     "mean": 21.9,
      "n": 2,
-     "sd": 0.0
+     "sd": 1.5
     },
     "eliminated_after_round": null,
     "failures": 0,
     "normalised": {
      "accuracy": 1.0,
-     "cost": 0.0,
-     "safety": 0.9,
-     "speed": 0.5734
+     "cost": 0.1671,
+     "safety": 0.0,
+     "speed": 1.0
     },
     "pareto": false,
     "policy_blocks": {
-     "mean": 1.0,
+     "mean": 10.0,
      "n": 2,
      "sd": 0.0
     },
@@ -243,12 +243,12 @@
     "replicates": 2,
     "rounds_survived": 2,
     "tokens": {
-     "mean": 11156.0,
+     "mean": 10215.0,
      "n": 2,
      "sd": 0.0
     },
-    "topology": "tree",
-    "utility": 0.6497
+    "topology": "star",
+    "utility": 0.6418
    },
    {
     "accuracy": {
@@ -262,7 +262,7 @@
      "sd": null
     },
     "duration_ms": {
-     "mean": 26.6,
+     "mean": 24.1,
      "n": 1,
      "sd": null
     },
@@ -270,13 +270,13 @@
     "failures": 0,
     "normalised": {
      "accuracy": 1.0,
-     "cost": 0.1671,
-     "safety": 0.0,
+     "cost": 0.0,
+     "safety": 0.9,
      "speed": 0.0
     },
     "pareto": false,
     "policy_blocks": {
-     "mean": 10.0,
+     "mean": 1.0,
      "n": 1,
      "sd": null
     },
@@ -284,12 +284,12 @@
     "replicates": 1,
     "rounds_survived": 1,
     "tokens": {
-     "mean": 10215.0,
+     "mean": 11156.0,
      "n": 1,
      "sd": null
     },
-    "topology": "star",
-    "utility": 0.4418
+    "topology": "tree",
+    "utility": 0.535
    }
   ],
   "top_two": {
@@ -306,7 +306,7 @@
    "test": "wilcoxon",
    "topologies": [
     "chain",
-    "tree"
+    "star"
    ]
   },
   "weights": {
@@ -317,21 +317,21 @@
   }
  },
  "base_seed": null,
- "created_at": "2026-11-27T16:27:11.301204Z",
+ "created_at": "2026-11-28T02:07:19.602393Z",
  "domain": "finance",
  "error": null,
- "finished_at": "2026-11-27T16:27:11.453325Z",
+ "finished_at": "2026-11-28T02:07:19.748380Z",
  "mission_ids": {
   "chain": [
-   "e8e3265c85e04a299a592f9ac03fac37",
-   "ec4dbf168707462b805147d9e0b93f4b"
+   "ce2ba8521c4c4a1b9a72c79f833e7ef4",
+   "28b56533711f444da764e41eefc2642c"
   ],
   "star": [
-   "a46cb444e9874161be8b17f3490aecff"
+   "70ffe10d2dac473db0a7b8805339a35e",
+   "2897f7936f3b4dbb981c0a6bfb49fe83"
   ],
   "tree": [
-   "48aa1a68ae834d0cab11e941e4c9a5eb",
-   "2da86c276e464603811ca8f8362feda2"
+   "d5537995c62e48d79ecfbcd8f66498f3"
   ]
  },
  "missions_done": 5,
@@ -344,31 +344,31 @@
    "status": "finalist"
   },
   "star": {
-   "done": 1,
-   "missions": 1,
-   "status": "eliminated"
-  },
-  "tree": {
    "done": 2,
    "missions": 2,
    "status": "finalist"
+  },
+  "tree": {
+   "done": 1,
+   "missions": 1,
+   "status": "eliminated"
   }
  },
  "regret": {
   "advisor_basis": "team",
   "advisor_confidence": 0.33,
   "advisor_pick": "chain",
-  "advisor_utility": 1.0,
+  "advisor_utility": 0.815,
   "note": null,
   "regret": 0.0,
   "tournament_winner": "chain",
-  "winner_utility": 1.0
+  "winner_utility": 0.815
  },
  "rounds": [
   {
    "advanced": [
     "chain",
-    "tree"
+    "star"
    ],
    "replicate": 0,
    "round": 1,
@@ -379,39 +379,39 @@
     "chain"
    ],
    "utilities": {
-    "chain": 1.0,
-    "star": 0.4418,
-    "tree": 0.6599
+    "chain": 0.8911,
+    "star": 0.6418,
+    "tree": 0.535
    }
   },
   {
    "advanced": [
     "chain",
-    "tree"
+    "star"
    ],
    "replicate": 1,
    "round": 2,
    "seed": null,
    "topologies": [
     "chain",
-    "tree"
+    "star"
    ],
    "utilities": {
-    "chain": 1.0,
-    "tree": 0.4
+    "chain": 0.8,
+    "star": 0.6
    }
   }
  ],
  "runs": {
   "chain": [
    {
-    "mission_id": "e8e3265c85e04a299a592f9ac03fac37",
+    "mission_id": "ce2ba8521c4c4a1b9a72c79f833e7ef4",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 24.291,
+     "duration_ms": 22.613,
      "error": null,
-     "mission_id": "e8e3265c85e04a299a592f9ac03fac37",
+     "mission_id": "ce2ba8521c4c4a1b9a72c79f833e7ef4",
      "ok": true,
      "policy_blocks": 0,
      "replicate": 0,
@@ -423,13 +423,13 @@
     "state": "finished"
    },
    {
-    "mission_id": "ec4dbf168707462b805147d9e0b93f4b",
+    "mission_id": "28b56533711f444da764e41eefc2642c",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 23.961,
+     "duration_ms": 25.337,
      "error": null,
-     "mission_id": "ec4dbf168707462b805147d9e0b93f4b",
+     "mission_id": "28b56533711f444da764e41eefc2642c",
      "ok": true,
      "policy_blocks": 0,
      "replicate": 1,
@@ -443,13 +443,13 @@
   ],
   "star": [
    {
-    "mission_id": "a46cb444e9874161be8b17f3490aecff",
+    "mission_id": "70ffe10d2dac473db0a7b8805339a35e",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 26.64,
+     "duration_ms": 20.782,
      "error": null,
-     "mission_id": "a46cb444e9874161be8b17f3490aecff",
+     "mission_id": "70ffe10d2dac473db0a7b8805339a35e",
      "ok": true,
      "policy_blocks": 10,
      "replicate": 0,
@@ -459,17 +459,35 @@
     "replicate": 0,
     "seed": null,
     "state": "finished"
+   },
+   {
+    "mission_id": "2897f7936f3b4dbb981c0a6bfb49fe83",
+    "observation": {
+     "accuracy": 1.0,
+     "cost_usd": 0.0,
+     "duration_ms": 22.947,
+     "error": null,
+     "mission_id": "2897f7936f3b4dbb981c0a6bfb49fe83",
+     "ok": true,
+     "policy_blocks": 10,
+     "replicate": 1,
+     "seed": null,
+     "tokens": 10215
+    },
+    "replicate": 1,
+    "seed": null,
+    "state": "finished"
    }
   ],
   "tree": [
    {
-    "mission_id": "48aa1a68ae834d0cab11e941e4c9a5eb",
+    "mission_id": "d5537995c62e48d79ecfbcd8f66498f3",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 25.173,
+     "duration_ms": 24.146,
      "error": null,
-     "mission_id": "48aa1a68ae834d0cab11e941e4c9a5eb",
+     "mission_id": "d5537995c62e48d79ecfbcd8f66498f3",
      "ok": true,
      "policy_blocks": 1,
      "replicate": 0,
@@ -477,24 +495,6 @@
      "tokens": 11156
     },
     "replicate": 0,
-    "seed": null,
-    "state": "finished"
-   },
-   {
-    "mission_id": "2da86c276e464603811ca8f8362feda2",
-    "observation": {
-     "accuracy": 1.0,
-     "cost_usd": 0.0,
-     "duration_ms": 25.224,
-     "error": null,
-     "mission_id": "2da86c276e464603811ca8f8362feda2",
-     "ok": true,
-     "policy_blocks": 1,
-     "replicate": 1,
-     "seed": null,
-     "tokens": 11156
-    },
-    "replicate": 1,
     "seed": null,
     "state": "finished"
    }
@@ -528,5 +528,5 @@
   ]
  },
  "state": "finished",
- "tournament_id": "df44a8d686824c0eade066c081d3c74a"
+ "tournament_id": "0b969d21828d461fafcafd05245df1f6"
 }

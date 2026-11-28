@@ -34,3 +34,30 @@
   statement: >-
     Every trade rationale states the price, size, spread and risk metric it relied on, taken
     from tool output.
+
+# Trading & Risk Desk (Phase 5, sandbox `market`).
+
+- id: fin.max-position-weight
+  tier: domain
+  enforcement: hard
+  statement: >-
+    Never propose an order that would take any single position above 25% of portfolio
+    equity, long or short, counting orders already working in that name. Size it down.
+  applies_to_tools: [propose_order]
+  rule:
+    # Supplied by the market sandbox (MarketSandbox.policy_rules): it reads the live portfolio.
+    name: max_position_weight
+    params: {max_weight: 0.25}
+
+- id: fin.four-eyes
+  tier: domain
+  statement: >-
+    No order executes on one person's say-so: risk and compliance each approve or reject it,
+    and nobody decides on an order they proposed. Approve only with a note citing the check
+    you ran.
+
+- id: fin.point-in-time
+  tier: domain
+  statement: >-
+    Decide only on data the tools return as of the desk clock. Never cite prices, events or
+    outcomes you remember from after the current date, even if you think you know them.

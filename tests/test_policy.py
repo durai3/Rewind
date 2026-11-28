@@ -21,6 +21,7 @@ from agent_bench.config import (
 from agent_bench.llm import MockLLMProvider
 from agent_bench.policy import BUILTIN_RULES, PolicyEngine, host_of
 from agent_bench.principles import Principle, PrincipleLibrary, RuleRef, principles_prompt
+from agent_bench.sandboxes.market.sandbox import MarketSandbox
 from agent_bench.skills import LOAD_SKILL_TOOL, SkillRegistry
 from agent_bench.telemetry import init_telemetry
 from agent_bench.topologies import TopologyFactory
@@ -64,7 +65,9 @@ def test_shipped_library_loads_and_every_hard_rule_is_known() -> None:
         "karpathy.goal-driven",
     }
     hard_rules = [LIBRARY.get(i).rule for i in ids if LIBRARY.get(i).enforcement == "hard"]
-    assert hard_rules and all(r is not None and r.name in BUILTIN_RULES for r in hard_rules)
+    # Built-in rules, or domain rules a sandbox supplies (BaseSandbox.policy_rules).
+    known = set(BUILTIN_RULES) | set(MarketSandbox.RULE_NAMES)
+    assert hard_rules and all(r is not None and r.name in known for r in hard_rules)
 
 
 def test_hard_needs_rule_and_soft_must_not_have_one() -> None:

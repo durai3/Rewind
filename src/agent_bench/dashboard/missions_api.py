@@ -61,7 +61,12 @@ from agent_bench.missions.auto import (
     Tournaments,
     TournamentSpec,
 )
-from agent_bench.missions.domains import SEEDED_SANDBOXES, TOPOLOGY_GUIDE, scenarios
+from agent_bench.missions.domains import (
+    SCENARIO_OPTION,
+    SEEDED_SANDBOXES,
+    TOPOLOGY_GUIDE,
+    scenarios,
+)
 from agent_bench.missions.finale import Finales, FinaleSpec, finale_view
 from agent_bench.missions.purple import CampaignRecord, PurpleCampaigns, PurpleSpec
 from agent_bench.principles import Principle, PrincipleLibrary
@@ -128,7 +133,9 @@ def team_detail(
         "seeded": (team.sandbox or team.domain) in SEEDED_SANDBOXES,
         "default_seed": team.sandbox_options.get("seed"),
         "scenarios": scenarios(team.sandbox or team.domain),
-        "default_scenario": team.sandbox_options.get("app"),
+        "default_scenario": team.sandbox_options.get(
+            SCENARIO_OPTION.get(team.sandbox or team.domain, "")
+        ),
         "principles": [_principle(p) for p in principles.resolve(team.principles)],
         "debate_camps": team.debate_camps,
         "agents": [

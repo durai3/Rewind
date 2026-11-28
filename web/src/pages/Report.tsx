@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 import { type SeatRow, SeatBars, TimelineChart } from "../components/Charts";
 import { CodeViewer, HiddenTests, LivePreview } from "../components/AppBench";
+import { FinanceReport } from "../components/FinanceReport";
 import { ClaimsLedger, Remediation, WeaknessMap } from "../components/Security";
 import { Shell } from "../components/Shell";
 import { Notice, Skeleton, StatTile, StateBadge } from "../components/ui";
@@ -11,6 +12,7 @@ import { fmtCount, fmtDuration, fmtScore, fmtUsd, titleCase, withoutToolLines } 
 import { useAsync, useMissionStream } from "../lib/hooks";
 import { href } from "../lib/router";
 import { isAppBench } from "../lib/appbench";
+import { isMarket } from "../lib/finance";
 import { securityMode } from "../lib/security";
 import { buildTimeline } from "../lib/timeline";
 import { type MissionSummary, type Scorecard, TOPOLOGIES } from "../lib/types";
@@ -214,6 +216,7 @@ export function Report({ missionId }: { missionId: string }) {
             </section>
           </div>
 
+          {isMarket(card) && <FinanceReport card={card} names={names} />}
           {isAppBench(card) && (
             <>
               <div className="report-grid">

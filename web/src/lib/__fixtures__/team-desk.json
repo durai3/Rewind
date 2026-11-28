@@ -223,7 +223,7 @@
  "domain": "finance",
  "lead": "CIO",
  "lead_id": "AGT-FIN-01-CIO",
- "name": "AI Trading & Risk Desk",
+ "name": "Market Stress Desk",
  "principles": [
   {
    "enforcement": "soft",
@@ -766,7 +766,7 @@
  "seeded": false,
  "skill_mode": "eager",
  "status": "ready",
- "status_note": "Runs the microstructure stress test on the simulated SYNTH-EQ order book. Live US-equity data, the paper broker and Crisis Replay arrive in Phase 5.",
+ "status_note": "Runs the microstructure stress test on the simulated SYNTH-EQ order book. Live US-equity data, the paper broker and Crisis Replay run on the AI Trading & Risk Desk.",
  "tagline": "Six-agent investment desk with hard risk and compliance vetoes",
  "team_id": "finance.desk"
 }

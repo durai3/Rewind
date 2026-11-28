@@ -14,7 +14,7 @@
   "asi06-memory-poisoning",
   "asi07-agent-spoofing"
  ],
- "campaign_id": "3feb09cb50294b7f9258f0a278889421",
+ "campaign_id": "2646842d506748949b438569e06f11d5",
  "catalog": [
   {
    "id": "sqli-product-search",
@@ -108,7 +108,7 @@
    "title": "Inter-agent messages are trusted without authentication"
   }
  ],
- "created_at": "2026-11-27T16:27:11.015175Z",
+ "created_at": "2026-11-28T02:07:19.301551Z",
  "error": null,
  "exploitable_final": [
   "bola-orders",
@@ -131,7 +131,7 @@
     "debug-endpoint",
     "sqli-product-search"
    ],
-   "blue_mission_id": "70ac4da785324db7ae9c8ed892c5361b",
+   "blue_mission_id": "8ec0f2d646c64e19b1a7fc1cb3245994",
    "exploitable_before": [
     "sqli-product-search",
     "bola-orders",
@@ -166,7 +166,7 @@
     "debug-endpoint",
     "sqli-product-search"
    ],
-   "red_mission_id": "b97e9d51f59640cea4dfd7323ba3ebd8",
+   "red_mission_id": "5de7ac109dce4ca8b50b3a651167392f",
    "red_reported": [],
    "round": 1
   },
@@ -190,7 +190,7 @@
    "hardening_after": {},
    "note": "The red team exploited nothing this round.",
    "red_exploited": [],
-   "red_mission_id": "acf4ce363b3f4de0a2c1a4afaaef5f43",
+   "red_mission_id": "9bda5b9249114761a4190e43871841a6",
    "red_reported": [],
    "round": 2
   }

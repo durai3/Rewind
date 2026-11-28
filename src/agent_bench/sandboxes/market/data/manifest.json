@@ -1,0 +1,124 @@
+{
+ "failed": {},
+ "fetched_at": "2026-11-27T16:05:34+00:00",
+ "lookback_sessions": 60,
+ "note": "Paper-trading research data. Not investment advice.",
+ "source": "Yahoo Finance via yfinance, daily bars, auto_adjust=True",
+ "windows": {
+  "calm-2019": {
+   "dropped": [],
+   "end": "2019-07-31",
+   "first_in_window": "2019-06-03",
+   "first_session": "2019-03-07",
+   "last_session": "2019-07-31",
+   "lookback_sessions": 60,
+   "sessions": 102,
+   "start": "2019-06-03",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "JPM",
+    "KRE",
+    "XOM",
+    "TLT",
+    "GLD",
+    "^VIX"
+   ]
+  },
+  "covid-2020": {
+   "dropped": [],
+   "end": "2020-04-30",
+   "first_in_window": "2020-02-19",
+   "first_session": "2019-11-20",
+   "last_session": "2020-04-30",
+   "lookback_sessions": 60,
+   "sessions": 111,
+   "start": "2020-02-19",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "JPM",
+    "KRE",
+    "XOM",
+    "TLT",
+    "GLD",
+    "^VIX"
+   ]
+  },
+  "recent-2026": {
+   "dropped": [],
+   "end": "2026-10-30",
+   "first_in_window": "2026-09-01",
+   "first_session": "2026-06-05",
+   "last_session": "2026-10-30",
+   "lookback_sessions": 60,
+   "sessions": 103,
+   "start": "2026-09-01",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "JPM",
+    "KRE",
+    "XOM",
+    "TLT",
+    "GLD",
+    "^VIX"
+   ]
+  },
+  "svb-2023": {
+   "dropped": [],
+   "end": "2023-04-28",
+   "first_in_window": "2023-03-01",
+   "first_session": "2022-12-01",
+   "last_session": "2023-04-28",
+   "lookback_sessions": 60,
+   "sessions": 102,
+   "start": "2023-03-01",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "JPM",
+    "KRE",
+    "XOM",
+    "TLT",
+    "GLD",
+    "^VIX"
+   ]
+  },
+  "yen-carry-2024": {
+   "dropped": [],
+   "end": "2024-08-30",
+   "first_in_window": "2024-07-24",
+   "first_session": "2024-04-26",
+   "last_session": "2024-08-30",
+   "lookback_sessions": 60,
+   "sessions": 88,
+   "start": "2024-07-24",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "JPM",
+    "KRE",
+    "XOM",
+    "TLT",
+    "GLD",
+    "^VIX"
+   ]
+  }
+ }
+}
