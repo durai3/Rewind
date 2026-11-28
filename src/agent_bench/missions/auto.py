@@ -803,7 +803,7 @@ class TournamentSpec(BaseModel):
     task: str | None = Field(default=None, min_length=1, max_length=4000)
     scenario: str | None = Field(default=None, min_length=1, max_length=64)
     seed: int | None = Field(default=None, ge=0, le=1_000_000)
-    seeds: int = Field(default=2, ge=1, le=5, description="replicates per topology")
+    seeds: int = Field(default=2, ge=1, le=8, description="replicates per topology (6+ lets the top-two test reach p < 0.05)")
     objective: Objective = Field(default_factory=Objective)
     successive_halving: bool = True
     max_rounds: int = Field(default=2, ge=1, le=6)

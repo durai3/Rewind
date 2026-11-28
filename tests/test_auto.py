@@ -294,7 +294,7 @@ def test_spec_validation() -> None:
     with pytest.raises(ValueError, match="must not repeat"):
         TournamentSpec(team_id="x", topologies=["star", "star"])
     with pytest.raises(ValueError):
-        TournamentSpec(team_id="x", seeds=6)
+        TournamentSpec(team_id="x", seeds=9)
     with pytest.raises(ValueError):
         TournamentSpec(team_id="x", topologies=[])
     with pytest.raises(ValueError, match="explicit model"):

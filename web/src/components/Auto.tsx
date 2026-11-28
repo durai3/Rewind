@@ -100,7 +100,7 @@ export function AutoOptions({
           <span>
             Replicates per topology: <span className="num">{value.replicates}</span>
           </span>
-          <input type="range" min={1} max={5} value={value.replicates} onChange={(e) => onChange({ ...value, replicates: Number(e.target.value) })} />
+          <input type="range" min={1} max={8} value={value.replicates} onChange={(e) => onChange({ ...value, replicates: Number(e.target.value) })} />
           <small>Replicate k uses scenario seed + k where the sandbox is seeded; otherwise it is a repeat.</small>
         </label>
 
