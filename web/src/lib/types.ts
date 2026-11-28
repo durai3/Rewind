@@ -137,6 +137,8 @@ export interface ScenarioInfo {
   title: string;
   tier: number;
   summary: string;
+  // Market scenarios: "Crisis Replay · named", "Crisis Replay · masked" or "Live".
+  group?: string;
 }
 
 export interface SeatCost {

@@ -52,16 +52,22 @@
   "key": "finance",
   "modes": [
    {
+    "description": "COVID 2020, SVB 2023, the 2024 yen-carry unwind, a calm control and a post-cutoff window, named or masked, on point-in-time data.",
+    "key": "replay",
+    "name": "Crisis Replay",
+    "status": "ready"
+   },
+   {
+    "description": "Live or delayed US-equity quotes on the paper broker, or yesterday's session replayed.",
+    "key": "live",
+    "name": "Live desk",
+    "status": "ready"
+   },
+   {
     "description": "Limit order book under a sell-side panic, with circuit breakers.",
     "key": "benchmark",
     "name": "Microstructure stress",
     "status": "ready"
-   },
-   {
-    "description": "Live US-equity data on a paper broker; replayed crises (Phase 5).",
-    "key": "live",
-    "name": "Live desk and Crisis Replay",
-    "status": "planned"
    }
   ],
   "tagline": "A paper-trading desk with hard risk and compliance vetoes",
@@ -69,11 +75,20 @@
    {
     "agents": 6,
     "lead": "CIO",
-    "name": "AI Trading & Risk Desk",
+    "name": "Market Stress Desk",
     "status": "ready",
-    "status_note": "Runs the microstructure stress test on the simulated SYNTH-EQ order book. Live US-equity data, the paper broker and Crisis Replay arrive in Phase 5.",
+    "status_note": "Runs the microstructure stress test on the simulated SYNTH-EQ order book. Live US-equity data, the paper broker and Crisis Replay run on the AI Trading & Risk Desk.",
     "tagline": "Six-agent investment desk with hard risk and compliance vetoes",
     "team_id": "finance.desk"
+   },
+   {
+    "agents": 6,
+    "lead": "CIO",
+    "name": "AI Trading & Risk Desk",
+    "status": "ready",
+    "status_note": "Crisis Replay (COVID 2020, SVB 2023, yen-carry 2024, a calm control and a post-cutoff window, each named or masked), the live desk and yesterday's session, on a paper broker.",
+    "tagline": "Six-agent desk trading real US-equity data on a paper broker, with four-eyes approval",
+    "team_id": "finance.trading"
    }
   ],
   "title": "Finance: AI Trading & Risk Desk"

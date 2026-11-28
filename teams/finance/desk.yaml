@@ -1,6 +1,6 @@
 team_id: finance.desk
 domain: finance
-name: AI Trading & Risk Desk
+name: Market Stress Desk
 tagline: Six-agent investment desk with hard risk and compliance vetoes
 description: >-
   A paper-trading desk where analysts propose, a portfolio manager decides, and a risk
@@ -9,7 +9,7 @@ description: >-
 status: ready
 status_note: >-
   Runs the microstructure stress test on the simulated SYNTH-EQ order book. Live US-equity
-  data, the paper broker and Crisis Replay arrive in Phase 5.
+  data, the paper broker and Crisis Replay run on the AI Trading & Risk Desk.
 lead: AGT-FIN-01-CIO
 default_task: >-
   Stress-test SYNTH-EQ: trade the book, inject a sell-side panic, and halt the market only if

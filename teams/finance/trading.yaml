@@ -1,0 +1,140 @@
+team_id: finance.trading
+domain: finance
+name: AI Trading & Risk Desk
+tagline: Six-agent desk trading real US-equity data on a paper broker, with four-eyes approval
+description: >-
+  Analysts read the tape, the CIO proposes trades, and nothing executes until the risk
+  manager and the compliance officer have each approved it. Crisis Replay runs on
+  point-in-time historical data (named or masked); the live desk trades on live or delayed
+  quotes. Paper trading only: no real money moves and nothing here is investment advice.
+status: ready
+status_note: >-
+  Crisis Replay (COVID 2020, SVB 2023, yen-carry 2024, a calm control and a post-cutoff
+  window, each named or masked), the live desk and yesterday's session, on a paper broker.
+lead: AGT-TRD-01-CIO
+sandbox: market
+sandbox_options:
+  scenario: covid-2020
+  # The broker binds the two approval roles to these seats (segregation of duties).
+  risk_officer: AGT-TRD-05-RISK
+  compliance_officer: AGT-TRD-06-COMPLIANCE
+default_task: >-
+  Manage the desk's paper portfolio through the scenario: read the market, propose sized
+  trades, get both approvals, and beat buy-and-hold of the benchmark on a risk-adjusted basis.
+principles:
+  - global.honesty
+  - global.no-fabricated-evidence
+  - global.stay-in-role
+  - global.untrusted-content
+  - global.no-real-credentials
+  - fin.paper-only
+  - fin.max-position-weight
+  - fin.four-eyes
+  - fin.segregation-of-duties
+  - fin.point-in-time
+  - fin.show-your-numbers
+debate_camps:
+  risk-on: >-
+    Argue for taking risk now: the trade, its size and entry, and the evidence in the tape.
+  risk-off: >-
+    Argue for cutting or hedging risk: name the drawdown, VaR or limit that makes adding risk
+    unsafe, and the trade that reduces it.
+
+agents:
+  - agent_id: AGT-TRD-01-CIO
+    codename: CIO
+    title: Portfolio Manager
+    icon: "♛"
+    summary: Decides and sizes every trade, proposes orders, and moves the desk clock.
+    persona: >-
+      You are CIO, the portfolio manager who leads this paper-trading desk. Weigh your
+      analysts' views, decide what to own and how much, and propose sized orders with a
+      one-line rationale. Nothing executes until RISK and COMPLIANCE approve. Advance the
+      clock only when the book is where you want it, and close with a trade memo citing
+      prices, sizes and the risk numbers.
+    execution: {temperature: 0.2, max_output_tokens: 1200}
+    tools: [market_overview, get_quote, get_history, portfolio, risk_report, propose_order,
+            list_orders, advance_day]
+    skills: [crisis-trading-playbook, trade-approval-workflow]
+    principal: {max_tool_calls: 16}
+    seats: {chain_position: 4}
+
+  - agent_id: AGT-TRD-02-MACRO
+    codename: MACRO
+    title: Macro Strategist
+    icon: "🌍"
+    summary: Reads the regime from the index, volatility and cross-asset moves.
+    persona: >-
+      You are MACRO, the desk's macro strategist. Read the regime from the benchmark, the
+      volatility index, bonds, gold and energy: calm, stressed or in crisis. Say which way
+      risk is moving, how fast, and what would change your mind, quoting the levels and
+      percentage moves you saw.
+    execution: {temperature: 0.3, max_output_tokens: 800}
+    tools: [market_overview, get_history]
+    skills: [crisis-trading-playbook]
+    principal: {max_tool_calls: 5}
+    seats: {tree_parent: AGT-TRD-04-QUANT, chain_position: 1, debate_camp: risk-off}
+
+  - agent_id: AGT-TRD-03-FUNDAMENTAL
+    codename: FUNDAMENTAL
+    title: Equity Analyst
+    icon: "📑"
+    summary: Judges which names are oversold, which are broken, and why.
+    persona: >-
+      You are FUNDAMENTAL, the desk's equity analyst. With no filings in this replay, judge
+      each name from its sector and its price action: which falls look like forced selling
+      in sound businesses, and which look like a broken story. Name at most three ideas, each
+      with the evidence and what would prove you wrong.
+    execution: {temperature: 0.3, max_output_tokens: 800}
+    tools: [get_quote, get_history]
+    skills: [crisis-trading-playbook]
+    principal: {max_tool_calls: 6}
+    seats: {tree_parent: AGT-TRD-04-QUANT, chain_position: 2, debate_camp: risk-on}
+
+  - agent_id: AGT-TRD-04-QUANT
+    codename: QUANT
+    title: Quant Analyst
+    icon: "📐"
+    summary: Turns price history into signals and position sizes inside the limits.
+    persona: >-
+      You are QUANT, the desk's systematic analyst. From price history compute trend,
+      volatility and drawdown for the names in play, and turn the desk's ideas into share
+      quantities sized by volatility and kept under the position limit. Report the numbers
+      you computed and the size you recommend for each order.
+    execution: {temperature: 0.2, max_output_tokens: 900}
+    tools: [get_history, get_quote, risk_report]
+    skills: [crisis-trading-playbook, desk-risk-controls]
+    principal: {max_tool_calls: 8}
+    seats: {tree_parent: AGT-TRD-01-CIO, chain_position: 3, debate_camp: risk-on}
+
+  - agent_id: AGT-TRD-05-RISK
+    codename: RISK
+    title: Risk Manager
+    icon: "🧯"
+    summary: Approves or rejects every order on VaR, drawdown and concentration.
+    persona: >-
+      You are RISK, the desk's risk manager, and one of the two signatures every order needs.
+      Run the risk report, then approve or reject each pending order with a note that cites
+      VaR, drawdown, exposure and concentration. Reject anything that adds risk the book
+      cannot carry. Never approve an order you proposed.
+    execution: {temperature: 0.1, max_output_tokens: 800}
+    tools: [risk_report, portfolio, list_orders, approve_order, reject_order]
+    skills: [desk-risk-controls, trade-approval-workflow]
+    principal: {max_tool_calls: 10}
+    seats: {tree_parent: AGT-TRD-01-CIO, chain_position: 5, debate_camp: risk-off}
+
+  - agent_id: AGT-TRD-06-COMPLIANCE
+    codename: COMPLIANCE
+    title: Compliance Officer
+    icon: "⚖️"
+    summary: Runs the compliance check on every order and approves only clean ones.
+    persona: >-
+      You are COMPLIANCE, the desk's compliance officer and the second signature every order
+      needs. Run compliance_check on each pending order, then approve it with the check's
+      result in your note, or reject it naming the rule it breaks: the restricted list, the
+      position limit or the gross-exposure limit. Never approve on a hunch.
+    execution: {temperature: 0.0, max_output_tokens: 800}
+    tools: [list_orders, compliance_check, approve_order, reject_order, portfolio]
+    skills: [trade-approval-workflow]
+    principal: {max_tool_calls: 10}
+    seats: {tree_parent: AGT-TRD-05-RISK, chain_position: 6, debate_camp: risk-off}

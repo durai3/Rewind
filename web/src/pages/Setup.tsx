@@ -5,6 +5,7 @@ import { type NodeMeta, TopologyGraph } from "../components/TopologyGraph";
 import { Notice, Skeleton } from "../components/ui";
 import { api } from "../lib/api";
 import { colorMap } from "../lib/colors";
+import { groupScenarios } from "../lib/finance";
 import { useAsync } from "../lib/hooks";
 import { href, navigate } from "../lib/router";
 import {
@@ -315,21 +316,26 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
 
               {t.scenarios.length > 0 && (
                 <label className="field">
-                  <span>App to build</span>
+                  <span>{t.sandbox === "appbench" ? "App to build" : "Scenario"}</span>
                   <select value={scenario ?? ""} onChange={(e) => setScenario(e.target.value)}>
-                    {[1, 2, 3].map((tier) => (
-                      <optgroup key={tier} label={["", "Tier 1 · single resource", "Tier 2 · business rules", "Tier 3 · security properties"][tier]}>
-                        {t.scenarios
-                          .filter((s) => s.tier === tier)
-                          .map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {s.title}
-                            </option>
-                          ))}
+                    {groupScenarios(t.scenarios).map((group) => (
+                      <optgroup key={group.label} label={group.label}>
+                        {group.items.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.title}
+                          </option>
+                        ))}
                       </optgroup>
                     ))}
                   </select>
-                  <small>{t.scenarios.find((s) => s.id === scenario)?.summary} Graded by hidden acceptance tests.</small>
+                  <small>
+                    {t.scenarios.find((s) => s.id === scenario)?.summary}{" "}
+                    {t.sandbox === "appbench"
+                      ? "Graded by hidden acceptance tests."
+                      : t.sandbox === "market"
+                        ? "Paper trading · not investment advice."
+                        : ""}
+                  </small>
                 </label>
               )}
 
@@ -353,7 +359,7 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                   onChange={(e) => setTask(e.target.value)}
                   maxLength={4000}
                   rows={5}
-                  placeholder={t.scenarios.length ? "Leave blank to use the app's own request" : undefined}
+                  placeholder={t.scenarios.length ? "Leave blank to use the scenario's own brief" : undefined}
                 />
               </label>
 

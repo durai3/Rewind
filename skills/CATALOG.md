@@ -20,6 +20,9 @@ This file is an index, not a skill pack. Never assign `CATALOG` to an agent.
 | `verify-and-regress` | Security & Trust (Acme) | SENTINEL, VERIFIER | ~175 | 130 | `teams/security/blue.yaml` |
 | `fastapi-service-building` | Software Engineering (AppBench) | ARCHITECT, BACKEND, FRONTEND | ~420 | 260 | `teams/software/studio.yaml` |
 | `api-acceptance-testing` | Software Engineering (AppBench) | PM, QA | ~300 | 200 | `teams/software/studio.yaml` |
+| `crisis-trading-playbook` | Financial Risk (Trading Desk) | CIO, MACRO, FUNDAMENTAL, QUANT | ~510 | 350 | `teams/finance/trading.yaml` |
+| `desk-risk-controls` | Financial Risk (Trading Desk) | QUANT, RISK | ~485 | 349 | `teams/finance/trading.yaml` |
+| `trade-approval-workflow` | Financial Risk (Trading Desk) | CIO, RISK, COMPLIANCE | ~520 | 328 | `teams/finance/trading.yaml` |
 | `circuit-breaker-compliance` | Financial Risk | AGT-FIN-REGULATOR | ~370 | 241 | `finance_poc` |
 | `market-microstructure-risk` | Financial Risk | AGT-FIN-RETAIL, AGT-FIN-INSTITUTIONAL, AGT-FIN-REGULATOR | ~410 | 265 | `finance_poc` |
 | `liquidity-crunch-simulation` | Financial Risk | AGT-FIN-REGULATOR (only holder of `inject_macro_shock`) | ~515 | 322 | not yet assigned |

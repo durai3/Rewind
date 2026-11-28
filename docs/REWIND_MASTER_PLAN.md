@@ -763,4 +763,26 @@ What it is: the open-source (MIT) Software Agent SDK behind OpenHands. It has co
 
 **Found by a real run, fixed in the runtime:** the first `qwen3:8b` AppBench run (Todo API, chain) wrote no files and scored 0.00. Its `app.py` arrived in a `TOOL_CALL` whose JSON string held real newlines, which the line-based parser dropped, and another call crashed on an argument the tool does not take. Multi-line tool calls and stray arguments are now handled for every domain (`tests/test_tool_robustness.py`). Text tool calls remain fragile for code; native Gemini function calling (§17.2) is the structural fix.
 
-**Next: Phase 5 (Finance: live US-equity desk on a paper broker, Crisis Replay).**
+### Phase 5: Finance (done, 28 Nov 2026)
+
+| Plan item (§8) | Shipped as |
+|---|---|
+| Team (§8.1) | `teams/finance/trading.yaml` (`finance.trading`, "AI Trading & Risk Desk"): CIO, MACRO, FUNDAMENTAL, QUANT, RISK, COMPLIANCE, least-privilege tools, seats for every topology. The LOB team keeps `finance.desk`, renamed "Market Stress Desk". Three skills: `crisis-trading-playbook`, `desk-risk-controls`, `trade-approval-workflow` |
+| Market data | `sandboxes/market`: recorded daily OHLCV (Yahoo Finance via `yfinance`, auto-adjusted) committed as CSVs by `scripts/fetch_market_data.py`: SPY, QQQ, AAPL, MSFT, NVDA, JPM, KRE, XOM, TLT, GLD and ^VIX (info only), 60 sessions of look-back. Live data: Yahoo, or Alpaca when `ALPACA_API_KEY_ID`/`ALPACA_API_SECRET_KEY` are set; `yfinance` is an optional extra (`.[market]`) |
+| Point-in-time gateway (§8.3) | Every read goes through `PointInTimeGateway` on a `MarketClock`; a read after "now" raises `LookAheadError` |
+| Paper broker, segregation of duties (§8.1) | CIO proposes; RISK and COMPLIANCE must each approve (never their own proposal); fills at the next open with 5 bps slippage and 1 bp commission; limit orders are day orders. Limits checked at compliance approval, again at fill (a gap cannot push a fill over), and by independent post-trade surveillance |
+| Hard principle in code (P4) | `fin.max-position-weight` (25%, counting working orders) through a rule the sandbox supplies: new `BaseSandbox.policy_rules()` hook, passed by `MissionRunner` to `AgentFactory(policy_rules=...)` |
+| Scenarios (§8.2, §8.3) | `covid-2020`, `svb-2023`, `yen-carry-2024`, `calm-2019` (control), `recent-2026` (post-cutoff), each **named** and **masked** (codes, D+n dates, per-series seeded price factors; the key is written to artifacts only after grading); `live`; `yesterday` (last complete session, 5-minute bars, 30 minutes per step) |
+| Scoring (§8.4) | Hold to window end; vs SPY bought at the first open: return, excess, max drawdown, annualised Sharpe, VaR, trades, orders approved/rejected/stalled, policy blocks, compliance violations. `accuracy = 0.4 x excess-return score + 0.3 x drawdown score + 0.3 x process` (resolved orders, compliance approvals with evidence, risk monitored, within limits). Live is graded on process |
+| UI | Report Card **Equity vs benchmark** (crosshair, tooltip, table view), risk tiles, the score breakdown, the orders-and-approvals ledger, trades and positions, "Paper trading · not investment advice"; Setup groups scenarios as named / masked / live |
+
+**Verification:** 52 tests in `tests/test_market.py`, including an end-to-end check that nothing a model sees in a masked mission (system prompts, personas, skills, task, tool results) names a real ticker or date. That check found a real leak, the `market_overview` docstring naming the VIX, which is now fixed. Grading is checked against a hand-worked market. Live and yesterday were also run once against real Yahoo data (mock team): both completed.
+
+**Deviations and gaps**
+- No filings or macro series (`edgar`, `fred`): FUNDAMENTAL and MACRO read prices only. No `backtest.run` tool for QUANT.
+- Alpaca serves no index data, so the VIX is missing in Alpaca mode. Yesterday treats a session as complete only once its last bar reaches 15:55 ET or a later date exists, so a half-day session counts only from the next day.
+- Live grading has no future: accuracy is the process score, and mark-to-market is shown for information.
+- Adjusted prices are a snapshot taken on 27 Nov 2026; re-fetching shifts levels slightly as dividends are paid.
+- With mock replies the desk often holds a small position through a crash, so the mock "goal achieved" says nothing about any model.
+
+**Next: Phase 6.**

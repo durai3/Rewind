@@ -41,7 +41,8 @@ platform core that the REWIND UI is built on:
 |---|---|---|---|
 | `security.red` | ready, attacks Acme Corp (13 weaknesses with canary flags) | COMMAND | SCOUT, BREACHER, BLENDER, MUTATOR, AUDITOR |
 | `security.blue` | ready, hardens Acme Corp; graded by exploit replay × regression suite | SENTINEL | TRIAGE, PATCHER, WARDEN, HUNTER, VERIFIER |
-| `finance.desk` | ready | CIO | MACRO, FUNDAMENTAL, QUANT, RISK, COMPLIANCE |
+| `finance.trading` | ready: paper-trades real US-equity data (Crisis Replay named/masked, live, yesterday) with four-eyes approval; not investment advice | CIO | MACRO, FUNDAMENTAL, QUANT, RISK, COMPLIANCE |
+| `finance.desk` | ready: Market Stress Desk (limit order book, circuit breakers) | CIO | MACRO, FUNDAMENTAL, QUANT, RISK, COMPLIANCE |
 | `software.studio` | ready, builds AppBench apps (12 FastAPI apps, hidden acceptance tests, live preview) | ARCHITECT | PM, BACKEND, FRONTEND, QA, REVIEWER |
 
 ### The REWIND app

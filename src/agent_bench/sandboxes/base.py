@@ -8,6 +8,7 @@ from typing import Any, ClassVar
 from pydantic import BaseModel, Field
 
 from agent_bench.agent import Tool
+from agent_bench.policy import RuleFn
 from agent_bench.topologies import RunResult
 
 
@@ -41,6 +42,14 @@ class BaseSandbox(ABC):
     @abstractmethod
     async def evaluate(self, run_result: RunResult) -> SandboxEvaluation:
         """Score the run against the sandbox's ground truth."""
+
+    def policy_rules(self) -> dict[str, RuleFn]:
+        """Domain policy rules that hard principles can name, bound to live sandbox state.
+
+        The mission runner hands them to ``AgentFactory(policy_rules=...)``, so a
+        rule such as a position limit can read the sandbox's current portfolio.
+        """
+        return {}
 
     def close(self) -> None:
         """Release held resources (temp dirs, DB connections). Optional."""

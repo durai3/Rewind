@@ -14,7 +14,7 @@ interface TipState {
   body: ReactNode;
 }
 
-function useTooltip() {
+export function useTooltip() {
   const box = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<TipState | null>(null);
   const show = (event: React.MouseEvent, body: ReactNode) => {

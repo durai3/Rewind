@@ -12,6 +12,10 @@ from agent_bench.runner.scenarios import SCENARIOS, Domain
 from agent_bench.sandboxes import AcmeSandbox, BaseSandbox
 from agent_bench.sandboxes.appbench.catalog import apps, get_app
 from agent_bench.sandboxes.appbench.sandbox import AppBenchSandbox
+from agent_bench.sandboxes.market.catalog import DEFAULT_SCENARIO as MARKET_DEFAULT
+from agent_bench.sandboxes.market.catalog import SCENARIOS as MARKET_SCENARIOS
+from agent_bench.sandboxes.market.catalog import get_scenario as market_scenario
+from agent_bench.sandboxes.market.sandbox import MAX_STEPS, MarketSandbox, mock_script, task_for
 
 ModeStatus = Literal["ready", "planned"]
 
@@ -79,16 +83,26 @@ DOMAINS: dict[str, DomainCard] = {
         ),
         modes=[
             DomainMode(
+                key="replay",
+                name="Crisis Replay",
+                status="ready",
+                description=(
+                    "COVID 2020, SVB 2023, the 2024 yen-carry unwind, a calm control and a "
+                    "post-cutoff window, named or masked, on point-in-time data."
+                ),
+            ),
+            DomainMode(
+                key="live",
+                name="Live desk",
+                status="ready",
+                description="Live or delayed US-equity quotes on the paper broker, or yesterday's "
+                "session replayed.",
+            ),
+            DomainMode(
                 key="benchmark",
                 name="Microstructure stress",
                 status="ready",
                 description="Limit order book under a sell-side panic, with circuit breakers.",
-            ),
-            DomainMode(
-                key="live",
-                name="Live desk and Crisis Replay",
-                status="planned",
-                description="Live US-equity data on a paper broker; replayed crises (Phase 5).",
             ),
         ],
     ),
@@ -164,15 +178,27 @@ SANDBOXES: dict[str, Callable[..., BaseSandbox]] = {
     **{key: scenario.sandbox_factory for key, scenario in SCENARIOS.items()},
     "acme": AcmeSandbox,
     "appbench": AppBenchSandbox,
+    "market": MarketSandbox,
 }
 # Sandboxes whose scenario is drawn from a seed (MissionSpec.seed).
 SEEDED_SANDBOXES = frozenset({"acme"})
 # Sandboxes offering named scenarios (MissionSpec.scenario), and the option that selects one.
-SCENARIO_OPTION = {"appbench": "app"}
+SCENARIO_OPTION = {"appbench": "app", "market": "scenario"}
 
 
 def scenarios(kind: str) -> list[dict[str, Any]]:
-    """The named scenarios a sandbox offers (AppBench apps), for the setup screen."""
+    """The named scenarios a sandbox offers (AppBench apps, market windows), for setup."""
+    if kind == "market":
+        return [
+            {
+                "id": s.id,
+                "title": s.title,
+                "tier": s.order,
+                "group": s.group,
+                "summary": f"{s.summary} {s.graded_on}",
+            }
+            for s in MARKET_SCENARIOS.values()
+        ]
     if kind != "appbench":
         return []
     return [
@@ -186,12 +212,17 @@ def check_scenario(kind: str, scenario: str) -> None:
         raise ValueError(f"sandbox '{kind}' has no named scenarios")
     if kind == "appbench":
         get_app(scenario)
+    if kind == "market":
+        market_scenario(scenario)
 
 
 def default_task(kind: str, options: dict[str, Any]) -> str | None:
-    """The task a scenario implies (an AppBench app's request), when the sandbox has one."""
+    """The task a scenario implies (an AppBench app's request, a desk brief), if any."""
     if kind == "appbench":
         return get_app(options.get("app", "todo-api")).task()
+    if kind == "market":
+        scenario = market_scenario(options.get("scenario", MARKET_DEFAULT))
+        return task_for(scenario, int(options.get("max_steps", MAX_STEPS)))
     return None
 
 
@@ -232,6 +263,8 @@ def mock_responses(kind: str, options: dict[str, Any] | None = None) -> tuple[st
         return (_ACME_BLUE_SCRIPT if (options or {}).get("mode") == "blue" else _ACME_RED_SCRIPT,)
     if kind == "appbench":
         return (_appbench_script((options or {}).get("app", "todo-api")),)
+    if kind == "market":
+        return (mock_script((options or {}).get("scenario", MARKET_DEFAULT)),)
     return SCENARIOS[kind].mock_responses
 
 

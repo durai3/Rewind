@@ -302,6 +302,7 @@ class MissionRunner:
                 llm_provider=self._mock_provider(spec, kind, options),
                 tracer_provider=tracer_provider,
                 principle_library=self.principles,
+                policy_rules=sandbox.policy_rules(),
             )
             agents = factory.build()
             topology = TopologyFactory.create(
