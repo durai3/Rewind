@@ -128,6 +128,7 @@ def team_detail(
         "lead_id": team.lead,
         "default_task": team.default_task,
         "skill_mode": team.skill_mode,
+        "prompt_mode": team.prompt_mode,
         "sandbox": team.sandbox or team.domain,
         "sandbox_mode": team.sandbox_options.get("mode"),
         "seeded": (team.sandbox or team.domain) in SEEDED_SANDBOXES,

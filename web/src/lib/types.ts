@@ -5,6 +5,7 @@
 export type Topology = "star" | "tree" | "mesh" | "chain" | "blackboard" | "debate";
 export type RoutingMode = "llm" | "deterministic";
 export type SkillMode = "eager" | "progressive";
+export type PromptMode = "isolated_scoped" | "shared_monolithic" | "structured_handshake";
 export type Provider = "mock" | "ollama" | "openai" | "gemini";
 export type TeamStatus = "ready" | "preview";
 export type MissionState = "queued" | "running" | "finished" | "error";
@@ -93,6 +94,7 @@ export interface TeamDetail extends Omit<TeamSummary, "agents"> {
   lead_id: string;
   default_task: string;
   skill_mode: SkillMode;
+  prompt_mode: PromptMode;
   sandbox: string;
   sandbox_mode: string | null;
   seeded: boolean;
@@ -127,6 +129,7 @@ export interface MissionSpec {
   model?: string | null;
   task?: string | null;
   skill_mode?: SkillMode | null;
+  prompt_mode?: PromptMode | null;
   max_rounds: number;
   seed?: number | null;
   scenario?: string | null;
@@ -159,6 +162,7 @@ export interface Scorecard {
   topology: Topology;
   routing_mode: RoutingMode;
   skill_mode: SkillMode;
+  prompt_mode: PromptMode;
   provider: Provider;
   model: string;
   task: string;

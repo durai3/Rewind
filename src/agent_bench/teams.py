@@ -33,6 +33,7 @@ from agent_bench.config import (
     ComputeConfig,
     FrameworkConfig,
     PrincipalConfig,
+    PromptMode,
     RoutingMode,
     SeatCompute,
     SkillMode,
@@ -103,6 +104,7 @@ class Team(_Model):
     default_task: str = Field(min_length=1)
     principles: list[str] = Field(default_factory=list)
     skill_mode: SkillMode = "eager"
+    prompt_mode: PromptMode = "isolated_scoped"
     # Sandbox kind (agent_bench.missions.domains.SANDBOXES); None means the domain's own.
     sandbox: str | None = None
     sandbox_options: dict[str, Any] = Field(default_factory=dict)
@@ -192,6 +194,7 @@ class Team(_Model):
         *,
         routing_mode: RoutingMode = "llm",
         skill_mode: SkillMode | None = None,
+        prompt_mode: PromptMode | None = None,
         telemetry: TelemetryConfig | None = None,
     ) -> FrameworkConfig:
         """A run profile with the cards in ``topology``'s seat order."""
@@ -202,6 +205,7 @@ class Team(_Model):
             selected_communication_topology=topology,
             routing_mode=routing_mode,
             skill_mode=skill_mode or self.skill_mode,
+            prompt_mode=prompt_mode or self.prompt_mode,
             principles=self.principles,
             base_compute_layer=compute,
             agent_swarm_factory=[self.card(aid).to_profile() for aid in order],

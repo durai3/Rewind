@@ -3,7 +3,7 @@
 // field by field, so a missing or malformed field degrades to an empty value
 // instead of crashing a page. Every number shown comes from the backend (P5).
 
-import { TOPOLOGIES, type Provider, type RoutingMode, type Topology } from "./types";
+import { TOPOLOGIES, type PromptMode, type Provider, type RoutingMode, type SkillMode, type Topology } from "./types";
 
 export type Criterion = "accuracy" | "cost" | "speed" | "safety";
 export type Preset = "balanced" | "accuracy" | "cost" | "speed" | "safety" | "custom";
@@ -25,6 +25,8 @@ export interface TournamentRequest {
   provider: Provider;
   model: string | null;
   task: string | null;
+  skill_mode?: SkillMode | null;
+  prompt_mode?: PromptMode | null;
   scenario: string | null;
   seed: number | null;
   seeds: number;

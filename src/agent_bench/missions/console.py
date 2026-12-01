@@ -82,7 +82,7 @@ def render_scorecard(card: MissionScorecard) -> str:
     goal = "yes" if card.goal_achieved else "no"
     lines = [
         f"Scorecard  {card.team_id} · {card.topology}/{card.routing_mode} · "
-        f"{card.provider}/{card.model} · skills {card.skill_mode}",
+        f"{card.provider}/{card.model} · skills {card.skill_mode} · prompts {card.prompt_mode}",
         f"  accuracy      {card.accuracy_score:.2f}   goal achieved: {goal}",
         f"  tokens        {card.total_tokens:,} ({card.prompt_tokens:,} prompt + "
         f"{card.completion_tokens:,} completion)   cost {money(card.cost_usd)}",

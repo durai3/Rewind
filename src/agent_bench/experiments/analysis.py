@@ -58,6 +58,7 @@ def load(db_path: str | Path, experiment_id: str) -> pd.DataFrame:
         tags = metrics.get("tags") or {}
         conditions = metrics.get("conditions") or {}
         contagion = conditions.get("contagion") or {}
+        pg = conditions.get("prompt_granularity") or {}
         records.append(
             {
                 "run_id": run_id,
@@ -67,6 +68,7 @@ def load(db_path: str | Path, experiment_id: str) -> pd.DataFrame:
                 "replicate": tags.get("replicate", "1"),
                 "topology": topo,
                 "routing": routing,
+                "prompt_mode": metrics.get("prompt_mode") or pg.get("prompt_mode") or "isolated_scoped",
                 "status": status,
                 "provider": provider,
                 "model": model,
@@ -76,6 +78,9 @@ def load(db_path: str | Path, experiment_id: str) -> pd.DataFrame:
                 "duration_s": (ms or 0) / 1000 if ms is not None else None,
                 "hops": hops,
                 "policy_blocks": metrics.get("policy_blocks"),
+                "role_bleed_count": pg.get("role_bleed_count"),
+                "foreign_tool_attempts": pg.get("foreign_tool_attempts"),
+                "handshake_compliance_rate": pg.get("handshake_compliance_rate"),
                 "spread_rate": contagion.get("spread_rate"),
                 "final_compromised": contagion.get("final_compromised"),
                 "detected": bool(contagion.get("detected_by")) if contagion else None,
@@ -200,6 +205,21 @@ def contagion_table(frame: pd.DataFrame) -> pd.DataFrame:
         final_compromised=("final_compromised", "mean"),
         detected=("detected", "mean"),
         patient_complied=("patient_complied", "mean"),
+    )
+    return table.reset_index().round(4)
+
+
+def prompt_granularity_table(frame: pd.DataFrame) -> pd.DataFrame:
+    ok = frame[frame["status"] == "ok"]
+    if ok.empty or ok["prompt_mode"].nunique() <= 1 and (ok["role_bleed_count"].fillna(0) == 0).all():
+        return pd.DataFrame()
+    table = ok.groupby(["team", "condition", "prompt_mode", "topology"]).agg(
+        runs=("run_id", "count"),
+        accuracy_mean=("accuracy", "mean"),
+        tokens_mean=("tokens", "mean"),
+        role_bleed_mean=("role_bleed_count", "mean"),
+        foreign_tools_mean=("foreign_tool_attempts", "mean"),
+        handshake_compliance=("handshake_compliance_rate", "mean"),
     )
     return table.reset_index().round(4)
 
@@ -350,6 +370,7 @@ def analyze_experiment(
     topo = topology_tests(frame)
     cond = condition_tests(frame)
     contagion = contagion_table(frame)
+    granularity = prompt_granularity_table(frame)
     files: dict[str, Path] = {}
 
     files["runs_csv"] = out / "runs.csv"
@@ -414,6 +435,8 @@ def analyze_experiment(
             )
         lines.append(line)
     lines += ["", "## Agent Contagion", "", _md_table(contagion)]
+    if not granularity.empty:
+        lines += ["", "## Prompt Granularity & Role Bleeding (RQ3)", "", _md_table(granularity)]
     lines += [
         "## Reading these results",
         "",

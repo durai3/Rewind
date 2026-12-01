@@ -30,6 +30,7 @@ from agent_bench.llm import (
 )
 from agent_bench.policy import PolicyEngine, RuleFn
 from agent_bench.principles import Principle, PrincipleLibrary, principles_prompt
+from agent_bench.prompts import STRUCTURED_HANDSHAKE_PROMPT, build_monolithic_persona
 from agent_bench.skills import LOAD_SKILL_TOOL, SkillRegistry
 from agent_bench.tool_parser import ToolCall as ParsedToolCall
 from agent_bench.tool_parser import (
@@ -764,13 +765,19 @@ class AgentFactory:
         provider = self.tracer_provider or trace.get_tracer_provider()
         tools = self._resolve_tools(profile)
         mode = self.config.skill_mode
-        persona = profile.role_persona.strip()
+        prompt_mode = self.config.prompt_mode
+        if prompt_mode == "shared_monolithic":
+            persona = build_monolithic_persona(profile, self.config.agent_swarm_factory)
+        else:
+            persona = profile.role_persona.strip()
         stated = principles_prompt(self.principles_for(profile))
         if stated:
             persona += "\n\n" + stated
         system_prompt = self.skill_registry.build_system_prompt(
             persona, profile.assigned_skills, mode=mode
         )
+        if prompt_mode == "structured_handshake":
+            system_prompt += "\n\n" + STRUCTURED_HANDSHAKE_PROMPT
         if mode == "progressive" and profile.assigned_skills:
             if LOAD_SKILL_TOOL in tools:
                 raise ValueError(

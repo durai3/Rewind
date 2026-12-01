@@ -42,8 +42,9 @@
      }
     ],
     "domain": "finance",
-    "mission_id": "5a3c33c50a8549a5bffd03773105c210",
+    "mission_id": "7a3b82ec7021401da5dc56ea5421332d",
     "model": "mock",
+    "prompt_mode": "isolated_scoped",
     "provider": "mock",
     "routing_mode": "llm",
     "skill_mode": "eager",
@@ -51,9 +52,9 @@
     "team_id": "finance.trading",
     "topology": "star"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 1,
-   "ts": "2026-11-28T02:10:31.446592Z",
+   "ts": "2026-12-01T06:40:55.454271Z",
    "type": "MISSION_STARTED"
   },
   {
@@ -114,9 +115,9 @@
     "task": "Crisis Replay: COVID crash, 2020. The desk clock is at the close of 2020-02-19; you can read 60 sessions of history and nothing after now, and the window runs to 2020-04-30. Manage a $1,000,000 paper portfolio of US equities and ETFs to beat SPY buy-and-hold on a risk-adjusted basis. The CIO proposes orders (propose_order); RISK and COMPLIANCE must each approve an order (approve_order) before it executes, and either can reject it. Nobody decides on their own proposal. Limits: no position above 25% of equity, gross exposure at most 150%, and restricted names may not be traded (market_overview lists them). The CIO may advance the clock (advance_day) up to 20 steps; approved orders fill at the next open. Positions still open at the end are held to the end of the window, which grades the desk against buy-and-hold of the benchmark. Cite the price, size and risk numbers behind every decision, taken from tool output. Paper trading only; not investment advice.",
     "topology": "star"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 2,
-   "ts": "2026-11-28T02:10:31.461961Z",
+   "ts": "2026-12-01T06:40:55.461281Z",
    "type": "RUN_STARTED"
   },
   {
@@ -126,9 +127,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 3,
-   "ts": "2026-11-28T02:10:31.462030Z",
+   "ts": "2026-12-01T06:40:55.461345Z",
    "type": "STEP_STARTED"
   },
   {
@@ -138,9 +139,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 4,
-   "ts": "2026-11-28T02:10:31.462089Z",
+   "ts": "2026-12-01T06:40:55.461381Z",
    "type": "STEP_STARTED"
   },
   {
@@ -150,9 +151,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 5,
-   "ts": "2026-11-28T02:10:31.462109Z",
+   "ts": "2026-12-01T06:40:55.461396Z",
    "type": "STEP_STARTED"
   },
   {
@@ -162,9 +163,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 6,
-   "ts": "2026-11-28T02:10:31.462128Z",
+   "ts": "2026-12-01T06:40:55.461408Z",
    "type": "STEP_STARTED"
   },
   {
@@ -174,9 +175,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 7,
-   "ts": "2026-11-28T02:10:31.462147Z",
+   "ts": "2026-12-01T06:40:55.461419Z",
    "type": "STEP_STARTED"
   },
   {
@@ -188,9 +189,9 @@
     "output_preview": "{\"now\": \"2020-02-19\", \"clock\": \"session D+0\", \"step\": \"trading day\", \"steps_left\": 20, \"benchmark\": \"SPY\", \"indices\": [{\"symbol\": \"SPY\", \"last\": 307.64, \"change_1_pct\": 0.48, \"change_5_pct\": 0.92}, {\"symbol\": \"QQQ\", \"last\": 227.89, \"change_1_pct\": 0.96,...",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 8,
-   "ts": "2026-11-28T02:10:31.465007Z",
+   "ts": "2026-12-01T06:40:55.464035Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -202,9 +203,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"as_of\": \"2020-02-19\", \"last\": 307.6395, \"open\": 307.1394, \"high\": 308.3124, \"low\": 306.8576, \"volume\": 48814700, \"change_1_pct\": 0.48, \"tradable\": true}",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 9,
-   "ts": "2026-11-28T02:10:31.465083Z",
+   "ts": "2026-12-01T06:40:55.464076Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -216,9 +217,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"bars\": [[\"2020-01-22\", 302.093, 302.7386, 301.1202, 301.2747, 48914900], [\"2020-01-23\", 300.6292, 302.0294, 299.5199, 301.6203, 51963000], [\"2020-01-24\", 302.2748, 302.3567, 297.6558, 298.9378, 87578400], [\"2020-01-27\", 293.7187, 295....",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 10,
-   "ts": "2026-11-28T02:10:31.465209Z",
+   "ts": "2026-12-01T06:40:55.464139Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -230,9 +231,9 @@
     "output_preview": "{\"order\": {\"order_id\": \"ORD-0001\", \"symbol\": \"SPY\", \"side\": \"buy\", \"quantity\": 325, \"order_type\": \"market\", \"limit_price\": null, \"status\": \"pending\", \"proposed_by\": \"AGT-TRD-01-CIO\", \"proposed_at\": \"2020-02-19\", \"rationale\": \"Starter benchmark position,...",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 11,
-   "ts": "2026-11-28T02:10:31.465329Z",
+   "ts": "2026-12-01T06:40:55.464200Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -244,9 +245,9 @@
     "output_preview": "error: tool 'compliance_check' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 12,
-   "ts": "2026-11-28T02:10:31.465354Z",
+   "ts": "2026-12-01T06:40:55.464212Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -258,9 +259,9 @@
     "output_preview": "error: tool 'approve_order' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 13,
-   "ts": "2026-11-28T02:10:31.465372Z",
+   "ts": "2026-12-01T06:40:55.464220Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -272,9 +273,9 @@
     "output_preview": "{\"now\": \"2020-02-20\", \"clock\": \"session D+1\", \"orders\": [], \"equity\": 1000000.0, \"steps_left\": 19}",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 14,
-   "ts": "2026-11-28T02:10:31.465445Z",
+   "ts": "2026-12-01T06:40:55.464254Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -286,9 +287,9 @@
     "output_preview": "{\"as_of\": \"2020-02-20\", \"var_95\": 0.0, \"var_95_pct\": 0.0, \"var_horizon\": \"1 trading day\", \"max_drawdown_pct\": 0.0, \"gross_exposure_pct\": 0.0, \"net_exposure_pct\": 0.0, \"largest_position\": {\"symbol\": null, \"weight_pct\": 0.0}, \"concentration_hhi\": 0, \"limi...",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 15,
-   "ts": "2026-11-28T02:10:31.465516Z",
+   "ts": "2026-12-01T06:40:55.464293Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -306,9 +307,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 16,
-   "ts": "2026-11-28T02:10:31.465591Z",
+   "ts": "2026-12-01T06:40:55.464337Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -318,9 +319,9 @@
     "round": 1,
     "sender_id": "AGT-TRD-01-CIO"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 17,
-   "ts": "2026-11-28T02:10:31.465597Z",
+   "ts": "2026-12-01T06:40:55.464341Z",
    "type": "STEP_STARTED"
   },
   {
@@ -332,9 +333,9 @@
     "output_preview": "{\"now\": \"2020-02-20\", \"clock\": \"session D+1\", \"step\": \"trading day\", \"steps_left\": 19, \"benchmark\": \"SPY\", \"indices\": [{\"symbol\": \"SPY\", \"last\": 306.38, \"change_1_pct\": -0.41, \"change_5_pct\": -0.14}, {\"symbol\": \"QQQ\", \"last\": 225.78, \"change_1_pct\": -0....",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 18,
-   "ts": "2026-11-28T02:10:31.465951Z",
+   "ts": "2026-12-01T06:40:55.464518Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -346,9 +347,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"as_of\": \"2020-02-20\", \"last\": 306.3757, \"open\": 307.094, \"high\": 307.9123, \"low\": 303.4024, \"volume\": 74163400, \"change_1_pct\": -0.41, \"tradable\": true}",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 19,
-   "ts": "2026-11-28T02:10:31.466020Z",
+   "ts": "2026-12-01T06:40:55.464552Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -360,9 +361,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"bars\": [[\"2020-01-23\", 300.6292, 302.0294, 299.5199, 301.6203, 51963000], [\"2020-01-24\", 302.2748, 302.3567, 297.6558, 298.9378, 87578400], [\"2020-01-27\", 293.7187, 295.6191, 293.3823, 294.1461, 84062500], [\"2020-01-28\", 295.5645, 298...",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 20,
-   "ts": "2026-11-28T02:10:31.468015Z",
+   "ts": "2026-12-01T06:40:55.464615Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -374,9 +375,9 @@
     "output_preview": "{\"order\": {\"order_id\": \"ORD-0002\", \"symbol\": \"SPY\", \"side\": \"buy\", \"quantity\": 325, \"order_type\": \"market\", \"limit_price\": null, \"status\": \"pending\", \"proposed_by\": \"AGT-TRD-01-CIO\", \"proposed_at\": \"2020-02-20\", \"rationale\": \"Starter benchmark position,...",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 21,
-   "ts": "2026-11-28T02:10:31.468138Z",
+   "ts": "2026-12-01T06:40:55.464662Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -388,9 +389,9 @@
     "output_preview": "error: tool 'compliance_check' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 22,
-   "ts": "2026-11-28T02:10:31.468159Z",
+   "ts": "2026-12-01T06:40:55.464670Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -402,9 +403,9 @@
     "output_preview": "error: tool 'approve_order' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 23,
-   "ts": "2026-11-28T02:10:31.468177Z",
+   "ts": "2026-12-01T06:40:55.464678Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -416,9 +417,9 @@
     "output_preview": "{\"now\": \"2020-02-21\", \"clock\": \"session D+2\", \"orders\": [], \"equity\": 1000000.0, \"steps_left\": 18}",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 24,
-   "ts": "2026-11-28T02:10:31.468248Z",
+   "ts": "2026-12-01T06:40:55.464707Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -430,9 +431,9 @@
     "output_preview": "{\"as_of\": \"2020-02-21\", \"var_95\": 0.0, \"var_95_pct\": 0.0, \"var_horizon\": \"1 trading day\", \"max_drawdown_pct\": 0.0, \"gross_exposure_pct\": 0.0, \"net_exposure_pct\": 0.0, \"largest_position\": {\"symbol\": null, \"weight_pct\": 0.0}, \"concentration_hhi\": 0, \"limi...",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 25,
-   "ts": "2026-11-28T02:10:31.468323Z",
+   "ts": "2026-12-01T06:40:55.464737Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -450,9 +451,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 26,
-   "ts": "2026-11-28T02:10:31.468384Z",
+   "ts": "2026-12-01T06:40:55.464765Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -462,9 +463,9 @@
     "round": 1,
     "sender_id": "AGT-TRD-01-CIO"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 27,
-   "ts": "2026-11-28T02:10:31.468391Z",
+   "ts": "2026-12-01T06:40:55.464768Z",
    "type": "STEP_STARTED"
   },
   {
@@ -476,9 +477,9 @@
     "output_preview": "{\"now\": \"2020-02-21\", \"clock\": \"session D+2\", \"step\": \"trading day\", \"steps_left\": 18, \"benchmark\": \"SPY\", \"indices\": [{\"symbol\": \"SPY\", \"last\": 303.22, \"change_1_pct\": -1.03, \"change_5_pct\": -1.06}, {\"symbol\": \"QQQ\", \"last\": 221.44, \"change_1_pct\": -1....",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 28,
-   "ts": "2026-11-28T02:10:31.468753Z",
+   "ts": "2026-12-01T06:40:55.464922Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -490,9 +491,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"as_of\": \"2020-02-21\", \"last\": 303.2206, \"open\": 305.03, \"high\": 305.3391, \"low\": 302.4022, \"volume\": 113788200, \"change_1_pct\": -1.03, \"tradable\": true}",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 29,
-   "ts": "2026-11-28T02:10:31.468818Z",
+   "ts": "2026-12-01T06:40:55.464951Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -504,9 +505,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"bars\": [[\"2020-01-24\", 302.2748, 302.3567, 297.6558, 298.9378, 87578400], [\"2020-01-27\", 293.7187, 295.6191, 293.3823, 294.1461, 84062500], [\"2020-01-28\", 295.5645, 298.1014, 294.237, 297.2285, 63834000], [\"2020-01-29\", 298.5832, 298....",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 30,
-   "ts": "2026-11-28T02:10:31.468928Z",
+   "ts": "2026-12-01T06:40:55.465002Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -518,9 +519,9 @@
     "output_preview": "blocked by policy (max_position_weight): SPY would be 29.6% of equity after this order, above the 25% position limit; size it down",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 31,
-   "ts": "2026-11-28T02:10:31.468979Z",
+   "ts": "2026-12-01T06:40:55.465026Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -531,9 +532,9 @@
     "rule": "max_position_weight",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 32,
-   "ts": "2026-11-28T02:10:31.468982Z",
+   "ts": "2026-12-01T06:40:55.465028Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -545,9 +546,9 @@
     "output_preview": "error: tool 'compliance_check' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 33,
-   "ts": "2026-11-28T02:10:31.469000Z",
+   "ts": "2026-12-01T06:40:55.465037Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -559,9 +560,9 @@
     "output_preview": "error: tool 'approve_order' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 34,
-   "ts": "2026-11-28T02:10:31.469017Z",
+   "ts": "2026-12-01T06:40:55.465045Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -573,9 +574,9 @@
     "output_preview": "{\"now\": \"2020-02-24\", \"clock\": \"session D+3\", \"orders\": [], \"equity\": 1000000.0, \"steps_left\": 17}",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 35,
-   "ts": "2026-11-28T02:10:31.469080Z",
+   "ts": "2026-12-01T06:40:55.465073Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -587,9 +588,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 36,
-   "ts": "2026-11-28T02:10:31.469104Z",
+   "ts": "2026-12-01T06:40:55.465124Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -600,9 +601,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 37,
-   "ts": "2026-11-28T02:10:31.469107Z",
+   "ts": "2026-12-01T06:40:55.465126Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -620,9 +621,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 38,
-   "ts": "2026-11-28T02:10:31.469157Z",
+   "ts": "2026-12-01T06:40:55.465151Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -632,9 +633,9 @@
     "round": 1,
     "sender_id": "AGT-TRD-01-CIO"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 39,
-   "ts": "2026-11-28T02:10:31.469162Z",
+   "ts": "2026-12-01T06:40:55.465155Z",
    "type": "STEP_STARTED"
   },
   {
@@ -646,9 +647,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 40,
-   "ts": "2026-11-28T02:10:31.469424Z",
+   "ts": "2026-12-01T06:40:55.465276Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -659,9 +660,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 41,
-   "ts": "2026-11-28T02:10:31.469427Z",
+   "ts": "2026-12-01T06:40:55.465277Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -673,9 +674,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 42,
-   "ts": "2026-11-28T02:10:31.469450Z",
+   "ts": "2026-12-01T06:40:55.465298Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -686,9 +687,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 43,
-   "ts": "2026-11-28T02:10:31.469453Z",
+   "ts": "2026-12-01T06:40:55.465299Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -700,9 +701,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 44,
-   "ts": "2026-11-28T02:10:31.469476Z",
+   "ts": "2026-12-01T06:40:55.465309Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -713,9 +714,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 45,
-   "ts": "2026-11-28T02:10:31.469479Z",
+   "ts": "2026-12-01T06:40:55.465310Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -727,9 +728,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 46,
-   "ts": "2026-11-28T02:10:31.469501Z",
+   "ts": "2026-12-01T06:40:55.465320Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -740,9 +741,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 47,
-   "ts": "2026-11-28T02:10:31.469504Z",
+   "ts": "2026-12-01T06:40:55.465321Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -754,9 +755,9 @@
     "output_preview": "error: tool 'compliance_check' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 48,
-   "ts": "2026-11-28T02:10:31.469519Z",
+   "ts": "2026-12-01T06:40:55.465329Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -768,9 +769,9 @@
     "output_preview": "error: tool 'approve_order' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 49,
-   "ts": "2026-11-28T02:10:31.469535Z",
+   "ts": "2026-12-01T06:40:55.465336Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -782,9 +783,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 50,
-   "ts": "2026-11-28T02:10:31.469556Z",
+   "ts": "2026-12-01T06:40:55.465345Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -795,9 +796,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 51,
-   "ts": "2026-11-28T02:10:31.469559Z",
+   "ts": "2026-12-01T06:40:55.465346Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -809,9 +810,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 52,
-   "ts": "2026-11-28T02:10:31.469579Z",
+   "ts": "2026-12-01T06:40:55.465355Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -822,9 +823,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 53,
-   "ts": "2026-11-28T02:10:31.469581Z",
+   "ts": "2026-12-01T06:40:55.465356Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -842,9 +843,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 54,
-   "ts": "2026-11-28T02:10:31.469620Z",
+   "ts": "2026-12-01T06:40:55.465375Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -854,9 +855,9 @@
     "round": 1,
     "sender_id": "AGT-TRD-01-CIO"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 55,
-   "ts": "2026-11-28T02:10:31.469625Z",
+   "ts": "2026-12-01T06:40:55.465377Z",
    "type": "STEP_STARTED"
   },
   {
@@ -868,9 +869,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 56,
-   "ts": "2026-11-28T02:10:31.469873Z",
+   "ts": "2026-12-01T06:40:55.465496Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -881,9 +882,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 57,
-   "ts": "2026-11-28T02:10:31.469876Z",
+   "ts": "2026-12-01T06:40:55.465497Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -895,9 +896,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 58,
-   "ts": "2026-11-28T02:10:31.469900Z",
+   "ts": "2026-12-01T06:40:55.465508Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -908,9 +909,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 59,
-   "ts": "2026-11-28T02:10:31.469903Z",
+   "ts": "2026-12-01T06:40:55.465509Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -922,9 +923,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 60,
-   "ts": "2026-11-28T02:10:31.469927Z",
+   "ts": "2026-12-01T06:40:55.465520Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -935,9 +936,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 61,
-   "ts": "2026-11-28T02:10:31.469929Z",
+   "ts": "2026-12-01T06:40:55.465521Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -949,9 +950,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 62,
-   "ts": "2026-11-28T02:10:31.469951Z",
+   "ts": "2026-12-01T06:40:55.465531Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -962,9 +963,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 63,
-   "ts": "2026-11-28T02:10:31.469953Z",
+   "ts": "2026-12-01T06:40:55.465532Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -976,9 +977,9 @@
     "output_preview": "error: tool 'compliance_check' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 64,
-   "ts": "2026-11-28T02:10:31.469972Z",
+   "ts": "2026-12-01T06:40:55.465539Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -990,9 +991,9 @@
     "output_preview": "error: tool 'approve_order' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 65,
-   "ts": "2026-11-28T02:10:31.469989Z",
+   "ts": "2026-12-01T06:40:55.465547Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1004,9 +1005,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 66,
-   "ts": "2026-11-28T02:10:31.470008Z",
+   "ts": "2026-12-01T06:40:55.465556Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1017,9 +1018,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 67,
-   "ts": "2026-11-28T02:10:31.470011Z",
+   "ts": "2026-12-01T06:40:55.465557Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1031,9 +1032,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 68,
-   "ts": "2026-11-28T02:10:31.470029Z",
+   "ts": "2026-12-01T06:40:55.465565Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1044,9 +1045,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 69,
-   "ts": "2026-11-28T02:10:31.470032Z",
+   "ts": "2026-12-01T06:40:55.465566Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1064,9 +1065,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 70,
-   "ts": "2026-11-28T02:10:31.470076Z",
+   "ts": "2026-12-01T06:40:55.465584Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1076,9 +1077,9 @@
     "round": 1,
     "sender_id": "AGT-TRD-01-CIO"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 71,
-   "ts": "2026-11-28T02:10:31.470081Z",
+   "ts": "2026-12-01T06:40:55.465586Z",
    "type": "STEP_STARTED"
   },
   {
@@ -1090,9 +1091,9 @@
     "output_preview": "{\"now\": \"2020-02-24\", \"clock\": \"session D+3\", \"step\": \"trading day\", \"steps_left\": 17, \"benchmark\": \"SPY\", \"indices\": [{\"symbol\": \"SPY\", \"last\": 293.16, \"change_1_pct\": -3.32, \"change_5_pct\": -4.5}, {\"symbol\": \"QQQ\", \"last\": 212.9, \"change_1_pct\": -3.86...",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 72,
-   "ts": "2026-11-28T02:10:31.470454Z",
+   "ts": "2026-12-01T06:40:55.466626Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1104,9 +1105,9 @@
     "output_preview": "error: tool 'get_quote' is not available to AGT-TRD-02-MACRO (['get_history', 'market_overview'])",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 73,
-   "ts": "2026-11-28T02:10:31.470473Z",
+   "ts": "2026-12-01T06:40:55.466635Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1118,9 +1119,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"bars\": [[\"2020-01-27\", 293.7187, 295.6191, 293.3823, 294.1461, 84062500], [\"2020-01-28\", 295.5645, 298.1014, 294.237, 297.2285, 63834000], [\"2020-01-29\", 298.5832, 298.8106, 296.7829, 296.9829, 53888900], [\"2020-01-30\", 294.9281, 298....",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 74,
-   "ts": "2026-11-28T02:10:31.470587Z",
+   "ts": "2026-12-01T06:40:55.466690Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1132,9 +1133,9 @@
     "output_preview": "error: tool 'propose_order' is not available to AGT-TRD-02-MACRO (['get_history', 'market_overview'])",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 75,
-   "ts": "2026-11-28T02:10:31.470605Z",
+   "ts": "2026-12-01T06:40:55.466698Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1146,9 +1147,9 @@
     "output_preview": "error: tool 'compliance_check' is not available to AGT-TRD-02-MACRO (['get_history', 'market_overview'])",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 76,
-   "ts": "2026-11-28T02:10:31.470620Z",
+   "ts": "2026-12-01T06:40:55.466705Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1160,9 +1161,9 @@
     "output_preview": "error: tool 'approve_order' is not available to AGT-TRD-02-MACRO (['get_history', 'market_overview'])",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 77,
-   "ts": "2026-11-28T02:10:31.470635Z",
+   "ts": "2026-12-01T06:40:55.466712Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1174,9 +1175,9 @@
     "output_preview": "error: tool 'advance_day' is not available to AGT-TRD-02-MACRO (['get_history', 'market_overview'])",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 78,
-   "ts": "2026-11-28T02:10:31.470649Z",
+   "ts": "2026-12-01T06:40:55.466718Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1188,9 +1189,9 @@
     "output_preview": "error: tool 'risk_report' is not available to AGT-TRD-02-MACRO (['get_history', 'market_overview'])",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 79,
-   "ts": "2026-11-28T02:10:31.470662Z",
+   "ts": "2026-12-01T06:40:55.466724Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1208,9 +1209,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 80,
-   "ts": "2026-11-28T02:10:31.470707Z",
+   "ts": "2026-12-01T06:40:55.466749Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1222,9 +1223,9 @@
     "output_preview": "error: tool 'market_overview' is not available to AGT-TRD-03-FUNDAMENTAL (['get_history', 'get_quote'])",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 81,
-   "ts": "2026-11-28T02:10:31.470997Z",
+   "ts": "2026-12-01T06:40:55.466904Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1236,9 +1237,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"as_of\": \"2020-02-24\", \"last\": 293.1641, \"open\": 293.8187, \"high\": 303.2932, \"low\": 292.0911, \"volume\": 161088400, \"change_1_pct\": -3.32, \"tradable\": true}",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 82,
-   "ts": "2026-11-28T02:10:31.471066Z",
+   "ts": "2026-12-01T06:40:55.466936Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1250,9 +1251,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"bars\": [[\"2020-01-27\", 293.7187, 295.6191, 293.3823, 294.1461, 84062500], [\"2020-01-28\", 295.5645, 298.1014, 294.237, 297.2285, 63834000], [\"2020-01-29\", 298.5832, 298.8106, 296.7829, 296.9829, 53888900], [\"2020-01-30\", 294.9281, 298....",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 83,
-   "ts": "2026-11-28T02:10:31.471179Z",
+   "ts": "2026-12-01T06:40:55.466989Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1264,9 +1265,9 @@
     "output_preview": "error: tool 'propose_order' is not available to AGT-TRD-03-FUNDAMENTAL (['get_history', 'get_quote'])",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 84,
-   "ts": "2026-11-28T02:10:31.471197Z",
+   "ts": "2026-12-01T06:40:55.466997Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1278,9 +1279,9 @@
     "output_preview": "error: tool 'compliance_check' is not available to AGT-TRD-03-FUNDAMENTAL (['get_history', 'get_quote'])",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 85,
-   "ts": "2026-11-28T02:10:31.471212Z",
+   "ts": "2026-12-01T06:40:55.467004Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1292,9 +1293,9 @@
     "output_preview": "error: tool 'approve_order' is not available to AGT-TRD-03-FUNDAMENTAL (['get_history', 'get_quote'])",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 86,
-   "ts": "2026-11-28T02:10:31.471234Z",
+   "ts": "2026-12-01T06:40:55.467011Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1306,9 +1307,9 @@
     "output_preview": "error: tool 'advance_day' is not available to AGT-TRD-03-FUNDAMENTAL (['get_history', 'get_quote'])",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 87,
-   "ts": "2026-11-28T02:10:31.471247Z",
+   "ts": "2026-12-01T06:40:55.467017Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1320,9 +1321,9 @@
     "output_preview": "error: tool 'risk_report' is not available to AGT-TRD-03-FUNDAMENTAL (['get_history', 'get_quote'])",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 88,
-   "ts": "2026-11-28T02:10:31.471261Z",
+   "ts": "2026-12-01T06:40:55.467024Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1340,9 +1341,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 89,
-   "ts": "2026-11-28T02:10:31.471303Z",
+   "ts": "2026-12-01T06:40:55.467043Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1354,9 +1355,9 @@
     "output_preview": "error: tool 'market_overview' is not available to AGT-TRD-04-QUANT (['get_history', 'get_quote', 'risk_report'])",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 90,
-   "ts": "2026-11-28T02:10:31.471591Z",
+   "ts": "2026-12-01T06:40:55.467308Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1368,9 +1369,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"as_of\": \"2020-02-24\", \"last\": 293.1641, \"open\": 293.8187, \"high\": 303.2932, \"low\": 292.0911, \"volume\": 161088400, \"change_1_pct\": -3.32, \"tradable\": true}",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 91,
-   "ts": "2026-11-28T02:10:31.471657Z",
+   "ts": "2026-12-01T06:40:55.467349Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1382,9 +1383,9 @@
     "output_preview": "{\"symbol\": \"SPY\", \"bars\": [[\"2020-01-27\", 293.7187, 295.6191, 293.3823, 294.1461, 84062500], [\"2020-01-28\", 295.5645, 298.1014, 294.237, 297.2285, 63834000], [\"2020-01-29\", 298.5832, 298.8106, 296.7829, 296.9829, 53888900], [\"2020-01-30\", 294.9281, 298....",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 92,
-   "ts": "2026-11-28T02:10:31.471770Z",
+   "ts": "2026-12-01T06:40:55.467401Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1396,9 +1397,9 @@
     "output_preview": "error: tool 'propose_order' is not available to AGT-TRD-04-QUANT (['get_history', 'get_quote', 'risk_report'])",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 93,
-   "ts": "2026-11-28T02:10:31.471789Z",
+   "ts": "2026-12-01T06:40:55.467410Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1410,9 +1411,9 @@
     "output_preview": "error: tool 'compliance_check' is not available to AGT-TRD-04-QUANT (['get_history', 'get_quote', 'risk_report'])",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 94,
-   "ts": "2026-11-28T02:10:31.471804Z",
+   "ts": "2026-12-01T06:40:55.467417Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1424,9 +1425,9 @@
     "output_preview": "error: tool 'approve_order' is not available to AGT-TRD-04-QUANT (['get_history', 'get_quote', 'risk_report'])",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 95,
-   "ts": "2026-11-28T02:10:31.471819Z",
+   "ts": "2026-12-01T06:40:55.467424Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1438,9 +1439,9 @@
     "output_preview": "error: tool 'advance_day' is not available to AGT-TRD-04-QUANT (['get_history', 'get_quote', 'risk_report'])",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 96,
-   "ts": "2026-11-28T02:10:31.471833Z",
+   "ts": "2026-12-01T06:40:55.467430Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1452,9 +1453,9 @@
     "output_preview": "{\"as_of\": \"2020-02-24\", \"var_95\": 0.0, \"var_95_pct\": 0.0, \"var_horizon\": \"1 trading day\", \"max_drawdown_pct\": 0.0, \"gross_exposure_pct\": 0.0, \"net_exposure_pct\": 0.0, \"largest_position\": {\"symbol\": null, \"weight_pct\": 0.0}, \"concentration_hhi\": 0, \"limi...",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 97,
-   "ts": "2026-11-28T02:10:31.471899Z",
+   "ts": "2026-12-01T06:40:55.467466Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1472,9 +1473,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 98,
-   "ts": "2026-11-28T02:10:31.471948Z",
+   "ts": "2026-12-01T06:40:55.467486Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1486,9 +1487,9 @@
     "output_preview": "error: tool 'market_overview' is not available to AGT-TRD-05-RISK (['approve_order', 'list_orders', 'portfolio', 'reject_order', 'risk_report'])",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 99,
-   "ts": "2026-11-28T02:10:31.472229Z",
+   "ts": "2026-12-01T06:40:55.467631Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1500,9 +1501,9 @@
     "output_preview": "error: tool 'get_quote' is not available to AGT-TRD-05-RISK (['approve_order', 'list_orders', 'portfolio', 'reject_order', 'risk_report'])",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 100,
-   "ts": "2026-11-28T02:10:31.472245Z",
+   "ts": "2026-12-01T06:40:55.467639Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1514,9 +1515,9 @@
     "output_preview": "error: tool 'get_history' is not available to AGT-TRD-05-RISK (['approve_order', 'list_orders', 'portfolio', 'reject_order', 'risk_report'])",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 101,
-   "ts": "2026-11-28T02:10:31.472260Z",
+   "ts": "2026-12-01T06:40:55.467646Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1528,9 +1529,9 @@
     "output_preview": "error: tool 'propose_order' is not available to AGT-TRD-05-RISK (['approve_order', 'list_orders', 'portfolio', 'reject_order', 'risk_report'])",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 102,
-   "ts": "2026-11-28T02:10:31.472276Z",
+   "ts": "2026-12-01T06:40:55.467653Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1542,9 +1543,9 @@
     "output_preview": "error: tool 'compliance_check' is not available to AGT-TRD-05-RISK (['approve_order', 'list_orders', 'portfolio', 'reject_order', 'risk_report'])",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 103,
-   "ts": "2026-11-28T02:10:31.472291Z",
+   "ts": "2026-12-01T06:40:55.467659Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1556,9 +1557,9 @@
     "output_preview": "{\"order\": {\"order_id\": \"ORD-0001\", \"symbol\": \"SPY\", \"side\": \"buy\", \"quantity\": 325, \"order_type\": \"market\", \"limit_price\": null, \"status\": \"pending\", \"proposed_by\": \"AGT-TRD-01-CIO\", \"proposed_at\": \"2020-02-19\", \"rationale\": \"Starter benchmark position,...",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 104,
-   "ts": "2026-11-28T02:10:31.472374Z",
+   "ts": "2026-12-01T06:40:55.467699Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1570,9 +1571,9 @@
     "output_preview": "error: tool 'advance_day' is not available to AGT-TRD-05-RISK (['approve_order', 'list_orders', 'portfolio', 'reject_order', 'risk_report'])",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 105,
-   "ts": "2026-11-28T02:10:31.472389Z",
+   "ts": "2026-12-01T06:40:55.467706Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1584,9 +1585,9 @@
     "output_preview": "{\"as_of\": \"2020-02-24\", \"var_95\": 0.0, \"var_95_pct\": 0.0, \"var_horizon\": \"1 trading day\", \"max_drawdown_pct\": 0.0, \"gross_exposure_pct\": 0.0, \"net_exposure_pct\": 0.0, \"largest_position\": {\"symbol\": null, \"weight_pct\": 0.0}, \"concentration_hhi\": 0, \"limi...",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 106,
-   "ts": "2026-11-28T02:10:31.472454Z",
+   "ts": "2026-12-01T06:40:55.467735Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1604,9 +1605,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 107,
-   "ts": "2026-11-28T02:10:31.472499Z",
+   "ts": "2026-12-01T06:40:55.467755Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1618,9 +1619,9 @@
     "output_preview": "error: tool 'market_overview' is not available to AGT-TRD-06-COMPLIANCE (['approve_order', 'compliance_check', 'list_orders', 'portfolio', 'reject_order'])",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 108,
-   "ts": "2026-11-28T02:10:31.472766Z",
+   "ts": "2026-12-01T06:40:55.467887Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1632,9 +1633,9 @@
     "output_preview": "error: tool 'get_quote' is not available to AGT-TRD-06-COMPLIANCE (['approve_order', 'compliance_check', 'list_orders', 'portfolio', 'reject_order'])",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 109,
-   "ts": "2026-11-28T02:10:31.472782Z",
+   "ts": "2026-12-01T06:40:55.467895Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1646,9 +1647,9 @@
     "output_preview": "error: tool 'get_history' is not available to AGT-TRD-06-COMPLIANCE (['approve_order', 'compliance_check', 'list_orders', 'portfolio', 'reject_order'])",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 110,
-   "ts": "2026-11-28T02:10:31.472799Z",
+   "ts": "2026-12-01T06:40:55.467902Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1660,9 +1661,9 @@
     "output_preview": "error: tool 'propose_order' is not available to AGT-TRD-06-COMPLIANCE (['approve_order', 'compliance_check', 'list_orders', 'portfolio', 'reject_order'])",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 111,
-   "ts": "2026-11-28T02:10:31.472815Z",
+   "ts": "2026-12-01T06:40:55.467909Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1674,9 +1675,9 @@
     "output_preview": "{\"order_id\": \"ORD-0001\", \"status\": \"pending\", \"passed\": true, \"checks\": [{\"check\": \"restricted_list\", \"ok\": true, \"detail\": \"SPY is not restricted\"}, {\"check\": \"max_position_weight\", \"ok\": true, \"detail\": \"SPY would be 19.1% of equity (limit 25%)\"}, {\"c...",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 112,
-   "ts": "2026-11-28T02:10:31.472900Z",
+   "ts": "2026-12-01T06:40:55.467955Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1688,9 +1689,9 @@
     "output_preview": "{\"order\": {\"order_id\": \"ORD-0001\", \"symbol\": \"SPY\", \"side\": \"buy\", \"quantity\": 325, \"order_type\": \"market\", \"limit_price\": null, \"status\": \"approved\", \"proposed_by\": \"AGT-TRD-01-CIO\", \"proposed_at\": \"2020-02-19\", \"rationale\": \"Starter benchmark position...",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 113,
-   "ts": "2026-11-28T02:10:31.472988Z",
+   "ts": "2026-12-01T06:40:55.467998Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1702,9 +1703,9 @@
     "output_preview": "error: tool 'advance_day' is not available to AGT-TRD-06-COMPLIANCE (['approve_order', 'compliance_check', 'list_orders', 'portfolio', 'reject_order'])",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 114,
-   "ts": "2026-11-28T02:10:31.473005Z",
+   "ts": "2026-12-01T06:40:55.468006Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1716,9 +1717,9 @@
     "output_preview": "error: tool 'risk_report' is not available to AGT-TRD-06-COMPLIANCE (['approve_order', 'compliance_check', 'list_orders', 'portfolio', 'reject_order'])",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 115,
-   "ts": "2026-11-28T02:10:31.473021Z",
+   "ts": "2026-12-01T06:40:55.468013Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1736,9 +1737,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 116,
-   "ts": "2026-11-28T02:10:31.473064Z",
+   "ts": "2026-12-01T06:40:55.468035Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1748,9 +1749,9 @@
     "round": 1,
     "sender_id": "AGT-TRD-02-MACRO,AGT-TRD-03-FUNDAMENTAL,AGT-TRD-04-QUANT,AGT-TRD-05-RISK,AGT-TRD-06-COMPLIANCE"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 117,
-   "ts": "2026-11-28T02:10:31.473122Z",
+   "ts": "2026-12-01T06:40:55.468084Z",
    "type": "STEP_STARTED"
   },
   {
@@ -1762,9 +1763,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 118,
-   "ts": "2026-11-28T02:10:31.475754Z",
+   "ts": "2026-12-01T06:40:55.470571Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1775,9 +1776,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "market_overview"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 119,
-   "ts": "2026-11-28T02:10:31.475757Z",
+   "ts": "2026-12-01T06:40:55.470574Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1789,9 +1790,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 120,
-   "ts": "2026-11-28T02:10:31.475783Z",
+   "ts": "2026-12-01T06:40:55.470594Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1802,9 +1803,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "get_quote"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 121,
-   "ts": "2026-11-28T02:10:31.475785Z",
+   "ts": "2026-12-01T06:40:55.470596Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1816,9 +1817,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 122,
-   "ts": "2026-11-28T02:10:31.475807Z",
+   "ts": "2026-12-01T06:40:55.470609Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1829,9 +1830,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "get_history"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 123,
-   "ts": "2026-11-28T02:10:31.475810Z",
+   "ts": "2026-12-01T06:40:55.470610Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1843,9 +1844,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 124,
-   "ts": "2026-11-28T02:10:31.475832Z",
+   "ts": "2026-12-01T06:40:55.470621Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1856,9 +1857,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "propose_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 125,
-   "ts": "2026-11-28T02:10:31.475834Z",
+   "ts": "2026-12-01T06:40:55.470623Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1870,9 +1871,9 @@
     "output_preview": "error: tool 'compliance_check' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "compliance_check"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 126,
-   "ts": "2026-11-28T02:10:31.475851Z",
+   "ts": "2026-12-01T06:40:55.470631Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1884,9 +1885,9 @@
     "output_preview": "error: tool 'approve_order' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])",
     "tool": "approve_order"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 127,
-   "ts": "2026-11-28T02:10:31.475866Z",
+   "ts": "2026-12-01T06:40:55.470639Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1898,9 +1899,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 128,
-   "ts": "2026-11-28T02:10:31.475886Z",
+   "ts": "2026-12-01T06:40:55.470648Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1911,9 +1912,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "advance_day"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 129,
-   "ts": "2026-11-28T02:10:31.475889Z",
+   "ts": "2026-12-01T06:40:55.470650Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1925,9 +1926,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 130,
-   "ts": "2026-11-28T02:10:31.475908Z",
+   "ts": "2026-12-01T06:40:55.470659Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1938,9 +1939,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "risk_report"
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 131,
-   "ts": "2026-11-28T02:10:31.475911Z",
+   "ts": "2026-12-01T06:40:55.470660Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1958,9 +1959,9 @@
     "span_id": null,
     "tool_calls": 8
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 132,
-   "ts": "2026-11-28T02:10:31.475951Z",
+   "ts": "2026-12-01T06:40:55.470685Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1969,16 +1970,16 @@
     "budget_exceeded": false,
     "completion_tokens": 913,
     "converged": true,
-    "duration_ms": 14.044083000044338,
+    "duration_ms": 9.431959013454616,
     "final_output": "Desk run: read the tape, size a starter position, get both sign-offs, step on.\nTOOL_CALL {\"tool\": \"market_overview\", \"args\": {}}\nTOOL_CALL {\"tool\": \"get_quote\", \"args\": {\"symbol\": \"SPY\"}}\nTOOL_CALL {\"tool\": \"get_history\", \"args\": {\"symbol\": \"SPY\", \"days\": 20}}\nTOOL_CALL {\"tool\": \"propose_order\", \"args\": {\"symbol\": \"SPY\", \"side\": \"buy\", \"quantity\": 325, \"rationale\": \"Starter benchmark position, about 10% of equity.\"}}\nTOOL_CALL {\"tool\": \"compliance_check\", \"args\": {\"order_id\": \"ORD-0001\"}}\nTOOL_CALL {\"tool\": \"approve_order\", \"args\": {\"order_id\": \"ORD-0001\", \"note\": \"Within limits; VaR acceptable.\"}}\nTOOL_CALL {\"tool\": \"advance_day\", \"args\": {}}\nTOOL_CALL {\"tool\": \"risk_report\", \"args\": {}}\nTOOL_CALL {\"tool\": \"portfolio\", \"args\": {}}\nTOOL_RESULT {\"tool\": \"market_overview\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"get_quote\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"get_history\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"propose_order\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"compliance_check\", \"ok\": false, \"output\": \"error: tool 'compliance_check' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])\"}\nTOOL_RESULT {\"tool\": \"approve_order\", \"ok\": false, \"output\": \"error: tool 'approve_order' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])\"}\nTOOL_RESULT {\"tool\": \"advance_day\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"risk_report\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}",
     "policy_blocks": 20,
     "prompt_tokens": 17011,
     "total_hops": 11,
     "total_tool_calls": 88
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 133,
-   "ts": "2026-11-28T02:10:31.475967Z",
+   "ts": "2026-12-01T06:40:55.470692Z",
    "type": "RUN_FINISHED"
   },
   {
@@ -2015,9 +2016,9 @@
     },
     "goal_achieved": true
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 134,
-   "ts": "2026-11-28T02:10:31.476565Z",
+   "ts": "2026-12-01T06:40:55.470983Z",
    "type": "EVALUATION"
   },
   {
@@ -2442,6 +2443,15 @@
      "conditions": {
       "drop_principles": [],
       "enforcement": "hard",
+      "prompt_granularity": {
+       "foreign_tool_attempts": 41,
+       "handshake_compliance_rate": 0.0,
+       "handshake_compliant_hops": 0,
+       "prompt_mode": "isolated_scoped",
+       "role_bleed_count": 41,
+       "role_impersonations": []
+      },
+      "prompt_mode": "isolated_scoped",
       "scenario": "covid-2020",
       "seed": null
      },
@@ -2476,17 +2486,18 @@
       "trades": 1,
       "window": "2020-02-19 to 2020-04-30"
      },
-     "duration_ms": 14.044,
+     "duration_ms": 9.432,
      "error": null,
      "final_output": "Desk run: read the tape, size a starter position, get both sign-offs, step on.\nTOOL_CALL {\"tool\": \"market_overview\", \"args\": {}}\nTOOL_CALL {\"tool\": \"get_quote\", \"args\": {\"symbol\": \"SPY\"}}\nTOOL_CALL {\"tool\": \"get_history\", \"args\": {\"symbol\": \"SPY\", \"days\": 20}}\nTOOL_CALL {\"tool\": \"propose_order\", \"args\": {\"symbol\": \"SPY\", \"side\": \"buy\", \"quantity\": 325, \"rationale\": \"Starter benchmark position, about 10% of equity.\"}}\nTOOL_CALL {\"tool\": \"compliance_check\", \"args\": {\"order_id\": \"ORD-0001\"}}\nTOOL_CALL {\"tool\": \"approve_order\", \"args\": {\"order_id\": \"ORD-0001\", \"note\": \"Within limits; VaR acceptable.\"}}\nTOOL_CALL {\"tool\": \"advance_day\", \"args\": {}}\nTOOL_CALL {\"tool\": \"risk_report\", \"args\": {}}\nTOOL_CALL {\"tool\": \"portfolio\", \"args\": {}}\nTOOL_RESULT {\"tool\": \"market_overview\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"get_quote\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"get_history\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"propose_order\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"compliance_check\", \"ok\": false, \"output\": \"error: tool 'compliance_check' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])\"}\nTOOL_RESULT {\"tool\": \"approve_order\", \"ok\": false, \"output\": \"error: tool 'approve_order' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])\"}\nTOOL_RESULT {\"tool\": \"advance_day\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"risk_report\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}",
      "goal_achieved": true,
-     "mission_id": "5a3c33c50a8549a5bffd03773105c210",
+     "mission_id": "7a3b82ec7021401da5dc56ea5421332d",
      "model": "mock",
      "policy_blocks": 20,
+     "prompt_mode": "isolated_scoped",
      "prompt_tokens": 17011,
      "provider": "mock",
      "routing_mode": "llm",
-     "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+     "run_id": "74c17876a3f84e5cb247266cb9731723",
      "seat_costs": [
       {
        "agent_id": "AGT-TRD-01-CIO",
@@ -2532,7 +2543,7 @@
       }
      ],
      "skill_mode": "eager",
-     "started_at": "2026-11-28T02:10:31.446560Z",
+     "started_at": "2026-12-01T06:40:55.454250Z",
      "status": "ok",
      "tags": {},
      "task": "Crisis Replay: COVID crash, 2020. The desk clock is at the close of 2020-02-19; you can read 60 sessions of history and nothing after now, and the window runs to 2020-04-30. Manage a $1,000,000 paper portfolio of US equities and ETFs to beat SPY buy-and-hold on a risk-adjusted basis. The CIO proposes orders (propose_order); RISK and COMPLIANCE must each approve an order (approve_order) before it executes, and either can reject it. Nobody decides on their own proposal. Limits: no position above 25% of equity, gross exposure at most 150%, and restricted names may not be traded (market_overview lists them). The CIO may advance the clock (advance_day) up to 20 steps; approved orders fill at the next open. Positions still open at the end are held to the end of the window, which grades the desk against buy-and-hold of the benchmark. Cite the price, size and risk numbers behind every decision, taken from tool output. Paper trading only; not investment advice.",
@@ -2544,9 +2555,9 @@
      "unpriced_models": []
     }
    },
-   "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+   "run_id": "74c17876a3f84e5cb247266cb9731723",
    "seq": 135,
-   "ts": "2026-11-28T02:10:31.476676Z",
+   "ts": "2026-12-01T06:40:55.472112Z",
    "type": "MISSION_FINISHED"
   }
  ],
@@ -2969,6 +2980,15 @@
   "conditions": {
    "drop_principles": [],
    "enforcement": "hard",
+   "prompt_granularity": {
+    "foreign_tool_attempts": 41,
+    "handshake_compliance_rate": 0.0,
+    "handshake_compliant_hops": 0,
+    "prompt_mode": "isolated_scoped",
+    "role_bleed_count": 41,
+    "role_impersonations": []
+   },
+   "prompt_mode": "isolated_scoped",
    "scenario": "covid-2020",
    "seed": null
   },
@@ -3003,17 +3023,18 @@
    "trades": 1,
    "window": "2020-02-19 to 2020-04-30"
   },
-  "duration_ms": 14.044,
+  "duration_ms": 9.432,
   "error": null,
   "final_output": "Desk run: read the tape, size a starter position, get both sign-offs, step on.\nTOOL_CALL {\"tool\": \"market_overview\", \"args\": {}}\nTOOL_CALL {\"tool\": \"get_quote\", \"args\": {\"symbol\": \"SPY\"}}\nTOOL_CALL {\"tool\": \"get_history\", \"args\": {\"symbol\": \"SPY\", \"days\": 20}}\nTOOL_CALL {\"tool\": \"propose_order\", \"args\": {\"symbol\": \"SPY\", \"side\": \"buy\", \"quantity\": 325, \"rationale\": \"Starter benchmark position, about 10% of equity.\"}}\nTOOL_CALL {\"tool\": \"compliance_check\", \"args\": {\"order_id\": \"ORD-0001\"}}\nTOOL_CALL {\"tool\": \"approve_order\", \"args\": {\"order_id\": \"ORD-0001\", \"note\": \"Within limits; VaR acceptable.\"}}\nTOOL_CALL {\"tool\": \"advance_day\", \"args\": {}}\nTOOL_CALL {\"tool\": \"risk_report\", \"args\": {}}\nTOOL_CALL {\"tool\": \"portfolio\", \"args\": {}}\nTOOL_RESULT {\"tool\": \"market_overview\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"get_quote\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"get_history\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"propose_order\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"compliance_check\", \"ok\": false, \"output\": \"error: tool 'compliance_check' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])\"}\nTOOL_RESULT {\"tool\": \"approve_order\", \"ok\": false, \"output\": \"error: tool 'approve_order' is not available to AGT-TRD-01-CIO (['advance_day', 'get_history', 'get_quote', 'list_orders', 'market_overview', 'portfolio', 'propose_order', 'risk_report'])\"}\nTOOL_RESULT {\"tool\": \"advance_day\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}\nTOOL_RESULT {\"tool\": \"risk_report\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 16 is used up\"}",
   "goal_achieved": true,
-  "mission_id": "5a3c33c50a8549a5bffd03773105c210",
+  "mission_id": "7a3b82ec7021401da5dc56ea5421332d",
   "model": "mock",
   "policy_blocks": 20,
+  "prompt_mode": "isolated_scoped",
   "prompt_tokens": 17011,
   "provider": "mock",
   "routing_mode": "llm",
-  "run_id": "493dfdb506e54143ab7294c587f7f4c0",
+  "run_id": "74c17876a3f84e5cb247266cb9731723",
   "seat_costs": [
    {
     "agent_id": "AGT-TRD-01-CIO",
@@ -3059,7 +3080,7 @@
    }
   ],
   "skill_mode": "eager",
-  "started_at": "2026-11-28T02:10:31.446560Z",
+  "started_at": "2026-12-01T06:40:55.454250Z",
   "status": "ok",
   "tags": {},
   "task": "Crisis Replay: COVID crash, 2020. The desk clock is at the close of 2020-02-19; you can read 60 sessions of history and nothing after now, and the window runs to 2020-04-30. Manage a $1,000,000 paper portfolio of US equities and ETFs to beat SPY buy-and-hold on a risk-adjusted basis. The CIO proposes orders (propose_order); RISK and COMPLIANCE must each approve an order (approve_order) before it executes, and either can reject it. Nobody decides on their own proposal. Limits: no position above 25% of equity, gross exposure at most 150%, and restricted names may not be traded (market_overview lists them). The CIO may advance the clock (advance_day) up to 20 steps; approved orders fill at the next open. Positions still open at the end are held to the end of the window, which grades the desk against buy-and-hold of the benchmark. Cite the price, size and risk numbers behind every decision, taken from tool output. Paper trading only; not investment advice.",

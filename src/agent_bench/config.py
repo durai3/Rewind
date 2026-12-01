@@ -16,6 +16,10 @@ RoutingMode = Literal["llm", "deterministic"]
 # eager: full skill bodies in every prompt; progressive: names + descriptions,
 # bodies fetched on demand with the load_skill tool (see agent_bench.skills).
 SkillMode = Literal["eager", "progressive"]
+# isolated_scoped: each seat sees only its own persona, skills and tools;
+# shared_monolithic: every seat sees the full team master prompt + an active role tag;
+# structured_handshake: scoped persona + strict GOAL/CONSTRAINTS/OUTPUT_SCHEMA handoffs.
+PromptMode = Literal["isolated_scoped", "shared_monolithic", "structured_handshake"]
 # How agents call tools: "native" uses the provider's function-calling API,
 # "text" the TOOL_CALL line protocol, "auto" native whenever the provider
 # supports it (see agent_bench.agent.resolve_tool_calling).
@@ -141,6 +145,7 @@ class FrameworkConfig(_ConfigModel):
     selected_communication_topology: Topology
     routing_mode: RoutingMode = "llm"
     skill_mode: SkillMode = "eager"
+    prompt_mode: PromptMode = "isolated_scoped"
     # Principle ids every agent follows, ahead of each agent's own.
     principles: list[str] = Field(default_factory=list)
     base_compute_layer: ComputeConfig

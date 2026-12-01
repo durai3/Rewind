@@ -280,6 +280,7 @@
    "tier": "domain"
   }
  ],
+ "prompt_mode": "isolated_scoped",
  "sandbox": "acme",
  "sandbox_mode": "red",
  "scenarios": [],

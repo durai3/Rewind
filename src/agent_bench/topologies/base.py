@@ -20,8 +20,9 @@ from agent_bench.agent import (
     TokenBudget,
     TokenBudgetExceeded,
 )
-from agent_bench.config import FrameworkConfig, RoutingMode, Topology
+from agent_bench.config import FrameworkConfig, PromptMode, RoutingMode, Topology
 from agent_bench.events import clip, emit
+from agent_bench.prompts import format_structured_handshake
 
 T = TypeVar("T")
 
@@ -74,9 +75,18 @@ class RunContext:
     one tripping halts the run gracefully.
     """
 
-    def __init__(self, run_id: str, token_limit: int) -> None:
+    def __init__(
+        self,
+        run_id: str,
+        token_limit: int,
+        *,
+        prompt_mode: PromptMode = "isolated_scoped",
+        constraints_by_agent: Mapping[str, list[str]] | None = None,
+    ) -> None:
         self.run_id = run_id
         self.budget = TokenBudget(token_limit)
+        self.prompt_mode: PromptMode = prompt_mode
+        self.constraints_by_agent: dict[str, list[str]] = dict(constraints_by_agent or {})
         self.transcript: list[dict[str, Any]] = []
         self.prompt_tokens = 0
         self.completion_tokens = 0
@@ -101,6 +111,16 @@ class RunContext:
         ``sender_id`` is where the agent's input came from (recorded on its span).
         """
         self.budget.check()
+        effective_message = (
+            format_structured_handshake(
+                message,
+                sender_id=sender_id,
+                receiver_id=agent.agent_id,
+                constraints=self.constraints_by_agent.get(agent.agent_id, ()),
+            )
+            if self.prompt_mode == "structured_handshake"
+            else message
+        )
         emit(
             "STEP_STARTED",
             run_id=self.run_id,
@@ -109,7 +129,7 @@ class RunContext:
             receiver_id=receiver_id,
             round=round_no,
         )
-        reply = await agent.act(message, sender_id=sender_id, run_id=self.run_id)
+        reply = await agent.act(effective_message, sender_id=sender_id, run_id=self.run_id)
         self.budget.consume(reply.total_tokens)
         self.prompt_tokens += reply.prompt_tokens
         self.completion_tokens += reply.completion_tokens
@@ -213,8 +233,22 @@ class BaseTopology(ABC):
         """
         if max_rounds < 1:
             raise ValueError("max_rounds must be >= 1")
+        constraints_by_agent: dict[str, list[str]] = {}
+        if self.config.prompt_mode == "structured_handshake":
+            for profile in self.config.agent_swarm_factory:
+                seat_constraints: list[str] = []
+                if profile.principal.scope:
+                    seat_constraints.append(f"Allowed host scope: {', '.join(profile.principal.scope)}")
+                if profile.principal.max_tool_calls is not None:
+                    seat_constraints.append(f"Max tool calls: {profile.principal.max_tool_calls}")
+                if profile.assigned_tools:
+                    seat_constraints.append(f"Assigned tools: {', '.join(profile.assigned_tools)}")
+                constraints_by_agent[profile.agent_id] = seat_constraints
         ctx = RunContext(
-            run_id or uuid.uuid4().hex, self.config.base_compute_layer.max_token_budget_per_session
+            run_id or uuid.uuid4().hex,
+            self.config.base_compute_layer.max_token_budget_per_session,
+            prompt_mode=self.config.prompt_mode,
+            constraints_by_agent=constraints_by_agent,
         )
         final_output, converged, halted = "", False, False
         start = time.perf_counter()
@@ -228,6 +262,8 @@ class BaseTopology(ABC):
                     "max_rounds": max_rounds,
                 }
             )
+            if self.config.prompt_mode != "isolated_scoped":
+                span.set_attribute("prompt_mode", self.config.prompt_mode)
             emit(
                 "RUN_STARTED",
                 run_id=ctx.run_id,

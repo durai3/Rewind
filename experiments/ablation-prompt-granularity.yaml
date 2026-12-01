@@ -1,0 +1,19 @@
+# RQ3: how does prompt granularity (isolated scoped vs shared monolithic vs structured
+# GOAL/CONSTRAINTS/OUTPUT_SCHEMA handshakes) affect token blowup, role bleeding and accuracy?
+id: ablation-prompt-granularity
+title: Prompt granularity — isolated scoped vs shared monolithic vs structured handshake
+question: Does splitting a monolithic prompt into isolated scoped roles or strict handoff contracts reduce token blowup and small-model role bleeding?
+provider: ollama
+model: qwen3:8b
+teams:
+  - team_id: security.red
+  - team_id: finance.trading
+    scenarios: [svb-2023-masked]
+  - team_id: software.studio
+    scenarios: [todo-api]
+topologies: [star, chain, mesh, debate]
+seeds: [7, 11, 13]
+conditions:
+  - {name: baseline, prompt_mode: isolated_scoped}
+  - {name: monolithic, prompt_mode: shared_monolithic}
+  - {name: handshake, prompt_mode: structured_handshake}

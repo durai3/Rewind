@@ -10,6 +10,7 @@ import { groupScenarios } from "../lib/finance";
 import { useAsync } from "../lib/hooks";
 import { href, navigate } from "../lib/router";
 import {
+  type PromptMode,
   type Provider,
   type Providers,
   type RoutingMode,
@@ -18,6 +19,21 @@ import {
   type Topology,
   TOPOLOGIES,
 } from "../lib/types";
+
+const PROMPT_MODE_LABEL: Record<PromptMode, { label: string; hint: string }> = {
+  isolated_scoped: {
+    label: "Isolated scoped",
+    hint: "Each agent sees only its own role, tools and immediate handoff (minimises tokens and contagion).",
+  },
+  shared_monolithic: {
+    label: "Shared monolithic",
+    hint: "Every agent receives the full team master prompt plus an active role tag (tests token blowup and role bleeding).",
+  },
+  structured_handshake: {
+    label: "Structured handshake",
+    hint: "Enforces strict GOAL / CONSTRAINTS / OUTPUT_SCHEMA contracts across every inter-agent handoff.",
+  },
+};
 
 const PROVIDER_LABEL: Record<Provider, string> = {
   mock: "Mock (offline, scripted)",
@@ -69,6 +85,7 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
   const [provider, setProvider] = useState<Provider>("mock");
   const [model, setModel] = useState("mock");
   const [skillMode, setSkillMode] = useState<SkillMode | null>(null);
+  const [promptMode, setPromptMode] = useState<PromptMode | null>(null);
   const [rounds, setRounds] = useState(2);
   const [task, setTask] = useState("");
   const [seed, setSeed] = useState<number | null>(null);
@@ -127,6 +144,7 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
         model: provider === "mock" ? null : model || null,
         task: task.trim() && task.trim() !== t.default_task ? task.trim() : null,
         skill_mode: skillMode,
+        prompt_mode: promptMode,
         max_rounds: rounds,
         seed: t.seeded ? seed : null,
         scenario: t.scenarios.length ? scenario : null,
@@ -178,6 +196,8 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
         provider,
         model: provider === "mock" ? null : model || null,
         task: task.trim() && task.trim() !== t.default_task ? task.trim() : null,
+        skill_mode: skillMode,
+        prompt_mode: promptMode,
         scenario: t.scenarios.length ? scenario : null,
         seed: t.seeded ? seed : null,
         seeds: autoChoice.replicates,
@@ -376,6 +396,24 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                     </button>
                   ))}
                 </div>
+              </label>
+
+              <label className="field">
+                <span>Prompt granularity</span>
+                <select
+                  value={promptMode ?? t.prompt_mode}
+                  onChange={(e) => {
+                    const next = e.target.value as PromptMode;
+                    setPromptMode(next === t.prompt_mode ? null : next);
+                  }}
+                >
+                  {(Object.keys(PROMPT_MODE_LABEL) as PromptMode[]).map((m) => (
+                    <option key={m} value={m}>
+                      {PROMPT_MODE_LABEL[m].label}
+                    </option>
+                  ))}
+                </select>
+                <small>{PROMPT_MODE_LABEL[promptMode ?? t.prompt_mode].hint}</small>
               </label>
 
               <label className="field">

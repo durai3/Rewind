@@ -24,7 +24,7 @@ from typing import get_args
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from agent_bench.config import ProviderName, RoutingMode, SkillMode, Topology
+from agent_bench.config import PromptMode, ProviderName, RoutingMode, SkillMode, Topology
 from agent_bench.experiments.ablations import Enforcement
 from agent_bench.experiments.contagion import ContagionSpec
 from agent_bench.missions.runner import (
@@ -43,6 +43,7 @@ class Condition(BaseModel):
 
     name: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,40}$")
     skill_mode: SkillMode | None = None
+    prompt_mode: PromptMode | None = None
     enforcement: Enforcement = "hard"
     drop_principles: list[str] = Field(default_factory=list)
     contagion: ContagionSpec | None = None
@@ -120,6 +121,7 @@ class ExperimentSpec(BaseModel):
                                         scenario=scenario,
                                         seed=seed,
                                         skill_mode=condition.skill_mode,
+                                        prompt_mode=condition.prompt_mode,
                                         enforcement=condition.enforcement,
                                         drop_principles=list(condition.drop_principles),
                                         contagion=condition.contagion,

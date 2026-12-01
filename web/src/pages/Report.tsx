@@ -168,8 +168,8 @@ export function Report({ missionId }: { missionId: string }) {
                 <StateBadge state={card.goal_achieved ? "finished" : "preview"} label={card.goal_achieved ? "Goal achieved" : "Goal not achieved"} />
               </div>
               <p className="secondary">
-                {card.routing_mode} routing · {card.provider}/{card.model} · skills {card.skill_mode} ·{" "}
-                {new Date(card.started_at).toLocaleString()}
+                {card.routing_mode} routing · {card.provider}/{card.model} · skills {card.skill_mode} · prompts{" "}
+                {card.prompt_mode ?? "isolated_scoped"} · {new Date(card.started_at).toLocaleString()}
               </p>
             </div>
             <div className="row">

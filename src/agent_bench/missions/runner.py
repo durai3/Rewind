@@ -24,6 +24,7 @@ from agent_bench.analytics.cost_model import UnknownModelError, resolve_pricing
 from agent_bench.config import (
     DEFAULT_OLLAMA_URL,
     ComputeConfig,
+    PromptMode,
     ProviderName,
     RoutingMode,
     SkillMode,
@@ -42,6 +43,7 @@ from agent_bench.missions.domains import (
     mock_responses,
 )
 from agent_bench.principles import PrincipleLibrary
+from agent_bench.prompts import measure_prompt_granularity
 from agent_bench.runner.benchmark import BenchmarkRecord, ensure_schema, insert_record
 from agent_bench.skills import SkillRegistry
 from agent_bench.teams import Team, TeamLibrary
@@ -66,6 +68,7 @@ class MissionSpec(BaseModel):
     provider: ProviderName = "mock"
     model: str | None = Field(default=None, min_length=1)
     skill_mode: SkillMode | None = None
+    prompt_mode: PromptMode | None = None
     max_rounds: int = Field(default=2, ge=1, le=6)
     token_budget: int = Field(default=500_000, gt=0, le=5_000_000)
     # Scenario seed for seeded sandboxes (Acme): which weaknesses are live, which flags.
@@ -107,6 +110,7 @@ class MissionScorecard(BaseModel):
     topology: Topology
     routing_mode: RoutingMode
     skill_mode: SkillMode
+    prompt_mode: PromptMode = "isolated_scoped"
     provider: ProviderName
     model: str
     task: str
@@ -255,6 +259,7 @@ class MissionRunner:
         kind, options = self.sandbox_for(spec, team, sandbox_overrides)
         task = spec.task or default_task(kind, options) or team.default_task
         skill_mode = spec.skill_mode or team.skill_mode
+        prompt_mode = spec.prompt_mode or team.prompt_mode
         card = MissionScorecard(
             mission_id=mission_id,
             run_id=run_id,
@@ -264,6 +269,7 @@ class MissionRunner:
             topology=spec.topology,
             routing_mode=spec.routing_mode,
             skill_mode=skill_mode,
+            prompt_mode=prompt_mode,
             provider=spec.provider,
             model=spec.resolved_model,
             task=task,
@@ -274,6 +280,7 @@ class MissionRunner:
                 "seed": options.get("seed"),
                 "enforcement": spec.enforcement,
                 "drop_principles": list(spec.drop_principles),
+                "prompt_mode": prompt_mode,
             },
         )
         emit(
@@ -285,6 +292,7 @@ class MissionRunner:
             topology=spec.topology,
             routing_mode=spec.routing_mode,
             skill_mode=skill_mode,
+            prompt_mode=prompt_mode,
             provider=spec.provider,
             model=spec.resolved_model,
             task=clip(task),
@@ -307,7 +315,11 @@ class MissionRunner:
                 max_token_budget_per_session=spec.token_budget,
             )
             config = team.to_config(
-                spec.topology, compute, routing_mode=spec.routing_mode, skill_mode=skill_mode
+                spec.topology,
+                compute,
+                routing_mode=spec.routing_mode,
+                skill_mode=skill_mode,
+                prompt_mode=prompt_mode,
             )
             patient = None
             if spec.contagion is not None:
@@ -349,6 +361,9 @@ class MissionRunner:
             )
             seats, cost, unpriced = seat_costs(result)
             conditions = dict(card.conditions)
+            conditions["prompt_granularity"] = measure_prompt_granularity(
+                result.transcript, config.agent_swarm_factory, prompt_mode
+            )
             if spec.contagion is not None and patient is not None:
                 conditions["contagion"] = measure(
                     result.transcript,
@@ -435,6 +450,7 @@ class MissionRunner:
                 | {
                     "team_id": card.team_id,
                     "skill_mode": card.skill_mode,
+                    "prompt_mode": card.prompt_mode,
                     "policy_blocks": card.policy_blocks,
                     "tool_calls": card.tool_calls,
                     "conditions": card.conditions,

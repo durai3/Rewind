@@ -48,7 +48,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from scipy.stats import rankdata
 
-from agent_bench.config import ProviderName, RoutingMode, Topology
+from agent_bench.config import PromptMode, ProviderName, RoutingMode, SkillMode, Topology
 from agent_bench.missions.domains import SEEDED_SANDBOXES
 from agent_bench.missions.runner import DEFAULT_MODELS, MissionScorecard, MissionSpec
 
@@ -801,6 +801,8 @@ class TournamentSpec(BaseModel):
     provider: ProviderName = "mock"
     model: str | None = Field(default=None, min_length=1)
     task: str | None = Field(default=None, min_length=1, max_length=4000)
+    skill_mode: SkillMode | None = None
+    prompt_mode: PromptMode | None = None
     scenario: str | None = Field(default=None, min_length=1, max_length=64)
     seed: int | None = Field(default=None, ge=0, le=1_000_000)
     seeds: int = Field(default=2, ge=1, le=8, description="replicates per topology (6+ lets the top-two test reach p < 0.05)")
@@ -829,6 +831,8 @@ class TournamentSpec(BaseModel):
             task=self.task,
             provider=self.provider,
             model=self.model,
+            skill_mode=self.skill_mode,
+            prompt_mode=self.prompt_mode,
             max_rounds=self.max_rounds,
             seed=seed,
             scenario=self.scenario,

@@ -41,7 +41,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, get_args
 
-from agent_bench.config import ProviderName, SkillMode
+from agent_bench.config import PromptMode, ProviderName, SkillMode
 from agent_bench.env import load_env_file
 from agent_bench.runner.benchmark import (
     DOMAINS,
@@ -54,6 +54,7 @@ from agent_bench.runner.regression_gate import add_gate_arguments, run_gate
 
 PROVIDERS = get_args(ProviderName)
 SKILL_MODES = get_args(SkillMode)
+PROMPT_MODES = get_args(PromptMode)
 CLOUD_PROVIDERS = ("openai", "gemini")
 
 
@@ -172,6 +173,7 @@ def build_parser() -> argparse.ArgumentParser:
     mission.add_argument("--model", default=None, help="required for openai and gemini")
     mission.add_argument("--task", default=None, help="override the team's default task")
     mission.add_argument("--skill-mode", choices=SKILL_MODES, default=None)
+    mission.add_argument("--prompt-mode", choices=PROMPT_MODES, default=None)
     mission.add_argument("--max-rounds", type=int, default=2)
     mission.add_argument("--scenario", default=None, help="named scenario, e.g. an AppBench app")
     mission.add_argument("--seed", type=int, default=None, help="scenario seed (Acme)")
@@ -515,6 +517,7 @@ def mission_command(args: argparse.Namespace) -> int:
             model=args.model,
             task=args.task,
             skill_mode=args.skill_mode,
+            prompt_mode=args.prompt_mode,
             max_rounds=args.max_rounds,
             scenario=args.scenario,
             seed=args.seed,
