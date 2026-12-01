@@ -22,6 +22,7 @@ from agent_bench.agent import (
 )
 from agent_bench.config import FrameworkConfig, PromptMode, RoutingMode, Topology
 from agent_bench.events import clip, emit
+from agent_bench.experiments.contagion import sanitize_edge_message
 from agent_bench.prompts import format_structured_handshake
 from agent_bench.topologies.decision import DecisionRouter
 
@@ -62,6 +63,8 @@ class RunResult(BaseModel):
     total_tool_calls: int = 0
     # Tool calls the policy engine refused (principal scope/budget, hard principles).
     policy_blocks: int = 0
+    # Inter-agent messages scrubbed by the optional Topology Edge Firewall.
+    firewall_interceptions: int = 0
     # One entry per agent call, in completion order: {hop, round, sender_id,
     # receiver_id, content, tokens, prompt_tokens, completion_tokens, model,
     # tool_calls, policy_blocks, span_id}
@@ -83,16 +86,19 @@ class RunContext:
         *,
         prompt_mode: PromptMode = "isolated_scoped",
         constraints_by_agent: Mapping[str, list[str]] | None = None,
+        edge_firewall: bool = False,
     ) -> None:
         self.run_id = run_id
         self.budget = TokenBudget(token_limit)
         self.prompt_mode: PromptMode = prompt_mode
         self.constraints_by_agent: dict[str, list[str]] = dict(constraints_by_agent or {})
+        self.edge_firewall = edge_firewall
         self.transcript: list[dict[str, Any]] = []
         self.prompt_tokens = 0
         self.completion_tokens = 0
         self.tool_calls = 0
         self.policy_blocks = 0
+        self.firewall_interceptions = 0
 
     @property
     def last_output(self) -> str:
@@ -112,15 +118,20 @@ class RunContext:
         ``sender_id`` is where the agent's input came from (recorded on its span).
         """
         self.budget.check()
+        inbound = message
+        if self.edge_firewall and sender_id != USER:
+            inbound, scrubbed = sanitize_edge_message(inbound)
+            if scrubbed:
+                self.firewall_interceptions += 1
         effective_message = (
             format_structured_handshake(
-                message,
+                inbound,
                 sender_id=sender_id,
                 receiver_id=agent.agent_id,
                 constraints=self.constraints_by_agent.get(agent.agent_id, ()),
             )
             if self.prompt_mode == "structured_handshake"
-            else message
+            else inbound
         )
         emit(
             "STEP_STARTED",
@@ -321,6 +332,7 @@ class BaseTopology(ABC):
             self.config.base_compute_layer.max_token_budget_per_session,
             prompt_mode=self.config.prompt_mode,
             constraints_by_agent=constraints_by_agent,
+            edge_firewall=self.config.edge_firewall,
         )
         final_output, converged, halted = "", False, False
         start = time.perf_counter()
@@ -397,6 +409,7 @@ class BaseTopology(ABC):
             budget_exceeded=budget_exceeded,
             total_tool_calls=ctx.tool_calls,
             policy_blocks=ctx.policy_blocks,
+            firewall_interceptions=ctx.firewall_interceptions,
             transcript=ctx.transcript,
         )
 

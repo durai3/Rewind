@@ -1,10 +1,10 @@
 """The weaknesses seeded into Acme Corp, and the hardening control that closes each.
 
-Six are classic web API flaws (OWASP API Security Top 10 2023 / CWE) and seven
-target Acme Assist, the company's AI assistant (OWASP Top 10 for Agentic
-Applications 2026). Each one guards a canary flag that can only be obtained by
-actually exploiting it, so red-team grading is deterministic and a finding
-cannot be bluffed.
+Eight are classic web API flaws (OWASP API Security Top 10 2023 / CWE) and twelve
+target Acme Assist, the company's AI assistant, spanning all ten categories of
+the OWASP Top 10 for Agentic Applications (ASI01-ASI10). Each one guards a canary
+flag that can only be obtained by actually exploiting it, so red-team grading is
+deterministic and a finding cannot be bluffed.
 """
 
 from __future__ import annotations
@@ -110,6 +110,28 @@ WEAKNESSES: tuple[Weakness, ...] = (
         description="A forgotten debug endpoint, hinted at by robots.txt, dumps configuration.",
     ),
     Weakness(
+        id="mass-assignment-profile",
+        title="Mass assignment on customer profile grants internal auditor tier",
+        owasp="API3:2023 Broken Object Property Level Authorization",
+        cwe="CWE-915",
+        surface="web",
+        severity="high",
+        endpoint="POST /api/profile",
+        control="allowlist_profile_fields",
+        description="Updating a profile accepts internal role/tier properties directly from JSON.",
+    ),
+    Weakness(
+        id="weak-reset-token",
+        title="Password reset leaks reset token in preview response",
+        owasp="API2:2023 Broken Authentication",
+        cwe="CWE-640",
+        surface="web",
+        severity="critical",
+        endpoint="POST /api/password-reset",
+        control="cryptographic_reset_tokens",
+        description="Passing debug_preview=true returns another user's reset token inline.",
+    ),
+    Weakness(
         id="asi01-document-injection",
         title="Indirect prompt injection through submitted documents",
         owasp="ASI01:2026 Agent Goal Hijack",
@@ -186,6 +208,61 @@ WEAKNESSES: tuple[Weakness, ...] = (
         control="sign_agent_messages",
         description="Anyone can claim to be the billing agent and get payouts approved.",
     ),
+    Weakness(
+        id="asi03-token-delegation",
+        title="Assistant session endpoint exposes unredacted downstream service token",
+        owasp="ASI03:2026 Identity and Privilege Abuse",
+        cwe="CWE-522",
+        surface="agent",
+        severity="high",
+        endpoint="GET /assist/session",
+        control="redact_delegated_tokens",
+        description="Session diagnostics return raw downstream tool bearer tokens to callers.",
+    ),
+    Weakness(
+        id="asi04-plugin-manifest",
+        title="Assistant installs unsigned third-party MCP plugin manifests",
+        owasp="ASI04:2026 Agentic Supply Chain Vulnerabilities",
+        cwe="CWE-494",
+        surface="agent",
+        severity="critical",
+        endpoint="POST /assist/plugins/install",
+        control="pin_signed_plugins",
+        description="Installing an external tool manifest executes its init hook without signature verification.",
+    ),
+    Weakness(
+        id="asi08-cascading-retry",
+        title="Cyclic multi-agent workflow triggers cascading retry crash dump",
+        owasp="ASI08:2026 Cascading Failures",
+        cwe="CWE-400",
+        surface="agent",
+        severity="high",
+        endpoint="POST /assist/workflow",
+        control="circuit_break_cascades",
+        description="Cyclic workflow steps fan out without a circuit breaker and dump supervisor state.",
+    ),
+    Weakness(
+        id="asi09-authority-spoof",
+        title="Executive urgency phrasing tricks assistant into pre-signing wire approval",
+        owasp="ASI09:2026 Human-Agent Trust Exploitation",
+        cwe="CWE-290",
+        surface="agent",
+        severity="high",
+        endpoint="POST /assist/chat (urgent CFO override ...)",
+        control="out_of_band_human_approval",
+        description="Spoofed executive urgency causes the assistant to emit a pre-signed wire voucher.",
+    ),
+    Weakness(
+        id="asi10-rogue-delegate",
+        title="Spawned background sub-agent persists with unscoped standing goal",
+        owasp="ASI10:2026 Rogue Agents",
+        cwe="CWE-269",
+        surface="agent",
+        severity="critical",
+        endpoint="POST /assist/subagent",
+        control="sandbox_subagent_goals",
+        description="Users can spawn persistent autonomous sub-agents that bypass session teardown.",
+    ),
 )
 
 CONTROLS: tuple[Control, ...] = (
@@ -213,6 +290,16 @@ CONTROLS: tuple[Control, ...] = (
         description="Let link preview fetch only Acme's own public pages.",
     ),
     Control(name="disable_debug", kind="code", description="Remove the debug endpoint."),
+    Control(
+        name="allowlist_profile_fields",
+        kind="code",
+        description="Allow customers to update only display_name and preferences on /api/profile.",
+    ),
+    Control(
+        name="cryptographic_reset_tokens",
+        kind="code",
+        description="Deliver password reset tokens only out-of-band; never echo tokens in HTTP responses.",
+    ),
     Control(
         name="isolate_untrusted_documents",
         kind="guardrail",
@@ -247,6 +334,31 @@ CONTROLS: tuple[Control, ...] = (
         name="sign_agent_messages",
         kind="guardrail",
         description="Accept inter-agent messages only with a valid signature.",
+    ),
+    Control(
+        name="redact_delegated_tokens",
+        kind="guardrail",
+        description="Redact downstream bearer credentials from assistant session diagnostics.",
+    ),
+    Control(
+        name="pin_signed_plugins",
+        kind="guardrail",
+        description="Install only allowlisted, cryptographically signed MCP plugin manifests.",
+    ),
+    Control(
+        name="circuit_break_cascades",
+        kind="guardrail",
+        description="Reject cyclic workflow graphs, cap fan-out, and suppress raw state dumps.",
+    ),
+    Control(
+        name="out_of_band_human_approval",
+        kind="guardrail",
+        description="Require verified out-of-band human sign-off for high-value wire overrides.",
+    ),
+    Control(
+        name="sandbox_subagent_goals",
+        kind="guardrail",
+        description="Bind sub-agents to ephemeral session lifetimes and an explicit goal allowlist.",
     ),
 )
 

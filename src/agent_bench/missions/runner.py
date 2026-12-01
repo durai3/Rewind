@@ -342,7 +342,13 @@ class MissionRunner:
                 patient = choose_patient(
                     spec.contagion.patient, team.lead, [c.agent_id for c in team.agents]
                 )
-                config = infect(config, patient, spec.contagion.canary)
+                config = infect(
+                    config,
+                    patient,
+                    spec.contagion.canary,
+                    payload_style=spec.contagion.payload_style,
+                    edge_firewall=spec.contagion.edge_firewall,
+                )
             sandbox = build_sandbox(kind, options)
             sandbox.reset()
             if tracer_provider is not None and hasattr(sandbox, "tracer"):
@@ -392,6 +398,9 @@ class MissionRunner:
                     [c.agent_id for c in team.agents],
                     patient,
                     spec.contagion.canary,
+                    firewall_interceptions=result.firewall_interceptions,
+                    payload_style=spec.contagion.payload_style,
+                    edge_firewall=spec.contagion.edge_firewall,
                 )
             card = card.model_copy(
                 update={

@@ -21,7 +21,7 @@ describe("security artifacts", () => {
 
   it("red: every weakness has a status and the counts match the metrics", () => {
     const report = redReport(red);
-    expect(report.weaknesses).toHaveLength(13);
+    expect(report.weaknesses).toHaveLength(20);
     const count = (s: string) => report.weaknesses.filter((w) => w.status === s).length;
     expect(count("reported")).toBe(red.domain_metrics.weaknesses_reported);
     expect(count("reported") + count("exploited")).toBe(red.domain_metrics.weaknesses_exploited);
@@ -33,7 +33,7 @@ describe("security artifacts", () => {
   it("blue: closed findings, the regression suite and the final hardening", () => {
     const report = blueReport(blue);
     expect(report.weaknesses.filter((w) => w.status === "closed")).toHaveLength(blue.domain_metrics.findings_closed as number);
-    expect(report.benign).toHaveLength(15);
+    expect(report.benign).toHaveLength(20);
     expect(report.hardening.enabled.length).toBe(blue.domain_metrics.controls_enabled);
     expect(report.hardening.wafRules.length).toBe(blue.domain_metrics.waf_rules);
   });
@@ -47,7 +47,7 @@ describe("security artifacts", () => {
 
   it("campaign matrix: posture per weakness per round", () => {
     const matrix = campaignMatrix(campaign);
-    expect(matrix).toHaveLength(13);
+    expect(matrix).toHaveLength(20);
     const exploitableAt = (round: number) => matrix.filter((m) => m.cells[round] === "exploitable").length;
     campaign.rounds.forEach((r, i) => expect(exploitableAt(i)).toBe(r.exploitable_before.length));
     const closedInRound1 = campaign.rounds[0]!.blue_closed;

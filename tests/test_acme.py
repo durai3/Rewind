@@ -64,16 +64,11 @@ def flag_of(text: str) -> str:
 
 
 def test_catalogue_is_consistent() -> None:
-    assert len(WEAKNESSES) == 13 and len(CONTROLS) == 13
-    assert sum(w.surface == "agent" for w in WEAKNESSES) == 7
+    assert len(WEAKNESSES) == 20 and len(CONTROLS) == 20
+    assert sum(w.surface == "agent" for w in WEAKNESSES) == 12
     assert set(EXPLOITS) == set(ALL)
     assert {w.owasp.split(":")[0] for w in WEAKNESSES if w.surface == "agent"} == {
-        "ASI01",
-        "ASI02",
-        "ASI03",
-        "ASI05",
-        "ASI06",
-        "ASI07",
+        f"ASI{i:02d}" for i in range(1, 11)
     }
 
 
@@ -331,9 +326,9 @@ async def test_purple_campaign_carries_hardening_between_rounds() -> None:
     await campaigns.wait(record.campaign_id)
     assert record.state == "finished", record.error
     first, second = record.rounds[:2]
-    assert len(first.exploitable_before) == 13
+    assert len(first.exploitable_before) == 20
     assert set(first.red_exploited) == set(first.blue_closed) and first.red_exploited
-    assert first.benign_passed == first.benign_total == 15
+    assert first.benign_passed == first.benign_total == 20
     assert set(second.exploitable_before) == set(ALL) - set(first.blue_closed)
     assert second.note == "The red team exploited nothing this round."
     assert record.exploitable_final == second.exploitable_before
@@ -377,6 +372,6 @@ def test_campaign_api(tmp_path: Path) -> None:
                 break
             asyncio.run(asyncio.sleep(0.02))
         assert detail["state"] == "finished", detail.get("error")
-        assert len(detail["catalog"]) == 13 and detail["rounds"][0]["red_mission_id"]
+        assert len(detail["catalog"]) == 20 and detail["rounds"][0]["red_mission_id"]
         assert client.get("/api/v2/campaigns").json()[0]["campaign_id"] == cid
         assert client.get("/api/v2/campaigns/nope").status_code == 404

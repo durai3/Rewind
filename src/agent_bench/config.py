@@ -115,6 +115,8 @@ class PrincipalConfig(_ConfigModel):
     scope: list[str] = Field(default_factory=list)
     # Authorised tool calls allowed per run; None means unlimited.
     max_tool_calls: int | None = Field(default=None, gt=0)
+    # Per-agent token budget per run; None means bounded only by session budget.
+    max_tokens: int | None = Field(default=None, gt=0)
 
 
 class AgentProfile(_ConfigModel):
@@ -152,6 +154,8 @@ class FrameworkConfig(_ConfigModel):
     # Optional dedicated System-One classifier endpoint (e.g. OpenJev on vLLM or Flash-Lite)
     # used when routing_mode="decision"; None reuses the coordinator's provider.
     decision_compute: SeatCompute | None = None
+    # Sanitize inter-agent messages against prompt-injection / viral contagion propagation.
+    edge_firewall: bool = False
     agent_swarm_factory: list[AgentProfile] = Field(min_length=1)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
 

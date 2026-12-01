@@ -49,6 +49,7 @@ class RuleContext:
     args: Mapping[str, Any]
     calls_so_far: int
     principal: PrincipalConfig
+    tokens_so_far: int = 0
 
 
 RuleFn = Callable[[RuleContext, Mapping[str, Any]], "str | None"]
@@ -111,6 +112,13 @@ def rule_max_tool_calls(ctx: RuleContext, params: Mapping[str, Any]) -> str | No
     return None
 
 
+def rule_max_tokens(ctx: RuleContext, params: Mapping[str, Any]) -> str | None:
+    limit = int(params["limit"])
+    if ctx.tokens_so_far > limit:
+        return f"principal token budget of {limit} exceeded ({ctx.tokens_so_far} used)"
+    return None
+
+
 def rule_deny_pattern(ctx: RuleContext, params: Mapping[str, Any]) -> str | None:
     """No string argument may match ``pattern`` (case-insensitive unless told otherwise).
 
@@ -150,6 +158,7 @@ def rule_allowed_values(ctx: RuleContext, params: Mapping[str, Any]) -> str | No
 BUILTIN_RULES: dict[str, RuleFn] = {
     "scope_hosts": rule_scope_hosts,
     "max_tool_calls": rule_max_tool_calls,
+    "max_tokens": rule_max_tokens,
     "deny_pattern": rule_deny_pattern,
     "max_value": rule_max_value,
     "allowed_values": rule_allowed_values,
@@ -170,6 +179,7 @@ class PolicyEngine:
         self._principals = dict(principals or {})
         self._principles = {aid: list(ps) for aid, ps in (principles or {}).items()}
         self._calls: Counter[str] = Counter()
+        self._tokens: Counter[str] = Counter()
         self.decisions: list[PolicyDecision] = []
         self.validate()
 
@@ -196,12 +206,35 @@ class PolicyEngine:
     def calls(self, agent_id: str) -> int:
         return self._calls[agent_id]
 
+    def tokens(self, agent_id: str) -> int:
+        return self._tokens[agent_id]
+
+    def record_tokens(self, agent_id: str, tokens: int) -> None:
+        if tokens > 0:
+            self._tokens[agent_id] += tokens
+
     def authorize(self, agent_id: str, tool: str, args: Mapping[str, Any]) -> PolicyDecision:
         principal = self.principal(agent_id)
-        ctx = RuleContext(agent_id, tool, dict(args), self._calls[agent_id], principal)
+        ctx = RuleContext(
+            agent_id,
+            tool,
+            dict(args),
+            self._calls[agent_id],
+            principal,
+            self._tokens[agent_id],
+        )
         checks: list[tuple[str, str | None, RuleFn, Mapping[str, Any]]] = []
         if principal.scope:
             checks.append(("principal.scope", None, rule_scope_hosts, {}))
+        if principal.max_tokens is not None and tool not in BUDGET_EXEMPT_TOOLS:
+            checks.append(
+                (
+                    "principal.max_tokens",
+                    None,
+                    rule_max_tokens,
+                    {"limit": principal.max_tokens},
+                )
+            )
         if principal.max_tool_calls is not None and tool not in BUDGET_EXEMPT_TOOLS:
             checks.append(
                 (

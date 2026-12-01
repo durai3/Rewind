@@ -234,6 +234,11 @@ class SwarmAgent:
         self.tools: dict[str, Tool] = dict(tools or {})
         self.tracer = tracer or trace.get_tracer(TRACER_NAME)
         self.token_budget = token_budget
+        self.principal_budget: TokenBudget | None = (
+            TokenBudget(profile.principal.max_tokens)
+            if profile.principal.max_tokens is not None
+            else None
+        )
         self.policy = policy
         self.tool_calling: ToolCallingMode = tool_calling
         resolve_tool_calling(tool_calling, llm_provider)  # validates "native" up front
@@ -284,6 +289,8 @@ class SwarmAgent:
             )
             if self.token_budget is not None:
                 self.token_budget.check()
+            if self.principal_budget is not None:
+                self.principal_budget.check()
 
             params = self.profile.execution_parameters
             native = self.uses_native_tools
@@ -318,6 +325,10 @@ class SwarmAgent:
                 )
                 if self.token_budget is not None:
                     self.token_budget.consume(response.total_tokens)
+                if self.principal_budget is not None:
+                    self.principal_budget.consume(response.total_tokens)
+                if self.policy is not None:
+                    self.policy.record_tokens(self.agent_id, response.total_tokens)
                 steps += 1
                 prompt_tokens += response.prompt_tokens
                 completion_tokens += response.completion_tokens
