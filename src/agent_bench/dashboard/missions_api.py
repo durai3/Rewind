@@ -53,7 +53,7 @@ from agent_bench.missions import (
     MissionRecord,
     MissionSpec,
 )
-from agent_bench.missions.advisor import Advisor, insights, load_history
+from agent_bench.missions.advisor import Advisor, AdvisorMode, insights, load_history
 from agent_bench.missions.auto import (
     Objective,
     Preset,
@@ -68,6 +68,7 @@ from agent_bench.missions.domains import (
     scenarios,
 )
 from agent_bench.missions.finale import Finales, FinaleSpec, finale_view
+from agent_bench.missions.mix_optimizer import MixExperiments, MixSpec, forecast_seat_mixes
 from agent_bench.missions.purple import CampaignRecord, PurpleCampaigns, PurpleSpec
 from agent_bench.principles import Principle, PrincipleLibrary
 from agent_bench.runner.resilient_batch import check_ollama
@@ -232,6 +233,7 @@ def build_mission_router(
     finale_runs = finales or Finales(broker)
     advisor = Advisor(broker.runner.db_path, teams)
     auto = tournaments or Tournaments(broker, advisor=advisor)
+    mix_runs = MixExperiments(broker)
 
     def _guard(provider: ProviderName) -> None:
         if read_only:
@@ -322,17 +324,10 @@ def build_mission_router(
 
     @router.post("/missions", status_code=202)
     async def start_mission(spec: MissionSpec) -> dict[str, Any]:
-        if read_only:
-            raise HTTPException(
-                status_code=403, detail="dashboard is running read-only"
-            )
-        if is_paid(spec.provider) and not allow_cloud:
-            raise HTTPException(
-                status_code=403,
-                detail=(
-                    f"provider '{spec.provider}' is paid; start the dashboard with --allow-cloud"
-                ),
-            )
+        _guard(spec.provider)
+        for seat in spec.seat_models.values():
+            if seat.provider is not None:
+                _guard(seat.provider)
         try:
             record = broker.submit(spec)
         except MissionError as exc:
@@ -440,8 +435,9 @@ def build_mission_router(
         routing_mode: RoutingMode = "llm",
         provider: ProviderName | None = None,
         model: str | None = Query(None, min_length=1),
+        mode: AdvisorMode = "scope",
     ) -> dict[str, Any]:
-        """The Advisor's pick from history; ``objective`` is a preset (custom needs weights)."""
+        """The Advisor's pick from history; ``mode`` selects scope, knn, or ucb."""
         if objective == "custom":
             raise HTTPException(
                 status_code=400, detail="the advisor endpoint takes a preset"
@@ -454,10 +450,56 @@ def build_mission_router(
                 routing_mode=routing_mode,
                 provider=provider,
                 model=model,
+                mode=mode,
             )
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc.args[0])) from None
         return result.model_dump(mode="json")
+
+    @router.get("/missions/{mission_id}/cost-forecast")
+    def mission_cost_forecast(
+        mission_id: str,
+        frontier_model: str = Query("gemini-2.5-pro", min_length=1),
+        cheap_model: str = Query("qwen3:8b", min_length=1),
+        tasks_per_day: int = Query(500, ge=1, le=1_000_000),
+    ) -> dict[str, Any]:
+        record = _record(mission_id)
+        if record.scorecard is None:
+            raise HTTPException(status_code=409, detail="mission has not finished yet")
+        try:
+            team_obj = teams.get(record.scorecard.team_id)
+            forecast = forecast_seat_mixes(
+                record.scorecard.seat_costs,
+                team_obj,
+                frontier_model=frontier_model,
+                cheap_model=cheap_model,
+                tasks_per_day=tasks_per_day,
+                principles=principles,
+            )
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from None
+        return forecast.model_dump(mode="json")
+
+    @router.post("/mix-optimizations", status_code=202)
+    async def start_mix_optimization(spec: MixSpec) -> dict[str, Any]:
+        _guard(spec.frontier_provider)
+        _guard(spec.cheap_provider)
+        try:
+            record = mix_runs.submit(spec)
+        except (KeyError, MissionError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from None
+        return {"mix_id": record.mix_id, "state": record.state}
+
+    @router.get("/mix-optimizations")
+    def list_mix_optimizations() -> list[dict[str, Any]]:
+        return [r.model_dump(mode="json") for r in mix_runs.list()]
+
+    @router.get("/mix-optimizations/{mix_id}")
+    def get_mix_optimization(mix_id: str) -> dict[str, Any]:
+        try:
+            return mix_runs.get(mix_id).model_dump(mode="json")
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc.args[0])) from None
 
     @router.get("/insights")
     def history_insights() -> dict[str, Any]:

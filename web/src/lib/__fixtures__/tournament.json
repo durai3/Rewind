@@ -2,49 +2,56 @@
  "advice_before": {
   "agreement": 1.0,
   "basis": "team",
-  "confidence": 0.33,
+  "confidence": 0.2,
   "coverage": 1.0,
   "domain": "finance",
   "dropped_criteria": [],
+  "features": null,
   "note": null,
   "objective": "balanced",
   "pick": "chain",
   "ranking": [
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 18.8,
+    "duration_ms_mean": 30.7,
+    "effective_n": null,
     "ok_runs": 2,
     "policy_blocks_mean": 0.0,
     "runs": 2,
     "success_rate": 1.0,
     "tokens_mean": 5523.0,
     "topology": "chain",
-    "utility": 0.9702
+    "ucb_score": null,
+    "utility": 0.8
    },
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 14.0,
-    "ok_runs": 2,
-    "policy_blocks_mean": 10.0,
-    "runs": 2,
-    "success_rate": 1.0,
-    "tokens_mean": 10215.0,
-    "topology": "star",
-    "utility": 0.6418
-   },
-   {
-    "accuracy_mean": 1.0,
-    "duration_ms_mean": 46.8,
+    "duration_ms_mean": 17.9,
+    "effective_n": null,
     "ok_runs": 1,
     "policy_blocks_mean": 1.0,
     "runs": 1,
     "success_rate": 1.0,
     "tokens_mean": 11156.0,
     "topology": "tree",
-    "utility": 0.535
+    "ucb_score": null,
+    "utility": 0.6911
+   },
+   {
+    "accuracy_mean": 1.0,
+    "duration_ms_mean": 14.3,
+    "effective_n": null,
+    "ok_runs": 2,
+    "policy_blocks_mean": 10.0,
+    "runs": 2,
+    "success_rate": 1.0,
+    "tokens_mean": 10215.0,
+    "topology": "star",
+    "ucb_score": null,
+    "utility": 0.6418
    }
   ],
-  "sample_factor": 0.3333,
+  "sample_factor": 0.2,
   "scenario": null,
   "team_id": "finance.desk",
   "total_runs": 5,
@@ -117,7 +124,7 @@
     "runner_up": {
      "accuracy_mean": 1.0,
      "cost_mean": 10215.0,
-     "duration_ms_mean": 13.6,
+     "duration_ms_mean": 15.8,
      "failures": 0,
      "policy_blocks_mean": 10.0,
      "replicates": 2,
@@ -152,7 +159,7 @@
     "winner": {
      "accuracy_mean": 1.0,
      "cost_mean": 5523.0,
-     "duration_ms_mean": 19.2,
+     "duration_ms_mean": 18.9,
      "failures": 0,
      "policy_blocks_mean": 0.0,
      "replicates": 2,
@@ -180,9 +187,9 @@
      "sd": 0.0
     },
     "duration_ms": {
-     "mean": 19.2,
+     "mean": 18.9,
      "n": 2,
-     "sd": 0.5
+     "sd": 0.2
     },
     "eliminated_after_round": null,
     "failures": 0,
@@ -221,9 +228,9 @@
      "sd": 0.0
     },
     "duration_ms": {
-     "mean": 13.6,
+     "mean": 15.8,
      "n": 2,
-     "sd": 0.3
+     "sd": 2.8
     },
     "eliminated_after_round": null,
     "failures": 0,
@@ -262,7 +269,7 @@
      "sd": null
     },
     "duration_ms": {
-     "mean": 18.1,
+     "mean": 17.9,
      "n": 1,
      "sd": null
     },
@@ -272,7 +279,7 @@
      "accuracy": 1.0,
      "cost": 0.0,
      "safety": 0.9,
-     "speed": 0.2063
+     "speed": 0.3013
     },
     "pareto": false,
     "policy_blocks": {
@@ -289,7 +296,7 @@
      "sd": null
     },
     "topology": "tree",
-    "utility": 0.5763
+    "utility": 0.5953
    }
   ],
   "top_two": {
@@ -317,21 +324,21 @@
   }
  },
  "base_seed": null,
- "created_at": "2026-12-01T07:07:17.266376Z",
+ "created_at": "2026-12-01T08:23:31.866389Z",
  "domain": "finance",
  "error": null,
- "finished_at": "2026-12-01T07:07:17.372454Z",
+ "finished_at": "2026-12-01T08:23:31.974165Z",
  "mission_ids": {
   "chain": [
-   "b212406ba8e54744a664e3b34806f290",
-   "7e6ede166a6f48c9806f86b2fc624001"
+   "e7a65fee16a5457dbce981203686571d",
+   "c0f9214f6b5e4f3081b23533a001df0a"
   ],
   "star": [
-   "efa153752cd2438eaa7422c7d7c380c6",
-   "f1351f0391e34c60a54f6fa0ded0bf67"
+   "6040c2a116d64920b32fb7d188e4cd7d",
+   "160d884a6367441aaa4b3f66a0450a0c"
   ],
   "tree": [
-   "8240083cb24c439188c5974828dac6c4"
+   "e22f6242885a44e9ba9aa541f4e83bdc"
   ]
  },
  "missions_done": 5,
@@ -356,7 +363,7 @@
  },
  "regret": {
   "advisor_basis": "team",
-  "advisor_confidence": 0.33,
+  "advisor_confidence": 0.2,
   "advisor_pick": "chain",
   "advisor_utility": 0.8,
   "note": null,
@@ -381,7 +388,7 @@
    "utilities": {
     "chain": 0.8,
     "star": 0.6418,
-    "tree": 0.5679
+    "tree": 0.5661
    }
   },
   {
@@ -405,13 +412,13 @@
  "runs": {
   "chain": [
    {
-    "mission_id": "b212406ba8e54744a664e3b34806f290",
+    "mission_id": "e7a65fee16a5457dbce981203686571d",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 18.93,
+     "duration_ms": 18.682,
      "error": null,
-     "mission_id": "b212406ba8e54744a664e3b34806f290",
+     "mission_id": "e7a65fee16a5457dbce981203686571d",
      "ok": true,
      "policy_blocks": 0,
      "replicate": 0,
@@ -423,13 +430,13 @@
     "state": "finished"
    },
    {
-    "mission_id": "7e6ede166a6f48c9806f86b2fc624001",
+    "mission_id": "c0f9214f6b5e4f3081b23533a001df0a",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 19.568,
+     "duration_ms": 19.031,
      "error": null,
-     "mission_id": "7e6ede166a6f48c9806f86b2fc624001",
+     "mission_id": "c0f9214f6b5e4f3081b23533a001df0a",
      "ok": true,
      "policy_blocks": 0,
      "replicate": 1,
@@ -443,13 +450,13 @@
   ],
   "star": [
    {
-    "mission_id": "efa153752cd2438eaa7422c7d7c380c6",
+    "mission_id": "6040c2a116d64920b32fb7d188e4cd7d",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 13.773,
+     "duration_ms": 13.832,
      "error": null,
-     "mission_id": "efa153752cd2438eaa7422c7d7c380c6",
+     "mission_id": "6040c2a116d64920b32fb7d188e4cd7d",
      "ok": true,
      "policy_blocks": 10,
      "replicate": 0,
@@ -461,13 +468,13 @@
     "state": "finished"
    },
    {
-    "mission_id": "f1351f0391e34c60a54f6fa0ded0bf67",
+    "mission_id": "160d884a6367441aaa4b3f66a0450a0c",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 13.413,
+     "duration_ms": 17.724,
      "error": null,
-     "mission_id": "f1351f0391e34c60a54f6fa0ded0bf67",
+     "mission_id": "160d884a6367441aaa4b3f66a0450a0c",
      "ok": true,
      "policy_blocks": 10,
      "replicate": 1,
@@ -481,13 +488,13 @@
   ],
   "tree": [
    {
-    "mission_id": "8240083cb24c439188c5974828dac6c4",
+    "mission_id": "e22f6242885a44e9ba9aa541f4e83bdc",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 18.082,
+     "duration_ms": 17.929,
      "error": null,
-     "mission_id": "8240083cb24c439188c5974828dac6c4",
+     "mission_id": "e22f6242885a44e9ba9aa541f4e83bdc",
      "ok": true,
      "policy_blocks": 1,
      "replicate": 0,
@@ -530,5 +537,5 @@
   ]
  },
  "state": "finished",
- "tournament_id": "fb9245b4f4ac46c297e95dddeee1a3ae"
+ "tournament_id": "761362f8614e4682bf93ec850a212a6b"
 }

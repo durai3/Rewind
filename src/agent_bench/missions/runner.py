@@ -27,6 +27,7 @@ from agent_bench.config import (
     PromptMode,
     ProviderName,
     RoutingMode,
+    SeatCompute,
     SkillMode,
     Topology,
 )
@@ -79,6 +80,7 @@ class MissionSpec(BaseModel):
     enforcement: Enforcement = "hard"
     drop_principles: list[str] = Field(default_factory=list, max_length=20)
     contagion: ContagionSpec | None = None
+    seat_models: dict[str, SeatCompute] = Field(default_factory=dict)
     tags: dict[str, str] = Field(default_factory=dict, max_length=12)
 
     @model_validator(mode="after")
@@ -208,6 +210,12 @@ class MissionRunner:
             raise MissionError(
                 f"{spec.topology} does not support routing_mode='{spec.routing_mode}'"
             )
+        if spec.seat_models:
+            unknown = sorted(set(spec.seat_models) - {c.agent_id for c in team.agents})
+            if unknown:
+                raise MissionError(
+                    f"unknown seat(s) in seat_models for '{team.team_id}': {unknown}"
+                )
         return team
 
     def sandbox_for(
@@ -321,6 +329,14 @@ class MissionRunner:
                 skill_mode=skill_mode,
                 prompt_mode=prompt_mode,
             )
+            if spec.seat_models:
+                updated_profiles = [
+                    p.model_copy(update={"compute": spec.seat_models[p.agent_id]})
+                    if p.agent_id in spec.seat_models
+                    else p
+                    for p in config.agent_swarm_factory
+                ]
+                config = config.model_copy(update={"agent_swarm_factory": updated_profiles})
             patient = None
             if spec.contagion is not None:
                 patient = choose_patient(
@@ -364,6 +380,11 @@ class MissionRunner:
             conditions["prompt_granularity"] = measure_prompt_granularity(
                 result.transcript, config.agent_swarm_factory, prompt_mode
             )
+            if spec.seat_models:
+                conditions["seat_models"] = {
+                    aid: sc.model_dump(exclude_none=True)
+                    for aid, sc in spec.seat_models.items()
+                }
             if spec.contagion is not None and patient is not None:
                 conditions["contagion"] = measure(
                     result.transcript,
@@ -415,8 +436,8 @@ class MissionRunner:
     def _mock_provider(
         self, spec: MissionSpec, kind: str, options: dict[str, Any]
     ) -> BaseLLMProvider | None:
-        if spec.provider != "mock":
-            return None  # the factory creates real providers, per seat
+        if spec.provider != "mock" or spec.seat_models:
+            return None  # the factory creates providers per seat
         return MockLLMProvider(
             spec.resolved_model,
             simulated_latency_ms=self.mock_latency_ms,
