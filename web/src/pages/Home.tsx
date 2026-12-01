@@ -117,11 +117,14 @@ export function Home() {
           <span>Gate</span>
         </div>
         <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+          <a className="btn btn-primary" href={href("onboard")}>
+            + Bring Your Own Agent System (8-Step Gated Flow) →
+          </a>
           <a className="btn" href={href("guide")}>
-            Read the Business Architecture Guide →
+            Business Architecture Guide
           </a>
           <a className="btn btn-ghost" href={href("insights")}>
-            View Topology Leaderboard &amp; Advisor
+            Topology Leaderboard &amp; Advisor
           </a>
         </div>
         <ProviderStrip providers={providers.data} />

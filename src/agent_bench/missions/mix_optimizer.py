@@ -493,3 +493,10 @@ class MixExperiments:
         if task is not None:
             await asyncio.shield(task)
         return self.get(mix_id)
+
+    async def shutdown(self) -> None:
+        running = [t for t in self._tasks.values() if not t.done()]
+        for t in running:
+            t.cancel()
+        if running:
+            await asyncio.gather(*running, return_exceptions=True)

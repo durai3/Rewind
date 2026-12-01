@@ -38,6 +38,9 @@ export function Shell({ crumbs = [], children }: { crumbs?: Crumb[]; children: R
           ))}
         </nav>
         <span className="topbar-spacer" />
+        <a className="btn btn-ghost" href={href("onboard")} title="Bring your own multi-agent workflow (8-step gated flow)">
+          + Your Agents
+        </a>
         <a className="btn btn-ghost" href={href("guide")} title="Enterprise guide to topologies, routing, cost mix and governance">
           Guide
         </a>

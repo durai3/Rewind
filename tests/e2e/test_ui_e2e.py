@@ -129,3 +129,27 @@ def test_phone_layout_has_no_sideways_scroll(browser, base_url) -> None:  # type
 def test_flight_recorder_still_serves(page) -> None:  # type: ignore[no-untyped-def]
     response = page.goto("/recorder")
     assert response is not None and response.ok
+
+
+def test_eight_step_gated_customer_workflow(page) -> None:  # type: ignore[no-untyped-def]
+    page.goto("/")
+    page.get_by_role("link", name="+ Bring Your Own Agent System (8-Step Gated Flow) →").click()
+    page.wait_for_url("**/#/onboard")
+    page.get_by_role("button", name="Parse into Canonical Team Spec (Proceed to Gate 1) →").click()
+    page.wait_for_url("**/#/workflow/*")
+
+    page.get_by_role("button", name="✋ Approve Gate 1: Yes, this is my system").click()
+    page.get_by_role("button", name="✋ Approve Gate 2: Lock tasks & deterministic rules").click()
+    page.get_by_role("button", name="✋ Approve Gate 3: Sign off scope & budget").click()
+    page.get_by_role("button", name="▶ Launch Full certification").click()
+
+    gate4_btn = page.locator("button", has_text="Approve Gate 4")
+    gate4_btn.wait_for(timeout=MISSION_TIMEOUT_MS)
+    gate4_btn.click()
+
+    gate5_btn = page.get_by_role("button", name="✋ Gate 5 = Yes (Approve Architecture & Unlock Step 8) →")
+    gate5_btn.wait_for()
+    gate5_btn.click()
+
+    assert page.get_by_role("link", name="⬇ Download Reference Blueprint (.zip)").is_visible()
+

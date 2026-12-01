@@ -8,6 +8,7 @@ import { Report } from "./pages/Report";
 import { Setup } from "./pages/Setup";
 import { TeamRoom } from "./pages/TeamRoom";
 import { Tournament } from "./pages/Tournament";
+import { IntakeCreate, WorkflowWizard } from "./pages/WorkflowWizard";
 import { Shell } from "./components/Shell";
 import { Notice } from "./components/ui";
 import { useRoute } from "./lib/router";
@@ -41,6 +42,8 @@ export function App() {
   if (section === "auto" && id && !sub) return <Tournament key={id} tournamentId={id} />;
   if (section === "insights" && !id) return <Insights />;
   if (section === "guide" && !id) return <Guide />;
+  if (section === "onboard" && !id) return <IntakeCreate />;
+  if (section === "workflow" && id && !sub) return <WorkflowWizard key={id} workflowId={id} />;
   return (
     <Shell>
       <Notice tone="error">

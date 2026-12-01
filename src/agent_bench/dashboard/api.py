@@ -24,11 +24,13 @@ from agent_bench.analytics.trajectory import TrajectoryAnalyzer
 from agent_bench.config import RoutingMode, Topology
 from agent_bench.dashboard.missions_api import build_mission_router
 from agent_bench.dashboard.queries import DashboardStore
+from agent_bench.dashboard.workflows_api import build_workflow_router
 from agent_bench.missions import MissionBroker, MissionRunner
 from agent_bench.missions.advisor import Advisor
 from agent_bench.missions.auto import Tournaments
 from agent_bench.missions.finale import Finales
 from agent_bench.missions.purple import PurpleCampaigns
+from agent_bench.pipelines.orchestrator import WorkflowManager
 from agent_bench.principles import PrincipleLibrary
 from agent_bench.runner import BenchmarkRunner
 from agent_bench.runner.scenarios import Domain
@@ -64,6 +66,7 @@ def create_app(
     principles_dir: str | Path = "principles",
     allow_cloud: bool = False,
     mock_latency_ms: float = 150.0,
+    allowed_repo_roots: list[str | Path] | None = None,
 ) -> FastAPI:
     """``mock_latency_ms`` paces mock missions so Mission Control has something to watch."""
     store = DashboardStore(db_path)
@@ -84,10 +87,12 @@ def create_app(
     campaigns = PurpleCampaigns(broker)
     finales = Finales(broker)
     tournaments = Tournaments(broker, advisor=Advisor(store.db_path, teams))
+    workflows = WorkflowManager(broker, allowed_repo_roots=allowed_repo_roots)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
+        await workflows.shutdown()
         await campaigns.shutdown()
         await finales.shutdown()
         await tournaments.shutdown()
@@ -96,6 +101,7 @@ def create_app(
     app = FastAPI(title="REWIND Flight Recorder", version="0.2.0", lifespan=lifespan)
     app.state.store = store
     app.state.broker = broker
+    app.state.workflows = workflows
     app.include_router(
         build_mission_router(
             broker,
@@ -107,6 +113,15 @@ def create_app(
             principles=PrincipleLibrary(principles_dir),
             read_only=read_only,
             allow_cloud=allow_cloud,
+        )
+    )
+    app.include_router(
+        build_workflow_router(
+            broker,
+            workflows=workflows,
+            read_only=read_only,
+            allow_cloud=allow_cloud,
+            allowed_repo_roots=allowed_repo_roots,
         )
     )
 
