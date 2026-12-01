@@ -34,16 +34,16 @@ style: |
 <!-- _class: lead invert -->
 <!-- _paginate: false -->
 
-# agent_bench
+# REWIND
 
-## Benchmarking Multi-Agent Interaction Topologies for Enterprise AI
+## Flight Simulator, Architecture Optimizer & Security Hardening Platform for Multi-Agent AI
 
-Latency · Token Cost · Accuracy across Security, Finance & Software Engineering
+6 Topologies · 3 Routing Modes · 3 Prompt Modes · OWASP ASI01–10 Contagion · 8-Step Gated B2B Flow
 
-**Track:** [FYP Track / Specialisation]
+**Programme:** NTU Computer Engineering WSDeg FYP × Tata Consultancy Services (TCS)
 **Student:** [Student Name] · [Student ID]
-**Supervisor:** [Supervisor Name] · [Department, Institution]
-[Defense date]
+**Supervisors:** [NTU Supervisor] · [TCS Industry Supervisor]
+[Defense Date]
 
 <!--
 Speaker notes (~45s):
@@ -79,15 +79,14 @@ Speaker notes (~60s):
 
 > **RQ:** How does the communication topology of an LLM agent swarm affect **latency**, **token cost** and **task accuracy** — and does the answer depend on the **domain**?
 
-| Independent variables | Dependent variables |
+| Independent variables | Dependent & safety variables |
 |---|---|
-| **6 topologies:** star · mesh · tree · chain · blackboard · debate | `duration_ms` — end-to-end latency |
-| **2 routing modes:** `llm` vs `deterministic` (star, tree only) | `total_tokens` — prompt + completion |
-| **3 domains:** security · finance · software | `total_hops` — messages exchanged |
-| Model fixed per sweep (`llama3:8b` via Ollama) | `accuracy_score` ∈ [0, 1] — graded by the sandbox |
+| **6 topologies:** star · tree · chain · mesh · blackboard · debate (+ Auto Tournament & k-NN/UCB Advisor) | `accuracy_score` ∈ [0, 1] — deterministic ground truth |
+| **3 routing modes:** `llm` · System-One `decision` (Jev/OpenJev) · `deterministic` | `total_tokens` & per-seat USD (`mix_optimizer`) |
+| **3 prompt modes:** `isolated_scoped` · `shared_monolithic` · `structured_handshake` | `role_bleed_count` & `handshake_compliance_rate` (RQ3) |
+| **3 flagship domains:** Security (20 OWASP ASI01–10 flaws) · Finance (Named & Masked Crisis Replay) · Software (12 AppBench apps, 75 hidden tests) | `spread_rate`, `final_compromised`, `firewall_interceptions` (RQ4 Contagion) |
 
-**Matrix:** 3 domains × (6 llm + 2 deterministic) = **24 experimental cells**, each repeated *N* times
-**Statistics:** Kruskal–Wallis H across topologies · Mann–Whitney U llm vs. deterministic · Holm-corrected, α = 0.05
+**Statistics:** Paired Friedman + Nemenyi Critical-Difference cliques · Exact Wilcoxon signed-rank + Holm · 2,000-draw Seeded Bootstrap 95% CIs · Principle P5 fact-checked narratives
 
 <!--
 Speaker notes (~60s):
@@ -268,20 +267,28 @@ Speaker notes (~60s + live demo):
 
 ---
 
-## Empirical Results & Key Findings
+## Empirical Results & Key Findings (Live Ollama `llama3.2:3b`, 84 Real Runs)
 
-![h:232](../reports/fig1_accuracy_by_topology.png) ![h:232](../reports/fig2_cost_vs_latency_pareto.png)
-![h:232](../reports/fig3_hybrid_routing_savings.png) ![h:232](../reports/fig4_hops_distribution.png)
+![h:210](../reports/fig1_accuracy_by_topology.png) ![h:210](../reports/fig2_cost_vs_latency_pareto.png)
+![h:210](../reports/fig3_hybrid_routing_savings.png) ![h:210](../reports/fig4_hops_distribution.png)
 
-*Fig 1 accuracy by topology · Fig 2 cost vs. latency Pareto · Fig 3 hybrid-routing savings · Fig 4 hops distribution* — **[replace with Ollama sweep figures · headline finding: ______ ]**
+- **RQ1 (Domain-specific winners):** Finance → `star (det)` (**1.000** acc, 10,694 tok) & `debate (decision)` (**1.000** acc); Security → `tree (det)` (**0.667** acc, 2,991 tok); Software → `tree` (**0.607** acc, peak **0.71**)
+- **RQ2 (Routing savings):** Deterministic routing cuts tokens by **71.8%** (`star` −76.2%, `tree` −67.1%) while outperforming `star (llm)` on 3B models (`0.722` vs `0.43` mean acc)
+- **RQ3 & P3 (6-agent pilot):** `shared_monolithic` inflates tokens **+9.7% overall** (**+23.7%** on `chain`); Python `PolicyEngine` blocked **24–38 unauthorized tool calls/run** that system prompts failed to stop; Edge Firewall intercepted `mesh` contagion (`spread_rate = 0.0`)
 
-<!--
-Speaker notes (~90s):
-- PLACEHOLDER: regenerate with `python -m agent_bench.cli analyze --db logs/telemetry_metrics.db --out reports/` after the Ollama sweep, then fill in the headline finding.
-- Current figures come from the mock-provider sweep (107 runs, 24 groups). Be upfront: they validate the pipeline and topology mechanics — hops and token flow — not model capability.
-- What already holds structurally: chain is the cheapest llm-routed topology; mesh, debate and blackboard cost the most; deterministic routing cuts tokens ~70%; topology has a significant effect on tokens and hops (Kruskal–Wallis, Holm-corrected) in security and software.
-- To fill in from Ollama: best topology per domain on accuracy; whether the deterministic accuracy penalty is domain-dependent; where the Pareto frontier sits.
--->
+---
+
+## Enterprise B2B Flow — 8 Steps, 5 Gates & 3 Modular Pipelines
+
+<style scoped>section { font-size: 21px; }</style>
+
+1. **Privacy-First Intake (`#/onboard`):** Plain English · Guided Form · Sanitized OTel Trace · AST-only LangGraph → **Gate 1 (`TeamSpec` SHA-256)**
+2. **Deterministic Tasks & Budgets:** Ground-truth graders + hard `PrincipalConfig` scopes/USD caps → **Gates 2 & 3**
+3. **3 Decoupled Enterprise Pipelines:**
+   - **Pipeline A (Optimizer):** Successive-halving across 6 topologies × 3 routing × 3 prompt modes + Seat-Level Model Mix
+   - **Pipeline B (Security Audit):** Locks customer topology → OWASP ASI01–10 + Contagion + Edge Firewall → **Gate 4 (Patch Replay)**
+   - **Pipeline C (Full Pre-Flight Certification):** Chains Pipeline A winner into Pipeline B
+4. **Honest Baseline Rule & Delivery:** P5 fact-checked verdict (**Gate 5**) → **Reference Blueprint `.zip`** or **Regression-Gated GitHub PR** (isolated `git worktree` with automatic bounce-back on gate failure)
 
 ---
 

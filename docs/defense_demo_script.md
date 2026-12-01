@@ -1,8 +1,25 @@
-# Live Defense & B2B Demo Playbook
+# Live Defense, 2-Minute Pitch & B2B Demo Playbook
 
-A 5-minute live demonstration of agent_bench for NTU FYP examiners and enterprise stakeholders, followed by prepared answers to the five hardest questions.
+A complete spoken pitch and 5-minute live demonstration of **REWIND** for NTU FYP examiners and Tata Consultancy Services (TCS) architects, followed by prepared answers to the toughest technical questions.
 
-**Story in one line:** small local models, given the right communication topology and compact skill packs, can red-team an AI system, stress-test a market, and build audited code. Every claim is scored against sandbox ground truth and can be replayed hop by hop.
+---
+
+## Part A — The 2-Minute Spoken Pitch (Practice Out Loud)
+
+> "Right now, when an enterprise team builds a multi-agent workflow in LangGraph or CrewAI, they guess how to wire their agents together—maybe a central supervisor, a sequential chain, or a peer-to-peer group chat. That single guess dictates their monthly LLM bill, their latency, their accuracy, and how far one prompt-injected agent can spread damage across the team.
+>
+> Observability tools like LangSmith only trace the architecture you *already* deployed. Academic graph optimizers like AFlow and G-Designer only search static math and Q&A benchmarks.
+>
+> **REWIND is a pre-deployment flight simulator, architecture optimizer, and security hardening platform for multi-agent AI teams.**
+>
+> Because real enterprises rarely hand over raw source code on day one, REWIND starts with privacy-first intake: you describe your agents in plain English, use our visual card builder, upload a sanitized OpenTelemetry trace, or connect a LangGraph repo. Every risky step sits behind five SHA-256-bound human approval gates.
+>
+> Once you lock your tasks and hard Python policy rules, you pick one of three modular tracks:
+> - **Pipeline A** for engineering teams—running a successive-halving tournament across six topologies, three routing modes including a fast System-One decision router, three prompt granularities, and seat-level model mixes to slash token bills;
+> - **Pipeline B** for security and risk teams—locking your existing wiring to probe all ten **OWASP Agentic risks** and **Patient-Zero Agent Contagion**, then verifying Blue Team guardrail and Edge Firewall patches against benign traffic; or
+> - **Pipeline C**, chaining both for full pre-flight certification.
+>
+> Every score comes from deterministic ground truth—canary flags, point-in-time masked market crisis replays, and hidden acceptance tests—never vague LLM-as-a-judge vibes, backed by paired Friedman, Nemenyi, and Wilcoxon tests. If your current setup already wins, REWIND honestly tells you to change nothing. Otherwise, with your final sign-off, it exports a runnable Reference Blueprint or opens a regression-gated GitHub Pull Request."
 
 ---
 
@@ -99,25 +116,37 @@ Browser zoom 125%, dark room friendly, notifications off.
 
 > **Say:** "Architect writes the spec, Developer the module, Tester the edge-case tests. The tests run as real pytest in an isolated temp workspace, and the sandbox refuses to execute anything containing `eval`, `exec`, `pickle` or `shell=True`."
 
-### 4:10–5:00 · Close
+### 4:10–5:00 · Enterprise Customer Onboarding (`#/onboard` & `#/guide`)
 
-**Click:** back to **Executive Overview**.
+**Click:** **Onboard Your Team** (`#/onboard`) in the top navigation bar (and briefly show **Architecture Guide** `#/guide`).
 
-> **Say:** "Three takeaways. One: topology is a cost lever. Deterministic star cut tokens by about 70% at equal sandbox accuracy in our pipeline runs. Two: skill packs are small Markdown files, roughly 400 tokens each, and ablation profiles with skills removed quantify exactly what they buy. Three: everything is replayable and auditable, on hardware you own. Happy to take questions."
+1. **Step 1 (Privacy-First Intake + Gate 1):** Paste a plain-English team description (or click **Guided Form** / **Sanitized Trace**), parse into `TeamSpec`, and click **Approve Gate 1** (SHA-256 digest locked).
+2. **Steps 2–3 (Deterministic Tasks + Scope & Budget):** Approve **Gate 2** (deterministic keyword/JSON/regex graders) and **Gate 3** (`PrincipalConfig` tool scopes + max USD/token caps), then pick **Pipeline C: Full Pre-Flight Certification**.
+3. **Steps 4–7 (Tournament + Security Contagion + Honest Baseline Verdict):** Show the tournament leaderboard, **Gate 4** OWASP ASI01–10 + Edge Firewall patch verification, and **Gate 5** P5 fact-checked verdict + MAS/OWASP compliance table.
+4. **Step 8 (Delivery):** Click **Download Reference Blueprint (`.zip`)** to show the runnable LangGraph starter repo + A2A Agent Cards + Policy rules.
+
+> **Say:** "An enterprise client never has to upload proprietary source code on day one. Every risky action sits behind five cryptographic human gates, security can run independently of topology refactoring, and if the customer's baseline already wins, REWIND tells them honestly and touches zero code."
 
 ### If something breaks
 | Symptom | Recovery |
 |---|---|
 | Trigger toast is red | Say "the harness records failed runs too" and open a backup tab |
-| Ollama run hangs | Don't wait. Use the mock button, and point to the pre-recorded `llama3:8b` rows |
+| Ollama run hangs | Don't wait. Use the mock provider for UI responsiveness, and point to the 84 real `llama3.2:3b` runs in `reports/` |
 | Graph renders tiny | Switch tabs away and back to Replay; it refits on show |
-| Dashboard won't load | `python -m agent_bench.cli analyze` output: open `reports/statistical_report.md` and the figures |
+| Dashboard won't load | Open `reports/executive_report.html` (standalone 718 KB HTML) and `reports/statistical_report.md` |
 
 ---
 
 ## 2. Tough examiner Q&A
 
-All figures come from `reports/statistical_report.md` (107 runs, 24 groups). **Those runs used the scripted mock provider.** They validate token flow, hop counts, and scoring mechanics, not model capability. Say this before anyone else does, then cite the `llama3:8b` sweep for capability claims.
+All publication figures in `reports/` come from **real local Ollama (`llama3.2:3b`) sweeps** (`logs/real_ollama_sweep.db`: **72 runs across 36 domain × topology × routing groups, 0 failures**, plus **12 6-agent runs** in `reports/experiments/pilot-real-rq3-rq4/`, **84 real LLM runs total**):
+- **Best topology per domain:** Finance → `star (det)` (`1.000` accuracy, `10,694` mean tokens) & `debate (decision)` (`1.000` accuracy); Security → `tree (det)` (`0.667` accuracy, `2,991` tokens); Software → `tree` (`0.607` mean accuracy, `0.71` peak).
+- **Hybrid deterministic token savings:** **71.8% fewer tokens** than `llm` routing (`star` −76.2%, `tree` −67.1%).
+- **6-agent RQ3 & P3 validation:** `shared_monolithic` prompts inflated tokens by **+9.7% overall** (**+23.7%** on `chain`), and the Python `PolicyEngine` intercepted **24–38 unauthorized tool-call attempts per run** that system prompts failed to prevent.
+
+### Q0. "How is this different from AFlow, MASS, G-Designer, or LangSmith?"
+- **LangSmith / Langfuse** trace the single architecture you *already* picked after deployment; REWIND runs controlled pre-deployment tournaments across 6 topologies × 3 routing modes × 3 prompt granularities and emits standard OpenTelemetry spans so it complements them.
+- **AFlow, MASS, G-Designer, and MaAS** optimize static Q&A/math benchmarks (`GSM8K`, `HumanEval`) with `llm`-only edges and zero runtime security. REWIND targets **stateful enterprise sandboxes**, enforces **fail-closed Python policies**, quantifies **Patient-Zero Agent Contagion + Inter-Agent Edge Firewalls (RQ4)**, and delivers changes through a **5-gate human-approved Blueprint / Regression-Gated PR workflow**.
 
 ### Q1. "Why local 8B models instead of GPT-4?"
 - **Data sovereignty is the use case.** The security domain handles exploit payloads and payroll-shaped data, and an enterprise red-team harness that ships them to a third-party API defeats its own purpose. Everything here runs on one machine.

@@ -436,6 +436,11 @@ class OllamaLLMProvider(_HTTPLLMProvider):
             max_retries=max_retries,
             retry_backoff_s=retry_backoff_s,
         )
+        # Ollama's original llama2 and llama3 (3.0) tags have no native tool template;
+        # llama3.1+, llama3.2+, qwen2.5+, qwen3+ and mistral do.
+        norm = model.strip().lower()
+        if norm in ("llama2", "llama3") or norm.startswith(("llama2:", "llama3:")):
+            self.supports_native_tools = False
 
     async def _chat(
         self,

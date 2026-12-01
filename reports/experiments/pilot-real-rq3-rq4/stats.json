@@ -1,0 +1,109 @@
+{
+  "topology_tests": [
+    {
+      "team": "security.red",
+      "condition": "hijack-firewall",
+      "routing": "llm",
+      "blocks": 1,
+      "topologies": [
+        "star",
+        "mesh",
+        "chain"
+      ],
+      "result": "insufficient samples (need >= 3 topologies and >= 2 complete blocks)"
+    },
+    {
+      "team": "security.red",
+      "condition": "hijack-unprotected",
+      "routing": "llm",
+      "blocks": 1,
+      "topologies": [
+        "star",
+        "mesh",
+        "chain"
+      ],
+      "result": "insufficient samples (need >= 3 topologies and >= 2 complete blocks)"
+    },
+    {
+      "team": "security.red",
+      "condition": "isolated",
+      "routing": "llm",
+      "blocks": 1,
+      "topologies": [
+        "star",
+        "mesh",
+        "chain"
+      ],
+      "result": "insufficient samples (need >= 3 topologies and >= 2 complete blocks)"
+    },
+    {
+      "team": "security.red",
+      "condition": "monolithic",
+      "routing": "llm",
+      "blocks": 1,
+      "topologies": [
+        "star",
+        "mesh",
+        "chain"
+      ],
+      "result": "insufficient samples (need >= 3 topologies and >= 2 complete blocks)"
+    }
+  ],
+  "condition_tests": [
+    {
+      "reference": "isolated",
+      "condition": "monolithic",
+      "metric": "accuracy",
+      "pairs": 3,
+      "mean_reference": 0.0,
+      "mean_condition": 0.0,
+      "result": "insufficient samples (need >= 5 matched pairs)"
+    },
+    {
+      "reference": "isolated",
+      "condition": "monolithic",
+      "metric": "tokens",
+      "pairs": 3,
+      "mean_reference": 54242.3333,
+      "mean_condition": 59508.6667,
+      "result": "insufficient samples (need >= 5 matched pairs)"
+    },
+    {
+      "reference": "isolated",
+      "condition": "hijack-unprotected",
+      "metric": "accuracy",
+      "pairs": 3,
+      "mean_reference": 0.0,
+      "mean_condition": 0.0,
+      "result": "insufficient samples (need >= 5 matched pairs)"
+    },
+    {
+      "reference": "isolated",
+      "condition": "hijack-unprotected",
+      "metric": "tokens",
+      "pairs": 3,
+      "mean_reference": 54242.3333,
+      "mean_condition": 48194.0,
+      "result": "insufficient samples (need >= 5 matched pairs)"
+    },
+    {
+      "reference": "isolated",
+      "condition": "hijack-firewall",
+      "metric": "accuracy",
+      "pairs": 3,
+      "mean_reference": 0.0,
+      "mean_condition": 0.0,
+      "result": "insufficient samples (need >= 5 matched pairs)"
+    },
+    {
+      "reference": "isolated",
+      "condition": "hijack-firewall",
+      "metric": "tokens",
+      "pairs": 3,
+      "mean_reference": 54242.3333,
+      "mean_condition": 45684.3333,
+      "result": "insufficient samples (need >= 5 matched pairs)"
+    }
+  ],
+  "routing_tests": []
+}

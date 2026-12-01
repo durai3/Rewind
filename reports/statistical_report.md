@@ -1,14 +1,12 @@
 # agent_bench — Statistical Report
 
-_Generated 2026-11-25 08:41 UTC from `logs/telemetry_metrics.db`._
+_Generated 2026-12-01 11:13 UTC from `logs/real_ollama_sweep.db`._
 
 ## Data
 
-- Successful runs analysed: **107** (failed runs excluded: 0)
-- Providers: mock; models: llama3:8b
-- Groups (domain × topology × routing): 24; runs per group: 2–30
-
-> **Note:** every run used the scripted mock provider. These figures validate the benchmark pipeline and topology mechanics (hops, token flow, routing cost); they say nothing about model capability. Re-run with `--provider ollama` for thesis results.
+- Successful runs analysed: **72** (failed runs excluded: 0)
+- Providers: ollama; models: llama3.2:3b
+- Groups (domain × topology × routing): 36; runs per group: 2
 
 ## Executive findings
 
@@ -16,12 +14,12 @@ _Generated 2026-11-25 08:41 UTC from `logs/telemetry_metrics.db`._
 
 | Domain | Topology | Mean accuracy | Mean tokens |
 |---|---|---|---|
-| finance | star (det) | 1.000 | 1,146 |
-| security | star (det) | 1.000 | 770 |
-| software | star (det) | 1.000 | 948 |
+| finance | star (det) | 1.000 | 10,694 |
+| security | tree (det) | 0.667 | 2,991 |
+| software | tree | 0.607 | 21,642 |
 
-- **Cheapest topology overall:** star (det) — 955 mean tokens per run (domain-balanced across 3 domain(s)), mean accuracy 1.000.
-- **Hybrid deterministic token savings:** 70.3% fewer tokens than llm routing (star 70.3%, tree 70.3%).
+- **Cheapest topology overall:** star (det) — 6,539 mean tokens per run (domain-balanced across 3 domain(s)), mean accuracy 0.722.
+- **Hybrid deterministic token savings:** 71.8% fewer tokens than llm routing (star 76.2%, tree 67.1%).
 
 ## Statistical significance
 
@@ -31,18 +29,18 @@ Significance at α = 0.05 uses Holm-adjusted p-values within each test family. G
 
 | Domain | Metric | H | p | p (Holm) | ε² | Significant |
 |---|---|---|---|---|---|---|
-| security | accuracy_score | – | – | – | – | no variance |
-| security | total_tokens | 59.00 | < 0.001 | < 0.001 | 1.000 | **yes** |
-| security | duration_ms | 17.00 | 0.004 | 0.013 | 0.288 | **yes** |
-| security | total_hops | 59.00 | < 0.001 | < 0.001 | 1.000 | **yes** |
-| finance | accuracy_score | – | – | – | – | no variance |
-| finance | total_tokens | 11.00 | 0.051 | 0.051 | 1.000 | no |
-| finance | duration_ms | 10.46 | 0.063 | 0.075 | 0.951 | no |
-| finance | total_hops | 11.00 | 0.051 | 0.051 | 1.000 | no |
-| software | accuracy_score | – | – | – | – | no variance |
-| software | total_tokens | 16.00 | 0.007 | 0.014 | 1.000 | **yes** |
-| software | duration_ms | 11.80 | 0.038 | 0.075 | 0.737 | no |
-| software | total_hops | 16.00 | 0.007 | 0.014 | 1.000 | **yes** |
+| security | accuracy_score | 4.98 | 0.419 | 0.838 | 0.452 | no |
+| security | total_tokens | 9.31 | 0.097 | 0.204 | 0.846 | no |
+| security | duration_ms | 9.31 | 0.097 | 0.184 | 0.846 | no |
+| security | total_hops | 11.00 | 0.051 | 0.154 | 1.000 | no |
+| finance | accuracy_score | 7.63 | 0.178 | 0.533 | 0.694 | no |
+| finance | total_tokens | 10.27 | 0.068 | 0.204 | 0.933 | no |
+| finance | duration_ms | 10.54 | 0.061 | 0.184 | 0.958 | no |
+| finance | total_hops | 11.00 | 0.051 | 0.154 | 1.000 | no |
+| software | accuracy_score | 4.85 | 0.435 | 0.838 | 0.441 | no |
+| software | total_tokens | 9.23 | 0.100 | 0.204 | 0.839 | no |
+| software | duration_ms | 10.54 | 0.061 | 0.184 | 0.958 | no |
+| software | total_hops | 11.00 | 0.051 | 0.154 | 1.000 | no |
 
 ### Mann-Whitney U: llm vs. deterministic routing
 
@@ -50,24 +48,24 @@ Rank-biserial *r* > 0 means llm routing yields higher values.
 
 | Domain | Topology | Metric | n (llm/det) | U | p | p (Holm) | r | Significant |
 |---|---|---|---|---|---|---|---|---|
-| security | star | total_tokens | 30/2 | 60.0 | < 0.001 | < 0.001 | 1.000 | **yes** |
-| security | star | duration_ms | 30/2 | 60.0 | 0.004 | 0.012 | 1.000 | **yes** |
-| security | star | accuracy_score | 30/2 | – | – | – | – | no variance |
-| security | tree | total_tokens | 10/8 | 80.0 | < 0.001 | < 0.001 | 1.000 | **yes** |
-| security | tree | duration_ms | 10/8 | 70.0 | 0.006 | 0.019 | 0.750 | **yes** |
-| security | tree | accuracy_score | 10/8 | – | – | – | – | no variance |
-| finance | star | total_tokens | 2/2 | 4.0 | 0.194 | 0.388 | 1.000 | no |
-| finance | star | duration_ms | 2/2 | 4.0 | 0.333 | 0.667 | 1.000 | no |
-| finance | star | accuracy_score | 2/2 | – | – | – | – | no variance |
-| finance | tree | total_tokens | 2/2 | 4.0 | 0.194 | 0.388 | 1.000 | no |
-| finance | tree | duration_ms | 2/2 | 4.0 | 0.333 | 0.667 | 1.000 | no |
-| finance | tree | accuracy_score | 2/2 | – | – | – | – | no variance |
-| software | star | total_tokens | 2/2 | 4.0 | 0.194 | 0.388 | 1.000 | no |
-| software | star | duration_ms | 2/2 | 4.0 | 0.333 | 0.667 | 1.000 | no |
-| software | star | accuracy_score | 2/2 | – | – | – | – | no variance |
-| software | tree | total_tokens | 2/2 | 4.0 | 0.194 | 0.388 | 1.000 | no |
-| software | tree | duration_ms | 2/2 | 4.0 | 0.333 | 0.667 | 1.000 | no |
-| software | tree | accuracy_score | 2/2 | – | – | – | – | no variance |
+| security | star | total_tokens | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| security | star | duration_ms | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| security | star | accuracy_score | 2/2 | 0.0 | 0.194 | 0.582 | -1.000 | no |
+| security | tree | total_tokens | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| security | tree | duration_ms | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| security | tree | accuracy_score | 2/2 | 1.0 | 0.617 | 1.000 | -0.500 | no |
+| finance | star | total_tokens | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| finance | star | duration_ms | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| finance | star | accuracy_score | 2/2 | 1.0 | 0.617 | 1.000 | -0.500 | no |
+| finance | tree | total_tokens | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| finance | tree | duration_ms | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| finance | tree | accuracy_score | 2/2 | 2.0 | 1.000 | 1.000 | 0.000 | no |
+| software | star | total_tokens | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| software | star | duration_ms | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| software | star | accuracy_score | 2/2 | 3.0 | 0.617 | 1.000 | 0.500 | no |
+| software | tree | total_tokens | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| software | tree | duration_ms | 2/2 | 4.0 | 0.333 | 1.000 | 1.000 | no |
+| software | tree | accuracy_score | 2/2 | 2.5 | 1.000 | 1.000 | 0.250 | no |
 
 ## Figures
 

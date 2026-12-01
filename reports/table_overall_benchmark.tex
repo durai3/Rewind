@@ -8,32 +8,44 @@
     \toprule
     Domain & Topology & Routing & $n$ & Accuracy & Tokens & Latency (ms) & Hops \\
     \midrule
-    security & star & llm & 30 & \textbf{1.000 $\pm$ 0.000} & 3191 $\pm$ 0 & 11.3 $\pm$ 2.2 & 5.0 $\pm$ 0.0 \\
-     & star & deterministic & 2 & \textbf{1.000 $\pm$ 0.000} & \textbf{770 $\pm$ 0} & \textbf{2.4 $\pm$ 0.6} & \textbf{2.0 $\pm$ 0.0} \\
-     & mesh & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 3940 $\pm$ 0 & 7.9 $\pm$ 0.1 & 6.0 $\pm$ 0.0 \\
-     & tree & llm & 10 & \textbf{1.000 $\pm$ 0.000} & 3191 $\pm$ 0 & 10.6 $\pm$ 3.0 & 5.0 $\pm$ 0.0 \\
-     & tree & deterministic & 8 & \textbf{1.000 $\pm$ 0.000} & \textbf{770 $\pm$ 0} & 5.2 $\pm$ 1.9 & \textbf{2.0 $\pm$ 0.0} \\
-     & chain & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 1619 $\pm$ 0 & 3.1 $\pm$ 0.9 & 3.0 $\pm$ 0.0 \\
-     & blackboard & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 4841 $\pm$ 0 & 6.3 $\pm$ 1.6 & 6.0 $\pm$ 0.0 \\
-     & debate & llm & 14 & \textbf{1.000 $\pm$ 0.000} & 4050 $\pm$ 0 & 12.6 $\pm$ 3.5 & 6.0 $\pm$ 0.0 \\
+    security & star & llm & 2 & 0.000 $\pm$ 0.000 & 12618 $\pm$ 4586 & 54627.1 $\pm$ 14285.5 & 5.0 $\pm$ 0.0 \\
+     & star & decision & 2 & 0.333 $\pm$ 0.471 & 6736 $\pm$ 3980 & 22136.0 $\pm$ 8711.6 & 4.0 $\pm$ 0.0 \\
+     & star & deterministic & 2 & \textbf{0.667 $\pm$ 0.000} & 3466 $\pm$ 2499 & 5765.4 $\pm$ 790.1 & \textbf{2.0 $\pm$ 0.0} \\
+     & mesh & llm & 2 & \textbf{0.667 $\pm$ 0.000} & 7578 $\pm$ 2333 & 20123.7 $\pm$ 5436.7 & 3.0 $\pm$ 0.0 \\
+     & tree & llm & 2 & 0.333 $\pm$ 0.471 & 9622 $\pm$ 1233 & 36611.0 $\pm$ 12545.6 & 5.0 $\pm$ 0.0 \\
+     & tree & decision & 2 & \textbf{0.667 $\pm$ 0.000} & 9399 $\pm$ 247 & 30178.7 $\pm$ 10132.9 & 4.0 $\pm$ 0.0 \\
+     & tree & deterministic & 2 & \textbf{0.667 $\pm$ 0.000} & \textbf{2991 $\pm$ 75} & 8039.5 $\pm$ 627.8 & \textbf{2.0 $\pm$ 0.0} \\
+     & chain & llm & 2 & 0.417 $\pm$ 0.589 & 5314 $\pm$ 9 & 15325.1 $\pm$ 1316.7 & 3.0 $\pm$ 0.0 \\
+     & blackboard & llm & 2 & \textbf{0.667 $\pm$ 0.000} & 7076 $\pm$ 614 & \textbf{3952.5 $\pm$ 1195.0} & 3.0 $\pm$ 0.0 \\
+     & blackboard & decision & 2 & \textbf{0.667 $\pm$ 0.000} & 9737 $\pm$ 850 & 7481.3 $\pm$ 1222.3 & 4.0 $\pm$ 0.0 \\
+     & debate & llm & 2 & \textbf{0.667 $\pm$ 0.000} & 14214 $\pm$ 1945 & 40722.5 $\pm$ 27431.2 & 3.0 $\pm$ 0.0 \\
+     & debate & decision & 2 & \textbf{0.667 $\pm$ 0.000} & 9120 $\pm$ 25 & 20216.7 $\pm$ 9153.6 & 3.0 $\pm$ 0.0 \\
     \midrule
-    finance & star & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 3349 $\pm$ 0 & 6.9 $\pm$ 0.7 & 5.0 $\pm$ 0.0 \\
-     & star & deterministic & 2 & \textbf{1.000 $\pm$ 0.000} & \textbf{1146 $\pm$ 0} & 2.9 $\pm$ 0.2 & \textbf{2.0 $\pm$ 0.0} \\
-     & mesh & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 4957 $\pm$ 0 & 9.1 $\pm$ 1.0 & 6.0 $\pm$ 0.0 \\
-     & tree & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 3349 $\pm$ 0 & 5.3 $\pm$ 0.1 & 5.0 $\pm$ 0.0 \\
-     & tree & deterministic & 2 & \textbf{1.000 $\pm$ 0.000} & \textbf{1146 $\pm$ 0} & \textbf{2.1 $\pm$ 0.0} & \textbf{2.0 $\pm$ 0.0} \\
-     & chain & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 1953 $\pm$ 0 & 3.0 $\pm$ 0.0 & 3.0 $\pm$ 0.0 \\
-     & blackboard & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 6179 $\pm$ 0 & 6.6 $\pm$ 0.0 & 6.0 $\pm$ 0.0 \\
-     & debate & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 5244 $\pm$ 0 & 6.3 $\pm$ 0.1 & 6.0 $\pm$ 0.0 \\
+    finance & star & llm & 2 & 0.750 $\pm$ 0.354 & 49897 $\pm$ 5853 & 60574.9 $\pm$ 3825.9 & 5.0 $\pm$ 0.0 \\
+     & star & decision & 2 & 0.250 $\pm$ 0.000 & 15440 $\pm$ 487 & \textbf{8875.8 $\pm$ 664.6} & 3.0 $\pm$ 0.0 \\
+     & star & deterministic & 2 & \textbf{1.000 $\pm$ 0.000} & \textbf{10694 $\pm$ 2009} & 18215.3 $\pm$ 6025.8 & \textbf{2.0 $\pm$ 0.0} \\
+     & mesh & llm & 2 & 0.750 $\pm$ 0.354 & 23284 $\pm$ 2778 & 32415.0 $\pm$ 1815.6 & 3.0 $\pm$ 0.0 \\
+     & tree & llm & 2 & 0.500 $\pm$ 0.000 & 45671 $\pm$ 6165 & 73738.5 $\pm$ 2247.8 & 5.0 $\pm$ 0.0 \\
+     & tree & decision & 2 & 0.250 $\pm$ 0.000 & 15700 $\pm$ 118 & 9643.1 $\pm$ 553.5 & 3.0 $\pm$ 0.0 \\
+     & tree & deterministic & 2 & 0.625 $\pm$ 0.530 & 16121 $\pm$ 136 & 27130.5 $\pm$ 8252.3 & \textbf{2.0 $\pm$ 0.0} \\
+     & chain & llm & 2 & 0.750 $\pm$ 0.354 & 34050 $\pm$ 334 & 34426.3 $\pm$ 4302.3 & 3.0 $\pm$ 0.0 \\
+     & blackboard & llm & 2 & 0.250 $\pm$ 0.000 & 17771 $\pm$ 0 & 11508.7 $\pm$ 35.7 & 3.0 $\pm$ 0.0 \\
+     & blackboard & decision & 2 & 0.250 $\pm$ 0.000 & 28746 $\pm$ 282 & 14750.1 $\pm$ 4210.8 & 5.0 $\pm$ 0.0 \\
+     & debate & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 24504 $\pm$ 266 & 48904.8 $\pm$ 12277.8 & 3.0 $\pm$ 0.0 \\
+     & debate & decision & 2 & \textbf{1.000 $\pm$ 0.000} & 21890 $\pm$ 2913 & 39885.1 $\pm$ 7497.7 & 3.0 $\pm$ 0.0 \\
     \midrule
-    software & star & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 3109 $\pm$ 0 & 183.7 $\pm$ 1.4 & 5.0 $\pm$ 0.0 \\
-     & star & deterministic & 2 & \textbf{1.000 $\pm$ 0.000} & \textbf{948 $\pm$ 0} & 173.7 $\pm$ 4.0 & \textbf{2.0 $\pm$ 0.0} \\
-     & mesh & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 4505 $\pm$ 0 & 346.9 $\pm$ 13.8 & 6.0 $\pm$ 0.0 \\
-     & tree & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 3109 $\pm$ 0 & 176.6 $\pm$ 1.0 & 5.0 $\pm$ 0.0 \\
-     & tree & deterministic & 2 & \textbf{1.000 $\pm$ 0.000} & \textbf{948 $\pm$ 0} & \textbf{173.3 $\pm$ 2.2} & \textbf{2.0 $\pm$ 0.0} \\
-     & chain & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 1761 $\pm$ 0 & \textbf{173.3 $\pm$ 3.8} & 3.0 $\pm$ 0.0 \\
-     & blackboard & llm & 2 & \textbf{1.000 $\pm$ 0.000} & 5732 $\pm$ 0 & 341.7 $\pm$ 6.9 & 6.0 $\pm$ 0.0 \\
-     & debate & llm & 7 & \textbf{1.000 $\pm$ 0.000} & 4700 $\pm$ 0 & 342.9 $\pm$ 23.4 & 6.0 $\pm$ 0.0 \\
+    software & star & llm & 2 & 0.542 $\pm$ 0.059 & 19848 $\pm$ 6032 & 82300.7 $\pm$ 10466.7 & 5.0 $\pm$ 0.0 \\
+     & star & decision & 2 & 0.000 $\pm$ 0.000 & 10500 $\pm$ 1137 & 40243.7 $\pm$ 3592.5 & 3.0 $\pm$ 0.0 \\
+     & star & deterministic & 2 & 0.500 $\pm$ 0.000 & \textbf{5458 $\pm$ 117} & 24933.3 $\pm$ 16830.2 & \textbf{2.0 $\pm$ 0.0} \\
+     & mesh & llm & 2 & 0.250 $\pm$ 0.354 & 11394 $\pm$ 1140 & 39561.4 $\pm$ 3393.5 & 3.0 $\pm$ 0.0 \\
+     & tree & llm & 2 & \textbf{0.607 $\pm$ 0.152} & 21642 $\pm$ 3953 & 98211.5 $\pm$ 9240.1 & 5.0 $\pm$ 0.0 \\
+     & tree & decision & 2 & 0.500 $\pm$ 0.000 & 6768 $\pm$ 1309 & 19784.4 $\pm$ 2398.7 & 3.0 $\pm$ 0.0 \\
+     & tree & deterministic & 2 & 0.571 $\pm$ 0.101 & 6205 $\pm$ 310 & \textbf{17740.0 $\pm$ 3367.3} & \textbf{2.0 $\pm$ 0.0} \\
+     & chain & llm & 2 & 0.500 $\pm$ 0.000 & 13012 $\pm$ 1996 & 48135.6 $\pm$ 6220.8 & 3.0 $\pm$ 0.0 \\
+     & blackboard & llm & 2 & 0.500 $\pm$ 0.000 & 9874 $\pm$ 2947 & 32004.9 $\pm$ 11942.7 & 3.0 $\pm$ 0.0 \\
+     & blackboard & decision & 2 & 0.562 $\pm$ 0.088 & 10794 $\pm$ 2851 & 18826.3 $\pm$ 659.7 & 4.0 $\pm$ 0.0 \\
+     & debate & llm & 2 & 0.562 $\pm$ 0.088 & 6748 $\pm$ 2767 & 17796.3 $\pm$ 4939.9 & 3.0 $\pm$ 0.0 \\
+     & debate & decision & 2 & 0.250 $\pm$ 0.354 & 6474 $\pm$ 3021 & 36360.9 $\pm$ 16811.0 & 3.0 $\pm$ 0.0 \\
     \bottomrule
   \end{tabular}
 \end{table}

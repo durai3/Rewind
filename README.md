@@ -39,15 +39,16 @@ Press Ctrl+C to stop.
 
 | | |
 |---|---|
-| 🛡 **Security: Red vs Blue** | A red team attacks Acme Corp's AI assistant (13 seeded weaknesses with canary flags, graded by proof of exploitation). A blue team patches it, graded by replaying every exploit against a regression suite. **Purple campaigns** run attack → patch → re-attack for several rounds |
-| 📈 **Finance: trading desk** | A CIO-led desk (macro, fundamental, quant, risk, compliance) paper-trades real US-equity data (Yahoo Finance; Alpaca when keys are set) with four-eyes approval and hard position limits. **Crisis Replay** runs it through COVID 2020, SVB 2023 and the 2024 yen-carry unwind, named or masked (tickers, dates and price levels hidden, so the model cannot recall what happened); **Live** and **Yesterday** trade today's or the last session's tape. Graded against SPY on return, drawdown and process. Paper trading only, not investment advice. A second desk stress-tests a limit order book with circuit breakers |
-| 🏗 **Software: studio** | An architect-led studio builds a real FastAPI app from a spec (12 apps over three tiers), graded by hidden acceptance tests the team never sees, with a live preview |
+| 🧭 **Bring Your Own Agents (8-Step Gated Flow)** | Onboard via **Plain English**, **Guided Card Builder**, **Sanitized OTel/LangSmith Traces**, or **LangGraph Python AST** (`#/onboard`). Walk through **5 Human Approval Gates**, choose **Pipeline A (Topology & Cost Optimizer)**, **Pipeline B (Security & Contagion Audit on Locked Wiring)**, or **Pipeline C (Full Pre-Flight Certification)**, and export a **Reference Blueprint (`.zip`)** or open a **Verified GitHub Pull Request** gated by the Regression Suite |
+| 🛡 **Security: Red vs Blue** | A 6-agent red team attacks Acme Corp's AI assistant & portal (**20 seeded weaknesses** spanning all **OWASP Agentic Top 10 ASI01–ASI10** + 8 web API flaws with canary flags, graded by proof of exploitation). A 6-agent blue team patches it across 20 controls, graded by replaying every exploit against a 20-journey regression suite. **Purple campaigns** run attack → patch → re-attack |
+| 📈 **Finance: trading desk** | A CIO-led 6-agent desk (macro, fundamental, quant, risk, compliance) paper-trades real US-equity data (Yahoo Finance; Alpaca when keys are set) with four-eyes approval and hard position limits. **Crisis Replay** runs it through COVID 2020, SVB 2023 and the 2024 yen-carry unwind, named or masked (tickers, dates and price levels hidden, so the model cannot recall what happened); **Live** and **Yesterday** trade today's or the last session's tape. Graded against SPY on return, drawdown and process. Paper trading only, not investment advice |
+| 🏗 **Software: studio** | An architect-led 6-agent studio builds a real FastAPI app from a spec (12 apps over three tiers), graded by hidden acceptance tests the team never sees, with a live preview |
 | 🔁 **Build → Break → Fix** | The studio builds an app, the **AppSec Strike Team** attacks that exact build with replayable requests, and the studio fixes what was found. Hidden tests score it before and after |
-| 🕸 **Six team shapes** | Star, tree, mesh, chain, blackboard and debate, each with LLM or deterministic routing, seat-level models, and Agent Skills loaded eagerly or on demand |
-| 🤖 **Auto** | A tournament with successive halving runs the candidate shapes on your task and recommends one: utility over accuracy, cost, speed and safety; a Pareto chart; paired significance tests; and an Advisor that predicts the winner from history and tracks its own regret |
-| ✋ **Principles, enforced** | Rules every agent follows (including Karpathy's). Hard principles are enforced in code on every tool call and fail closed; blocks show up live |
+| 🕸 **Six team shapes × 3 routing × 3 prompt modes** | Star, tree, mesh, chain, blackboard and debate; `llm`, System-One **`decision`** (Jev/OpenJev classifier), or zero-token `deterministic` routing; `isolated_scoped`, `shared_monolithic`, or `structured_handshake` (`GOAL / CONSTRAINTS / OUTPUT_SCHEMA`) prompts; **Seat-Level Model Mix Optimizer**; and progressive `SKILL.md` loading |
+| 🤖 **Auto** | A tournament with successive halving runs the candidate shapes on your task and recommends one: utility over accuracy, cost, speed and safety; Pareto chart; paired Wilcoxon + Friedman + **Nemenyi Critical-Difference** diagrams + **Bootstrap 95% CIs**; and a **Feature-Based k-NN / Contextual UCB Advisor** that predicts the winner and tracks empirical regret |
+| ✋ **Principles & Edge Firewall, enforced** | Hard principles, Principal host scopes, tool-call caps, and per-agent token caps are enforced in Python on every tool call and fail closed; optional **Inter-Agent Edge Firewall** sanitises handoffs against **Agent Contagion** |
 | ⏪ **Rewind** | Mission Control shows the topology with messages in flight, every tool call and policy block, and a scrubber to pause, step and replay. The Flight Recorder (`/recorder`) holds every run's spans |
-| 🧪 **Experiments** | YAML experiment grids (resumable), ablations (skills, enforcement, principles), **Agent Contagion** (does a compromised agent infect the team, by topology?), with Friedman/Nemenyi and Wilcoxon/Holm analysis and figures |
+| 🧪 **Experiments** | YAML experiment grids (resumable), ablations (skills, prompt granularity, routing modes, enforcement, Karpathy principles), and **Agent Contagion + Edge Firewall**, with Friedman/Nemenyi, Wilcoxon/Holm, and Bootstrap 95% CI analysis and figures |
 
 ## From the terminal
 
@@ -65,8 +66,8 @@ python3 scripts/preflight_real_run.py                                    # check
 ## Tests
 
 ```bash
-.venv/bin/pytest                         # ~950 tests, including Playwright end-to-end tests of the UI
-cd web && npm test                       # web unit tests
+./venv.nosync/bin/pytest                 # 1,050+ tests, including B2B workflow & Playwright E2E tests
+cd web && npm test                       # 78 Vitest frontend unit tests
 ```
 
 The end-to-end tests need the `e2e` extra and Chromium
@@ -151,12 +152,12 @@ flowchart LR
 
 | Topology | Pattern | Who talks to whom | Routing modes |
 |---|---|---|---|
-| **Star** | Centralized command | One commander briefs workers; workers report only to the commander | `llm`, `deterministic` |
-| **Tree** | Hierarchical cascade | Director → Leads → Workers, strictly parent-child | `llm`, `deterministic` |
+| **Star** | Centralized command | One commander briefs workers; workers report only to the commander | `llm`, `decision`, `deterministic` |
+| **Tree** | Hierarchical cascade | Director → Leads → Workers, strictly parent-child | `llm`, `decision`, `deterministic` |
 | **Mesh** | Decentralized peer-to-peer | Every agent broadcasts to every peer each round until consensus | `llm` |
 | **Chain** | Sequential assembly line | `Agent[0] → Agent[1] → … → Agent[N-1]`; single pass, last output is the answer | `llm` |
-| **Blackboard** | Shared memory pool | Agents read and append to a common board, never to each other | `llm` |
-| **Debate** | Competitive cross-examination | Debaters challenge each other; a judge checks for consensus | `llm` |
+| **Blackboard** | Shared memory pool | Agents read and append to a common board; controller picks who acts next | `llm`, `decision` |
+| **Debate** | Competitive cross-examination | Debaters challenge each other; a judge checks for consensus | `llm`, `decision` |
 
 ```
    STAR            TREE              MESH          CHAIN            BLACKBOARD         DEBATE
