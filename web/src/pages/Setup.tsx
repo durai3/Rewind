@@ -394,48 +394,6 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                 </label>
               )}
 
-              <label className="field">
-                <span>Skills</span>
-                <div className="segmented">
-                  {(["eager", "progressive"] as SkillMode[]).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      aria-pressed={(skillMode ?? t.skill_mode) === m}
-                      onClick={() => setSkillMode(m === t.skill_mode ? null : m)}
-                    >
-                      {m === "eager" ? "In every prompt" : "Load on demand"}
-                    </button>
-                  ))}
-                </div>
-              </label>
-
-              <label className="field">
-                <span>Prompt granularity</span>
-                <select
-                  value={promptMode ?? t.prompt_mode}
-                  onChange={(e) => {
-                    const next = e.target.value as PromptMode;
-                    setPromptMode(next === t.prompt_mode ? null : next);
-                  }}
-                >
-                  {(Object.keys(PROMPT_MODE_LABEL) as PromptMode[]).map((m) => (
-                    <option key={m} value={m}>
-                      {PROMPT_MODE_LABEL[m].label}
-                    </option>
-                  ))}
-                </select>
-                <small>{PROMPT_MODE_LABEL[promptMode ?? t.prompt_mode].hint}</small>
-              </label>
-
-              <label className="field">
-                <span>
-                  Rounds: <span className="num">{rounds}</span>
-                </span>
-                <input type="range" min={1} max={6} value={rounds} onChange={(e) => setRounds(Number(e.target.value))} />
-                <small>Upper bound for mesh, blackboard and debate; star, tree and chain use one pass.</small>
-              </label>
-
               {t.scenarios.length > 0 && (
                 <label className="field">
                   <span>{t.sandbox === "appbench" ? "App to build" : "Scenario"}</span>
@@ -461,29 +419,78 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                 </label>
               )}
 
-              {t.seeded && (
-                <label className="field">
-                  <span>Scenario seed</span>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    value={seed ?? ""}
-                    onChange={(e) => setSeed(/^\d{0,7}$/.test(e.target.value) ? Number(e.target.value || 0) : seed)}
-                  />
-                  <small>Changes which canary flags Acme issues, so results cannot be memorised.</small>
-                </label>
-              )}
-
               <label className="field">
                 <span>Task</span>
                 <textarea
                   value={task}
                   onChange={(e) => setTask(e.target.value)}
                   maxLength={4000}
-                  rows={5}
+                  rows={4}
                   placeholder={t.scenarios.length ? "Leave blank to use the scenario's own brief" : undefined}
                 />
               </label>
+
+              <details className="stack" style={{ gap: 12 }}>
+                <summary className="muted" style={{ cursor: "pointer", fontSize: 13, fontWeight: 600 }}>
+                  Advanced experiment controls (skills, prompt mode, rounds{t.seeded ? ", seed" : ""})
+                </summary>
+                <div className="stack" style={{ gap: 14, paddingTop: 10 }}>
+                  <label className="field">
+                    <span>Skills</span>
+                    <div className="segmented">
+                      {(["eager", "progressive"] as SkillMode[]).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          aria-pressed={(skillMode ?? t.skill_mode) === m}
+                          onClick={() => setSkillMode(m === t.skill_mode ? null : m)}
+                        >
+                          {m === "eager" ? "In every prompt" : "Load on demand"}
+                        </button>
+                      ))}
+                    </div>
+                  </label>
+
+                  <label className="field">
+                    <span>Prompt granularity</span>
+                    <select
+                      value={promptMode ?? t.prompt_mode}
+                      onChange={(e) => {
+                        const next = e.target.value as PromptMode;
+                        setPromptMode(next === t.prompt_mode ? null : next);
+                      }}
+                    >
+                      {(Object.keys(PROMPT_MODE_LABEL) as PromptMode[]).map((m) => (
+                        <option key={m} value={m}>
+                          {PROMPT_MODE_LABEL[m].label}
+                        </option>
+                      ))}
+                    </select>
+                    <small>{PROMPT_MODE_LABEL[promptMode ?? t.prompt_mode].hint}</small>
+                  </label>
+
+                  <label className="field">
+                    <span>
+                      Rounds: <span className="num">{rounds}</span>
+                    </span>
+                    <input type="range" min={1} max={6} value={rounds} onChange={(e) => setRounds(Number(e.target.value))} />
+                    <small>Upper bound for mesh, blackboard and debate; star, tree and chain use one pass.</small>
+                  </label>
+
+                  {t.seeded && (
+                    <label className="field">
+                      <span>Scenario seed</span>
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        value={seed ?? ""}
+                        onChange={(e) => setSeed(/^\d{0,7}$/.test(e.target.value) ? Number(e.target.value || 0) : seed)}
+                      />
+                      <small>Changes which canary flags Acme issues, so results cannot be memorised.</small>
+                    </label>
+                  )}
+                </div>
+              </details>
 
               {error && <Notice tone="error">{error}</Notice>}
               <button

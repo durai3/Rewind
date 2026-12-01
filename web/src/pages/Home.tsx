@@ -116,6 +116,14 @@ export function Home() {
           <span>Replay</span>
           <span>Gate</span>
         </div>
+        <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+          <a className="btn" href={href("guide")}>
+            Read the Business Architecture Guide →
+          </a>
+          <a className="btn btn-ghost" href={href("insights")}>
+            View Topology Leaderboard &amp; Advisor
+          </a>
+        </div>
         <ProviderStrip providers={providers.data} />
       </section>
 
@@ -149,14 +157,11 @@ export function Home() {
                   </a>
                 ))}
               </div>
-              <div className="modes">
+              <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
                 {d.modes.map((m) => (
-                  <div key={m.key} className="mode" title={m.description}>
-                    <StateBadge state={m.status === "ready" ? "ready" : "planned"} label={m.status} />
-                    <span>
-                      <strong>{m.name}</strong> · {m.description}
-                    </span>
-                  </div>
+                  <span key={m.key} className="chip" title={m.description}>
+                    <StateBadge state={m.status === "ready" ? "ready" : "planned"} label={m.name} />
+                  </span>
                 ))}
               </div>
               {firstReady && (

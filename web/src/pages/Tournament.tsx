@@ -7,6 +7,7 @@ import { api } from "../lib/api";
 import {
   type Analysis,
   CRITERIA,
+  type NemenyiView,
   RULE_LABEL,
   type Summary,
   type Tournament as TournamentView,
@@ -31,9 +32,103 @@ const STATUS_TONE: Record<TopologyProgress["status"], Tone> = {
 
 const MISSION_MARK: Record<string, string> = { finished: "✓", error: "✗", running: "●", queued: "…" };
 
+function ciHint(s: Summary, fmt: (v: number | null) => string): string | undefined {
+  if (s.ci95Low == null || s.ci95High == null) return undefined;
+  return `95% bootstrap CI: [${fmt(s.ci95Low)}, ${fmt(s.ci95High)}] (n=${s.n})`;
+}
+
 function meanSd(s: Summary, fmt: (v: number | null) => string): string {
   if (s.mean == null) return "–";
   return s.sd == null ? fmt(s.mean) : `${fmt(s.mean)} ± ${fmt(s.sd)}`;
+}
+
+function CriticalDifferenceChart({ cd }: { cd: NemenyiView }) {
+  const k = cd.topologies.length;
+  const W = 620;
+  const padX = 56;
+  const axisW = W - padX * 2;
+  const xOf = (rank: number) => padX + ((rank - 1) / Math.max(k - 1, 1)) * axisW;
+  const sorted = [...cd.topologies].sort((a, b) => (cd.averageRanks[a] ?? k) - (cd.averageRanks[b] ?? k));
+  const cliqueRows = cd.cliques.length;
+  const axisY = 46;
+  const basePinY = axisY + 22 + cliqueRows * 12;
+  const H = basePinY + sorted.length * 20 + 18;
+  const cdEnd = Math.min(k, 1 + cd.criticalDifference);
+
+  return (
+    <figure style={{ margin: "6px 0 2px" }}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        style={{ width: "100%", maxWidth: W, height: "auto", display: "block" }}
+        role="img"
+        aria-label={`Nemenyi critical-difference diagram across ${k} topologies, CD = ${cd.criticalDifference.toFixed(2)}`}
+      >
+        {/* CD caliper bar */}
+        <line x1={xOf(1)} y1={16} x2={xOf(cdEnd)} y2={16} stroke="var(--text)" strokeWidth={2.2} />
+        <line x1={xOf(1)} y1={12} x2={xOf(1)} y2={20} stroke="var(--text)" strokeWidth={1.6} />
+        <line x1={xOf(cdEnd)} y1={12} x2={xOf(cdEnd)} y2={20} stroke="var(--text)" strokeWidth={1.6} />
+        <text x={(xOf(1) + xOf(cdEnd)) / 2} y={11} textAnchor="middle" fontSize={11} fill="var(--text)">
+          CD = {cd.criticalDifference.toFixed(2)} (α = {cd.alpha})
+        </text>
+
+        {/* Rank axis 1 .. k (1 = best) */}
+        <line x1={padX} y1={axisY} x2={W - padX} y2={axisY} stroke="var(--border-strong, var(--text-muted))" strokeWidth={1.2} />
+        {Array.from({ length: k }, (_, i) => i + 1).map((r) => (
+          <g key={r}>
+            <line x1={xOf(r)} y1={axisY - 4} x2={xOf(r)} y2={axisY + 4} stroke="var(--text-muted)" strokeWidth={1.2} />
+            <text x={xOf(r)} y={axisY - 8} textAnchor="middle" fontSize={11} fill="var(--text-muted)">
+              {r}{r === 1 ? " (best)" : ""}
+            </text>
+          </g>
+        ))}
+
+        {/* Indistinguishable cliques */}
+        {cd.cliques.map((clique, idx) => {
+          const rStart = cd.averageRanks[clique[0]!] ?? 1;
+          const rEnd = cd.averageRanks[clique[clique.length - 1]!] ?? rStart;
+          const y = axisY + 12 + idx * 12;
+          return (
+            <line
+              key={clique.join("-")}
+              x1={xOf(rStart)}
+              y1={y}
+              x2={xOf(rEnd)}
+              y2={y}
+              stroke="var(--text)"
+              strokeWidth={3.2}
+              strokeLinecap="round"
+            />
+          );
+        })}
+
+        {/* Topology rank pins */}
+        {sorted.map((t, idx) => {
+          const rank = cd.averageRanks[t] ?? k;
+          const x = xOf(rank);
+          const y = basePinY + idx * 20;
+          const leftSide = rank <= (k + 1) / 2;
+          return (
+            <g key={t}>
+              <line x1={x} y1={axisY} x2={x} y2={y} stroke="var(--accent)" strokeWidth={1.2} strokeDasharray="2 2" />
+              <circle cx={x} cy={axisY} r={3.5} fill="var(--accent)" />
+              <text
+                x={leftSide ? x + 7 : x - 7}
+                y={y + 3}
+                textAnchor={leftSide ? "start" : "end"}
+                fontSize={12}
+                fill="var(--text)"
+              >
+                {topologyName(t)} ({rank.toFixed(2)})
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+        Demšar (2006) critical-difference diagram over {cd.blocks} shared seed block(s): thick horizontal bars join topologies whose average ranks differ by less than CD.
+      </figcaption>
+    </figure>
+  );
 }
 
 function Recommendation({ t, analysis }: { t: TournamentView; analysis: Analysis }) {
@@ -147,10 +242,14 @@ function Leaderboard({ analysis, t }: { analysis: Analysis; t: TournamentView })
                     {r.utility.toFixed(3)}
                   </div>
                 </td>
-                <td className="num">{meanSd(r.accuracy, fmtScore)}</td>
-                <td className="num">{meanSd(r.tokens, fmtCount)}</td>
-                {usd && <td className="num">{r.costUsd ? meanSd(r.costUsd, fmtUsd) : "unpriced"}</td>}
-                <td className="num">{meanSd(r.durationMs, fmtDuration)}</td>
+                <td className="num" title={ciHint(r.accuracy, fmtScore)}>{meanSd(r.accuracy, fmtScore)}</td>
+                <td className="num" title={ciHint(r.tokens, fmtCount)}>{meanSd(r.tokens, fmtCount)}</td>
+                {usd && (
+                  <td className="num" title={r.costUsd ? ciHint(r.costUsd, fmtUsd) : undefined}>
+                    {r.costUsd ? meanSd(r.costUsd, fmtUsd) : "unpriced"}
+                  </td>
+                )}
+                <td className="num" title={ciHint(r.durationMs, fmtDuration)}>{meanSd(r.durationMs, fmtDuration)}</td>
                 <td className="num">{meanSd(r.policyBlocks, (v) => (v == null ? "–" : String(v)))}</td>
                 <td className="num">
                   {r.replicates}
@@ -180,9 +279,9 @@ function Significance({ analysis }: { analysis: Analysis }) {
       </div>
       <div className="stack" style={{ padding: "12px 20px 20px", gap: 10 }}>
         {statements.length ? statements.map((s) => <p key={s}>{s}</p>) : <p className="muted">Only one topology: nothing to compare.</p>}
+        {analysis.nemenyi && <CriticalDifferenceChart cd={analysis.nemenyi} />}
         <small className="muted">
-          Wilcoxon signed-rank by exact sign-flip enumeration; Friedman with a permutation p-value. Too few samples are reported as such,
-          never as a p-value.
+          Wilcoxon signed-rank by exact sign-flip enumeration; Friedman with a permutation p-value; Nemenyi post-hoc critical difference; 95% CIs on Leaderboard cells via 2,000-draw seeded bootstrap. Too few samples are reported as such, never as an invented p-value.
         </small>
       </div>
     </section>

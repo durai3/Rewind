@@ -82,6 +82,29 @@ def confidence_interval(
     return mean - margin, mean + margin
 
 
+def bootstrap_confidence_interval(
+    values: Sequence[float | None],
+    *,
+    level: float = 0.95,
+    n_resamples: int = 2000,
+    seed: int = 0,
+) -> tuple[float | None, float | None]:
+    """Seeded percentile bootstrap CI of the sample mean (non-parametric)."""
+    data = np.asarray(
+        [v for v in values if v is not None and not math.isnan(float(v))], dtype=float
+    )
+    if len(data) < 2:
+        return None, None
+    if np.allclose(data, data[0]):
+        val = float(data[0])
+        return val, val
+    rng = np.random.default_rng(seed)
+    draws = rng.choice(data, size=(n_resamples, len(data)), replace=True).mean(axis=1)
+    alpha = (1.0 - level) / 2.0
+    low, high = np.quantile(draws, [alpha, 1.0 - alpha])
+    return float(low), float(high)
+
+
 def group_stats(
     runs: pd.DataFrame,
     by: Sequence[str] = GROUP_KEYS,

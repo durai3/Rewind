@@ -129,8 +129,47 @@ describe("advisor and insights", () => {
     expect(advisorHint({ pick: "chain", confidence: 0.1, totalRuns: 1, basis: "domain" })).toBe(
       "Advisor suggests Chain · confidence 0.10 from 1 past run (this domain)",
     );
+    expect(advisorHint(parseAdvice({ pick: "tree", confidence: 0.75, total_runs: 12, basis: "knn" }))).toBe(
+      "Advisor suggests Tree · confidence 0.75 from 12 past runs (feature k-NN)",
+    );
     expect(advisorHint(parseAdvice({ pick: null, note: "not enough history" }))).toMatch(/no history yet/);
     expect(advisorHint(null)).toMatch(/no history yet/);
+  });
+
+  it("parses bootstrap 95% CIs and Nemenyi critical-difference diagrams", () => {
+    const parsed = parseTournament({
+      tournament_id: "t1",
+      state: "finished",
+      spec: { team_id: "finance.desk", topologies: ["tree", "star", "chain"], seeds: 4 },
+      analysis: {
+        weights: { accuracy: 0.4, cost: 0.25, speed: 0.2, safety: 0.15 },
+        results: [
+          {
+            topology: "tree",
+            replicates: 4,
+            accuracy: { n: 4, mean: 0.9, sd: 0.04, ci95_low: 0.86, ci95_high: 0.94 },
+            tokens: { n: 4, mean: 3000, sd: 100, ci95_low: 2900, ci95_high: 3100 },
+            duration_ms: { n: 4, mean: 500, sd: 20 },
+            policy_blocks: { n: 4, mean: 0, sd: 0 },
+            normalised: { accuracy: 1, cost: 1, speed: 1, safety: 1 },
+            utility: 1,
+            rank: 1,
+          },
+        ],
+        nemenyi: {
+          topologies: ["tree", "star", "chain"],
+          blocks: 4,
+          alpha: 0.05,
+          critical_difference: 1.657,
+          average_ranks: { tree: 1.25, star: 1.75, chain: 3.0 },
+          cliques: [["tree", "star"]],
+        },
+      },
+    });
+    expect(parsed.analysis?.results[0]?.accuracy.ci95Low).toBe(0.86);
+    expect(parsed.analysis?.results[0]?.accuracy.ci95High).toBe(0.94);
+    expect(parsed.analysis?.nemenyi?.criticalDifference).toBe(1.657);
+    expect(parsed.analysis?.nemenyi?.cliques).toEqual([["tree", "star"]]);
   });
 
   it("parses insights per team", () => {

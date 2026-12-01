@@ -13,7 +13,7 @@
   "ranking": [
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 20.6,
+    "duration_ms_mean": 18.6,
     "effective_n": null,
     "ok_runs": 2,
     "policy_blocks_mean": 0.0,
@@ -22,11 +22,11 @@
     "tokens_mean": 5523.0,
     "topology": "chain",
     "ucb_score": null,
-    "utility": 0.9271
+    "utility": 0.8
    },
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 18.2,
+    "duration_ms_mean": 13.7,
     "effective_n": null,
     "ok_runs": 2,
     "policy_blocks_mean": 10.0,
@@ -39,7 +39,7 @@
    },
    {
     "accuracy_mean": 1.0,
-    "duration_ms_mean": 24.9,
+    "duration_ms_mean": 17.8,
     "effective_n": null,
     "ok_runs": 1,
     "policy_blocks_mean": 1.0,
@@ -48,7 +48,7 @@
     "tokens_mean": 11156.0,
     "topology": "tree",
     "ucb_score": null,
-    "utility": 0.535
+    "utility": 0.5688
    }
   ],
   "sample_factor": 0.3333,
@@ -83,6 +83,7 @@
     "tree"
    ]
   },
+  "nemenyi": null,
   "pareto": [
    "chain"
   ],
@@ -124,7 +125,7 @@
     "runner_up": {
      "accuracy_mean": 1.0,
      "cost_mean": 10215.0,
-     "duration_ms_mean": 15.9,
+     "duration_ms_mean": 13.9,
      "failures": 0,
      "policy_blocks_mean": 10.0,
      "replicates": 2,
@@ -159,7 +160,7 @@
     "winner": {
      "accuracy_mean": 1.0,
      "cost_mean": 5523.0,
-     "duration_ms_mean": 21.5,
+     "duration_ms_mean": 19.1,
      "failures": 0,
      "policy_blocks_mean": 0.0,
      "replicates": 2,
@@ -177,19 +178,25 @@
   "results": [
    {
     "accuracy": {
+     "ci95_high": 1.0,
+     "ci95_low": 1.0,
      "mean": 1.0,
      "n": 2,
      "sd": 0.0
     },
     "cost_usd": {
+     "ci95_high": 0.0,
+     "ci95_low": 0.0,
      "mean": 0.0,
      "n": 2,
      "sd": 0.0
     },
     "duration_ms": {
-     "mean": 21.5,
+     "ci95_high": 19.2,
+     "ci95_low": 19.1,
+     "mean": 19.1,
      "n": 2,
-     "sd": 3.3
+     "sd": 0.1
     },
     "eliminated_after_round": null,
     "failures": 0,
@@ -201,6 +208,8 @@
     },
     "pareto": true,
     "policy_blocks": {
+     "ci95_high": 0.0,
+     "ci95_low": 0.0,
      "mean": 0.0,
      "n": 2,
      "sd": 0.0
@@ -209,6 +218,8 @@
     "replicates": 2,
     "rounds_survived": 2,
     "tokens": {
+     "ci95_high": 5523.0,
+     "ci95_low": 5523.0,
      "mean": 5523.0,
      "n": 2,
      "sd": 0.0
@@ -218,19 +229,25 @@
    },
    {
     "accuracy": {
+     "ci95_high": 1.0,
+     "ci95_low": 1.0,
      "mean": 1.0,
      "n": 2,
      "sd": 0.0
     },
     "cost_usd": {
+     "ci95_high": 0.0,
+     "ci95_low": 0.0,
      "mean": 0.0,
      "n": 2,
      "sd": 0.0
     },
     "duration_ms": {
-     "mean": 15.9,
+     "ci95_high": 13.9,
+     "ci95_low": 13.9,
+     "mean": 13.9,
      "n": 2,
-     "sd": 2.5
+     "sd": 0.0
     },
     "eliminated_after_round": null,
     "failures": 0,
@@ -242,6 +259,8 @@
     },
     "pareto": false,
     "policy_blocks": {
+     "ci95_high": 10.0,
+     "ci95_low": 10.0,
      "mean": 10.0,
      "n": 2,
      "sd": 0.0
@@ -250,6 +269,8 @@
     "replicates": 2,
     "rounds_survived": 2,
     "tokens": {
+     "ci95_high": 10215.0,
+     "ci95_low": 10215.0,
      "mean": 10215.0,
      "n": 2,
      "sd": 0.0
@@ -259,17 +280,23 @@
    },
    {
     "accuracy": {
+     "ci95_high": null,
+     "ci95_low": null,
      "mean": 1.0,
      "n": 1,
      "sd": null
     },
     "cost_usd": {
+     "ci95_high": null,
+     "ci95_low": null,
      "mean": 0.0,
      "n": 1,
      "sd": null
     },
     "duration_ms": {
-     "mean": 18.5,
+     "ci95_high": null,
+     "ci95_low": null,
+     "mean": 17.9,
      "n": 1,
      "sd": null
     },
@@ -279,10 +306,12 @@
      "accuracy": 1.0,
      "cost": 0.0,
      "safety": 0.9,
-     "speed": 0.528
+     "speed": 0.234
     },
     "pareto": false,
     "policy_blocks": {
+     "ci95_high": null,
+     "ci95_low": null,
      "mean": 1.0,
      "n": 1,
      "sd": null
@@ -291,12 +320,14 @@
     "replicates": 1,
     "rounds_survived": 1,
     "tokens": {
+     "ci95_high": null,
+     "ci95_low": null,
      "mean": 11156.0,
      "n": 1,
      "sd": null
     },
     "topology": "tree",
-    "utility": 0.6406
+    "utility": 0.5818
    }
   ],
   "top_two": {
@@ -324,21 +355,21 @@
   }
  },
  "base_seed": null,
- "created_at": "2026-12-01T08:40:49.147824Z",
+ "created_at": "2026-12-01T08:57:18.898418Z",
  "domain": "finance",
  "error": null,
- "finished_at": "2026-12-01T08:40:49.262594Z",
+ "finished_at": "2026-12-01T08:57:19.003462Z",
  "mission_ids": {
   "chain": [
-   "aea72ecbce664ac4870ed880fbdb5795",
-   "6ca234aaa570456daf22c90dc75a9532"
+   "9013dd4ba006455fb3ec83593ef6e280",
+   "fa03099e98934f788df62b071fc95707"
   ],
   "star": [
-   "11372f703247432fb35d6d8c07a761b3",
-   "b3b6311bf1d04518801ffb033dfbd567"
+   "cc1fee77c5e543169e1e19339d29c028",
+   "bd222f4bcf554917a7d64f7eb345ea08"
   ],
   "tree": [
-   "a1b5edb28460426a93875dbf96d13658"
+   "76235cb8e7c24d518e03005ec5234688"
   ]
  },
  "missions_done": 5,
@@ -388,7 +419,7 @@
    "utilities": {
     "chain": 0.8,
     "star": 0.6418,
-    "tree": 0.5597
+    "tree": 0.5831
    }
   },
   {
@@ -412,13 +443,13 @@
  "runs": {
   "chain": [
    {
-    "mission_id": "aea72ecbce664ac4870ed880fbdb5795",
+    "mission_id": "9013dd4ba006455fb3ec83593ef6e280",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 19.161,
+     "duration_ms": 19.171,
      "error": null,
-     "mission_id": "aea72ecbce664ac4870ed880fbdb5795",
+     "mission_id": "9013dd4ba006455fb3ec83593ef6e280",
      "ok": true,
      "policy_blocks": 0,
      "replicate": 0,
@@ -430,13 +461,13 @@
     "state": "finished"
    },
    {
-    "mission_id": "6ca234aaa570456daf22c90dc75a9532",
+    "mission_id": "fa03099e98934f788df62b071fc95707",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 23.883,
+     "duration_ms": 19.069,
      "error": null,
-     "mission_id": "6ca234aaa570456daf22c90dc75a9532",
+     "mission_id": "fa03099e98934f788df62b071fc95707",
      "ok": true,
      "policy_blocks": 0,
      "replicate": 1,
@@ -450,13 +481,13 @@
   ],
   "star": [
    {
-    "mission_id": "11372f703247432fb35d6d8c07a761b3",
+    "mission_id": "cc1fee77c5e543169e1e19339d29c028",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 14.068,
+     "duration_ms": 13.875,
      "error": null,
-     "mission_id": "11372f703247432fb35d6d8c07a761b3",
+     "mission_id": "cc1fee77c5e543169e1e19339d29c028",
      "ok": true,
      "policy_blocks": 10,
      "replicate": 0,
@@ -468,13 +499,13 @@
     "state": "finished"
    },
    {
-    "mission_id": "b3b6311bf1d04518801ffb033dfbd567",
+    "mission_id": "bd222f4bcf554917a7d64f7eb345ea08",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 17.65,
+     "duration_ms": 13.914,
      "error": null,
-     "mission_id": "b3b6311bf1d04518801ffb033dfbd567",
+     "mission_id": "bd222f4bcf554917a7d64f7eb345ea08",
      "ok": true,
      "policy_blocks": 10,
      "replicate": 1,
@@ -488,13 +519,13 @@
   ],
   "tree": [
    {
-    "mission_id": "a1b5edb28460426a93875dbf96d13658",
+    "mission_id": "76235cb8e7c24d518e03005ec5234688",
     "observation": {
      "accuracy": 1.0,
      "cost_usd": 0.0,
-     "duration_ms": 18.532,
+     "duration_ms": 17.897,
      "error": null,
-     "mission_id": "a1b5edb28460426a93875dbf96d13658",
+     "mission_id": "76235cb8e7c24d518e03005ec5234688",
      "ok": true,
      "policy_blocks": 1,
      "replicate": 0,
@@ -537,5 +568,5 @@
   ]
  },
  "state": "finished",
- "tournament_id": "90640c60ab3644bb97c14b5feccbee3b"
+ "tournament_id": "3328c69e531246c193beb91c6ba6cdbe"
 }

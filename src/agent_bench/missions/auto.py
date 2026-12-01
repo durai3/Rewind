@@ -46,8 +46,9 @@ from typing import Any, Literal, get_args
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from scipy.stats import rankdata
+from scipy.stats import rankdata, studentized_range
 
+from agent_bench.analytics.stats import bootstrap_confidence_interval
 from agent_bench.config import PromptMode, ProviderName, RoutingMode, SkillMode, Topology
 from agent_bench.missions.domains import SEEDED_SANDBOXES
 from agent_bench.missions.runner import DEFAULT_MODELS, MissionScorecard, MissionSpec
@@ -256,6 +257,8 @@ class Summary(BaseModel):
     n: int
     mean: float | None = None
     sd: float | None = None
+    ci95_low: float | None = None
+    ci95_high: float | None = None
 
 
 def summarise(values: Iterable[float | None], digits: int = 4) -> Summary:
@@ -263,10 +266,13 @@ def summarise(values: Iterable[float | None], digits: int = 4) -> Summary:
     if not present:
         return Summary(n=0)
     sd = statistics.stdev(present) if len(present) > 1 else None
+    ci_low, ci_high = bootstrap_confidence_interval(present)
     return Summary(
         n=len(present),
         mean=round(statistics.fmean(present), digits),
         sd=None if sd is None else round(sd, digits),
+        ci95_low=None if ci_low is None else round(ci_low, digits),
+        ci95_high=None if ci_high is None else round(ci_high, digits),
     )
 
 
@@ -311,6 +317,15 @@ class Recommendation(BaseModel):
     facts: dict[str, Any]
 
 
+class NemenyiDiagram(BaseModel):
+    topologies: list[str]
+    blocks: int
+    alpha: float = ALPHA
+    critical_difference: float
+    average_ranks: dict[str, float]
+    cliques: list[list[str]] = Field(default_factory=list)
+
+
 class Analysis(BaseModel):
     weights: dict[Criterion, float]
     cost_basis: CostBasis
@@ -319,6 +334,7 @@ class Analysis(BaseModel):
     pareto: list[Topology]
     top_two: PairedTest | None = None
     friedman: PairedTest | None = None
+    nemenyi: NemenyiDiagram | None = None
     recommendation: Recommendation | None = None
 
 
@@ -503,6 +519,46 @@ def friedman_test(
     )
 
 
+def compute_nemenyi(
+    topologies: Sequence[str],
+    per_replicate: Mapping[str, Mapping[int, float]],
+    *,
+    alpha: float = ALPHA,
+) -> NemenyiDiagram | None:
+    """Demšar (2006) average ranks, critical difference, and indistinguishable cliques."""
+    if len(topologies) < 3:
+        return None
+    blocks = sorted(set.intersection(*(set(per_replicate[t]) for t in topologies)))
+    if len(blocks) < 2:
+        return None
+    matrix = np.array([[per_replicate[t][r] for t in topologies] for r in blocks], dtype=float)
+    ranks_matrix = np.vstack([rankdata(-row, method="average") for row in matrix])
+    avg = ranks_matrix.mean(axis=0)
+    k, n = len(topologies), len(blocks)
+    q_alpha = float(studentized_range.ppf(1.0 - alpha, k, np.inf)) / math.sqrt(2.0)
+    cd = float(q_alpha * math.sqrt(k * (k + 1.0) / (6.0 * n)))
+    avg_map = {t: round(float(r), 4) for t, r in zip(topologies, avg, strict=True)}
+
+    ordered = sorted(topologies, key=lambda t: (avg_map[t], topologies.index(t)))
+    spans: list[tuple[int, int]] = []
+    for i in range(k):
+        end = i
+        for j in range(i + 1, k):
+            if avg_map[ordered[j]] - avg_map[ordered[i]] <= cd + 1e-9:
+                end = j
+        if end > i and not any(s <= i and end <= e for s, e in spans):
+            spans.append((i, end))
+    cliques = [ordered[s : e + 1] for s, e in spans]
+    return NemenyiDiagram(
+        topologies=list(ordered),
+        blocks=n,
+        alpha=alpha,
+        critical_difference=round(cd, 4),
+        average_ranks=avg_map,
+        cliques=cliques,
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Analysis and recommendation
 # --------------------------------------------------------------------------- #
@@ -607,7 +663,9 @@ def analyse(
     if len(results) >= 2:
         analysis.top_two = top_two_test(results[0].topology, results[1].topology, per_replicate)
         ranked = [r.topology for r in results]
-        analysis.friedman = friedman_test(friedman_set(ranked, per_replicate), per_replicate)
+        f_set = friedman_set(ranked, per_replicate)
+        analysis.friedman = friedman_test(f_set, per_replicate)
+        analysis.nemenyi = compute_nemenyi(f_set, per_replicate)
     analysis.recommendation = recommend(
         analysis,
         objective,

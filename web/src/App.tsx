@@ -1,4 +1,5 @@
 import { Finale } from "./pages/Finale";
+import { Guide } from "./pages/Guide";
 import { Home } from "./pages/Home";
 import { Insights } from "./pages/Insights";
 import { MissionControl } from "./pages/MissionControl";
@@ -39,6 +40,7 @@ export function App() {
   if (section === "finale" && id && !sub) return <Finale key={id} finaleId={id} />;
   if (section === "auto" && id && !sub) return <Tournament key={id} tournamentId={id} />;
   if (section === "insights" && !id) return <Insights />;
+  if (section === "guide" && !id) return <Guide />;
   return (
     <Shell>
       <Notice tone="error">

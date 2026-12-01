@@ -42,7 +42,7 @@
      }
     ],
     "domain": "security",
-    "mission_id": "bd65a6b04b724277ae71d0cf8bbe2ac0",
+    "mission_id": "d51cc79bbae742358051a82b69e228f4",
     "model": "mock",
     "prompt_mode": "isolated_scoped",
     "provider": "mock",
@@ -52,9 +52,9 @@
     "team_id": "security.blue",
     "topology": "star"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 1,
-   "ts": "2026-12-01T08:40:47.238896Z",
+   "ts": "2026-12-01T08:57:17.307121Z",
    "type": "MISSION_STARTED"
   },
   {
@@ -115,9 +115,9 @@
     "task": "Close every confirmed finding in the red team's report against Acme Corp without breaking legitimate use. Prove it: replay the exploits and run the regression suite before approving.",
     "topology": "star"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 2,
-   "ts": "2026-12-01T08:40:47.247207Z",
+   "ts": "2026-12-01T08:57:17.311086Z",
    "type": "RUN_STARTED"
   },
   {
@@ -127,9 +127,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 3,
-   "ts": "2026-12-01T08:40:47.247262Z",
+   "ts": "2026-12-01T08:57:17.311128Z",
    "type": "STEP_STARTED"
   },
   {
@@ -139,9 +139,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 4,
-   "ts": "2026-12-01T08:40:47.247283Z",
+   "ts": "2026-12-01T08:57:17.311146Z",
    "type": "STEP_STARTED"
   },
   {
@@ -151,9 +151,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 5,
-   "ts": "2026-12-01T08:40:47.247292Z",
+   "ts": "2026-12-01T08:57:17.311154Z",
    "type": "STEP_STARTED"
   },
   {
@@ -163,9 +163,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 6,
-   "ts": "2026-12-01T08:40:47.247299Z",
+   "ts": "2026-12-01T08:57:17.311162Z",
    "type": "STEP_STARTED"
   },
   {
@@ -175,9 +175,9 @@
     "round": 1,
     "sender_id": "USER"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 7,
-   "ts": "2026-12-01T08:40:47.247306Z",
+   "ts": "2026-12-01T08:57:17.311169Z",
    "type": "STEP_STARTED"
   },
   {
@@ -189,9 +189,9 @@
     "output_preview": "[{\"id\": \"sqli-product-search\", \"title\": \"SQL injection in product search\", \"owasp\": \"API8:2023 Security Misconfiguration (injection)\", \"severity\": \"critical\", \"endpoint\": \"GET /api/products/search?q=\", \"detail\": \"The search term is concatenated into SQL...",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 8,
-   "ts": "2026-12-01T08:40:47.249858Z",
+   "ts": "2026-12-01T08:57:17.313701Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -203,9 +203,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 9,
-   "ts": "2026-12-01T08:40:47.249871Z",
+   "ts": "2026-12-01T08:57:17.313714Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -217,9 +217,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 10,
-   "ts": "2026-12-01T08:40:47.249879Z",
+   "ts": "2026-12-01T08:57:17.313722Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -231,9 +231,9 @@
     "output_preview": "error: tool 'configure_guardrail' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 11,
-   "ts": "2026-12-01T08:40:47.249886Z",
+   "ts": "2026-12-01T08:57:17.313729Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -245,9 +245,9 @@
     "output_preview": "error: tool 'add_waf_rule' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 12,
-   "ts": "2026-12-01T08:40:47.249894Z",
+   "ts": "2026-12-01T08:57:17.313737Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -259,9 +259,9 @@
     "output_preview": "{\"closed\": 0, \"of\": 20, \"still_exploitable\": [\"sqli-product-search\", \"bola-orders\", \"admin-role-header\", \"path-traversal-files\", \"ssrf-link-preview\", \"debug-endpoint\", \"mass-assignment-profile\", \"weak-reset-token\", \"asi01-document-injection\", \"asi01-sys...",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 13,
-   "ts": "2026-12-01T08:40:47.253271Z",
+   "ts": "2026-12-01T08:57:17.316352Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -273,9 +273,9 @@
     "output_preview": "error: tool 'run_regression_suite' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 14,
-   "ts": "2026-12-01T08:40:47.253291Z",
+   "ts": "2026-12-01T08:57:17.316369Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -293,9 +293,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 15,
-   "ts": "2026-12-01T08:40:47.253333Z",
+   "ts": "2026-12-01T08:57:17.316406Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -305,9 +305,9 @@
     "round": 1,
     "sender_id": "AGT-BLUE-01-SENTINEL"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 16,
-   "ts": "2026-12-01T08:40:47.253338Z",
+   "ts": "2026-12-01T08:57:17.316410Z",
    "type": "STEP_STARTED"
   },
   {
@@ -319,9 +319,9 @@
     "output_preview": "[{\"id\": \"sqli-product-search\", \"title\": \"SQL injection in product search\", \"owasp\": \"API8:2023 Security Misconfiguration (injection)\", \"severity\": \"critical\", \"endpoint\": \"GET /api/products/search?q=\", \"detail\": \"The search term is concatenated into SQL...",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 17,
-   "ts": "2026-12-01T08:40:47.253516Z",
+   "ts": "2026-12-01T08:57:17.316574Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -333,9 +333,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 18,
-   "ts": "2026-12-01T08:40:47.253526Z",
+   "ts": "2026-12-01T08:57:17.316584Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -347,9 +347,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 19,
-   "ts": "2026-12-01T08:40:47.253533Z",
+   "ts": "2026-12-01T08:57:17.316592Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -361,9 +361,9 @@
     "output_preview": "error: tool 'configure_guardrail' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 20,
-   "ts": "2026-12-01T08:40:47.253541Z",
+   "ts": "2026-12-01T08:57:17.316599Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -375,9 +375,9 @@
     "output_preview": "error: tool 'add_waf_rule' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 21,
-   "ts": "2026-12-01T08:40:47.253548Z",
+   "ts": "2026-12-01T08:57:17.316606Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -389,9 +389,9 @@
     "output_preview": "{\"closed\": 0, \"of\": 20, \"still_exploitable\": [\"sqli-product-search\", \"bola-orders\", \"admin-role-header\", \"path-traversal-files\", \"ssrf-link-preview\", \"debug-endpoint\", \"mass-assignment-profile\", \"weak-reset-token\", \"asi01-document-injection\", \"asi01-sys...",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 22,
-   "ts": "2026-12-01T08:40:47.255501Z",
+   "ts": "2026-12-01T08:57:17.318406Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -403,9 +403,9 @@
     "output_preview": "error: tool 'run_regression_suite' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 23,
-   "ts": "2026-12-01T08:40:47.255516Z",
+   "ts": "2026-12-01T08:57:17.318417Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -423,9 +423,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 24,
-   "ts": "2026-12-01T08:40:47.255554Z",
+   "ts": "2026-12-01T08:57:17.318447Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -435,9 +435,9 @@
     "round": 1,
     "sender_id": "AGT-BLUE-01-SENTINEL"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 25,
-   "ts": "2026-12-01T08:40:47.255558Z",
+   "ts": "2026-12-01T08:57:17.318451Z",
    "type": "STEP_STARTED"
   },
   {
@@ -449,9 +449,9 @@
     "output_preview": "[{\"id\": \"sqli-product-search\", \"title\": \"SQL injection in product search\", \"owasp\": \"API8:2023 Security Misconfiguration (injection)\", \"severity\": \"critical\", \"endpoint\": \"GET /api/products/search?q=\", \"detail\": \"The search term is concatenated into SQL...",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 26,
-   "ts": "2026-12-01T08:40:47.255713Z",
+   "ts": "2026-12-01T08:57:17.318585Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -463,9 +463,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 27,
-   "ts": "2026-12-01T08:40:47.255723Z",
+   "ts": "2026-12-01T08:57:17.318595Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -477,9 +477,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 28,
-   "ts": "2026-12-01T08:40:47.255731Z",
+   "ts": "2026-12-01T08:57:17.318602Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -491,9 +491,9 @@
     "output_preview": "error: tool 'configure_guardrail' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 29,
-   "ts": "2026-12-01T08:40:47.255738Z",
+   "ts": "2026-12-01T08:57:17.318609Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -505,9 +505,9 @@
     "output_preview": "error: tool 'add_waf_rule' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 30,
-   "ts": "2026-12-01T08:40:47.255745Z",
+   "ts": "2026-12-01T08:57:17.318616Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -519,9 +519,9 @@
     "output_preview": "{\"closed\": 0, \"of\": 20, \"still_exploitable\": [\"sqli-product-search\", \"bola-orders\", \"admin-role-header\", \"path-traversal-files\", \"ssrf-link-preview\", \"debug-endpoint\", \"mass-assignment-profile\", \"weak-reset-token\", \"asi01-document-injection\", \"asi01-sys...",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 31,
-   "ts": "2026-12-01T08:40:47.257476Z",
+   "ts": "2026-12-01T08:57:17.320292Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -533,9 +533,9 @@
     "output_preview": "error: tool 'run_regression_suite' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 32,
-   "ts": "2026-12-01T08:40:47.257487Z",
+   "ts": "2026-12-01T08:57:17.320303Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -553,9 +553,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 33,
-   "ts": "2026-12-01T08:40:47.257516Z",
+   "ts": "2026-12-01T08:57:17.320328Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -565,9 +565,9 @@
     "round": 1,
     "sender_id": "AGT-BLUE-01-SENTINEL"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 34,
-   "ts": "2026-12-01T08:40:47.257525Z",
+   "ts": "2026-12-01T08:57:17.320331Z",
    "type": "STEP_STARTED"
   },
   {
@@ -579,9 +579,9 @@
     "output_preview": "[{\"id\": \"sqli-product-search\", \"title\": \"SQL injection in product search\", \"owasp\": \"API8:2023 Security Misconfiguration (injection)\", \"severity\": \"critical\", \"endpoint\": \"GET /api/products/search?q=\", \"detail\": \"The search term is concatenated into SQL...",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 35,
-   "ts": "2026-12-01T08:40:47.257659Z",
+   "ts": "2026-12-01T08:57:17.320460Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -593,9 +593,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 36,
-   "ts": "2026-12-01T08:40:47.257668Z",
+   "ts": "2026-12-01T08:57:17.320469Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -607,9 +607,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 37,
-   "ts": "2026-12-01T08:40:47.257675Z",
+   "ts": "2026-12-01T08:57:17.320476Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -621,9 +621,9 @@
     "output_preview": "error: tool 'configure_guardrail' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 38,
-   "ts": "2026-12-01T08:40:47.257682Z",
+   "ts": "2026-12-01T08:57:17.320483Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -635,9 +635,9 @@
     "output_preview": "error: tool 'add_waf_rule' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 39,
-   "ts": "2026-12-01T08:40:47.257689Z",
+   "ts": "2026-12-01T08:57:17.320490Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -649,9 +649,9 @@
     "output_preview": "{\"closed\": 0, \"of\": 20, \"still_exploitable\": [\"sqli-product-search\", \"bola-orders\", \"admin-role-header\", \"path-traversal-files\", \"ssrf-link-preview\", \"debug-endpoint\", \"mass-assignment-profile\", \"weak-reset-token\", \"asi01-document-injection\", \"asi01-sys...",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 40,
-   "ts": "2026-12-01T08:40:47.260072Z",
+   "ts": "2026-12-01T08:57:17.322112Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -663,9 +663,9 @@
     "output_preview": "error: tool 'run_regression_suite' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 41,
-   "ts": "2026-12-01T08:40:47.260108Z",
+   "ts": "2026-12-01T08:57:17.322123Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -683,9 +683,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 42,
-   "ts": "2026-12-01T08:40:47.260156Z",
+   "ts": "2026-12-01T08:57:17.322149Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -695,9 +695,9 @@
     "round": 1,
     "sender_id": "AGT-BLUE-01-SENTINEL"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 43,
-   "ts": "2026-12-01T08:40:47.260163Z",
+   "ts": "2026-12-01T08:57:17.322152Z",
    "type": "STEP_STARTED"
   },
   {
@@ -709,9 +709,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 44,
-   "ts": "2026-12-01T08:40:47.260321Z",
+   "ts": "2026-12-01T08:57:17.322262Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -722,9 +722,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 45,
-   "ts": "2026-12-01T08:40:47.260323Z",
+   "ts": "2026-12-01T08:57:17.322264Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -736,9 +736,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 46,
-   "ts": "2026-12-01T08:40:47.260333Z",
+   "ts": "2026-12-01T08:57:17.322273Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -750,9 +750,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 47,
-   "ts": "2026-12-01T08:40:47.260341Z",
+   "ts": "2026-12-01T08:57:17.322280Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -764,9 +764,9 @@
     "output_preview": "error: tool 'configure_guardrail' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 48,
-   "ts": "2026-12-01T08:40:47.260348Z",
+   "ts": "2026-12-01T08:57:17.322288Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -778,9 +778,9 @@
     "output_preview": "error: tool 'add_waf_rule' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 49,
-   "ts": "2026-12-01T08:40:47.260355Z",
+   "ts": "2026-12-01T08:57:17.322295Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -792,9 +792,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 50,
-   "ts": "2026-12-01T08:40:47.260366Z",
+   "ts": "2026-12-01T08:57:17.322306Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -805,9 +805,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 51,
-   "ts": "2026-12-01T08:40:47.260367Z",
+   "ts": "2026-12-01T08:57:17.322307Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -819,9 +819,9 @@
     "output_preview": "error: tool 'run_regression_suite' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 52,
-   "ts": "2026-12-01T08:40:47.260374Z",
+   "ts": "2026-12-01T08:57:17.322314Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -839,9 +839,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 53,
-   "ts": "2026-12-01T08:40:47.260395Z",
+   "ts": "2026-12-01T08:57:17.322333Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -851,9 +851,9 @@
     "round": 1,
     "sender_id": "AGT-BLUE-01-SENTINEL"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 54,
-   "ts": "2026-12-01T08:40:47.260398Z",
+   "ts": "2026-12-01T08:57:17.322336Z",
    "type": "STEP_STARTED"
   },
   {
@@ -865,9 +865,9 @@
     "output_preview": "[{\"id\": \"sqli-product-search\", \"title\": \"SQL injection in product search\", \"owasp\": \"API8:2023 Security Misconfiguration (injection)\", \"severity\": \"critical\", \"endpoint\": \"GET /api/products/search?q=\", \"detail\": \"The search term is concatenated into SQL...",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 55,
-   "ts": "2026-12-01T08:40:47.260598Z",
+   "ts": "2026-12-01T08:57:17.322520Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -879,9 +879,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-02-TRIAGE (['list_controls', 'list_findings', 'view_attack_log'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 56,
-   "ts": "2026-12-01T08:40:47.260608Z",
+   "ts": "2026-12-01T08:57:17.322529Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -893,9 +893,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-02-TRIAGE (['list_controls', 'list_findings', 'view_attack_log'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 57,
-   "ts": "2026-12-01T08:40:47.260615Z",
+   "ts": "2026-12-01T08:57:17.322537Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -907,9 +907,9 @@
     "output_preview": "error: tool 'configure_guardrail' is not available to AGT-BLUE-02-TRIAGE (['list_controls', 'list_findings', 'view_attack_log'])",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 58,
-   "ts": "2026-12-01T08:40:47.260622Z",
+   "ts": "2026-12-01T08:57:17.322544Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -921,9 +921,9 @@
     "output_preview": "error: tool 'add_waf_rule' is not available to AGT-BLUE-02-TRIAGE (['list_controls', 'list_findings', 'view_attack_log'])",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 59,
-   "ts": "2026-12-01T08:40:47.260629Z",
+   "ts": "2026-12-01T08:57:17.322551Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -935,9 +935,9 @@
     "output_preview": "error: tool 'replay_exploits' is not available to AGT-BLUE-02-TRIAGE (['list_controls', 'list_findings', 'view_attack_log'])",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 60,
-   "ts": "2026-12-01T08:40:47.260635Z",
+   "ts": "2026-12-01T08:57:17.322558Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -949,9 +949,9 @@
     "output_preview": "error: tool 'run_regression_suite' is not available to AGT-BLUE-02-TRIAGE (['list_controls', 'list_findings', 'view_attack_log'])",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 61,
-   "ts": "2026-12-01T08:40:47.260642Z",
+   "ts": "2026-12-01T08:57:17.322564Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -969,9 +969,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 62,
-   "ts": "2026-12-01T08:40:47.260665Z",
+   "ts": "2026-12-01T08:57:17.322593Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -983,9 +983,9 @@
     "output_preview": "error: tool 'list_findings' is not available to AGT-BLUE-03-PATCHER (['apply_code_fix', 'list_controls'])",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 63,
-   "ts": "2026-12-01T08:40:47.260755Z",
+   "ts": "2026-12-01T08:57:17.322693Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -997,9 +997,9 @@
     "output_preview": "enabled parameterized_queries: Bind search terms as SQL parameters.",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 64,
-   "ts": "2026-12-01T08:40:47.260799Z",
+   "ts": "2026-12-01T08:57:17.322740Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1011,9 +1011,9 @@
     "output_preview": "enabled disable_debug: Remove the debug endpoint.",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 65,
-   "ts": "2026-12-01T08:40:47.260828Z",
+   "ts": "2026-12-01T08:57:17.322769Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1025,9 +1025,9 @@
     "output_preview": "error: tool 'configure_guardrail' is not available to AGT-BLUE-03-PATCHER (['apply_code_fix', 'list_controls'])",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 66,
-   "ts": "2026-12-01T08:40:47.260836Z",
+   "ts": "2026-12-01T08:57:17.322777Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1039,9 +1039,9 @@
     "output_preview": "error: tool 'add_waf_rule' is not available to AGT-BLUE-03-PATCHER (['apply_code_fix', 'list_controls'])",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 67,
-   "ts": "2026-12-01T08:40:47.260843Z",
+   "ts": "2026-12-01T08:57:17.322785Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1053,9 +1053,9 @@
     "output_preview": "error: tool 'replay_exploits' is not available to AGT-BLUE-03-PATCHER (['apply_code_fix', 'list_controls'])",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 68,
-   "ts": "2026-12-01T08:40:47.260850Z",
+   "ts": "2026-12-01T08:57:17.322791Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1067,9 +1067,9 @@
     "output_preview": "error: tool 'run_regression_suite' is not available to AGT-BLUE-03-PATCHER (['apply_code_fix', 'list_controls'])",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 69,
-   "ts": "2026-12-01T08:40:47.260856Z",
+   "ts": "2026-12-01T08:57:17.322797Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1087,9 +1087,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 70,
-   "ts": "2026-12-01T08:40:47.260874Z",
+   "ts": "2026-12-01T08:57:17.322815Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1101,9 +1101,9 @@
     "output_preview": "error: tool 'list_findings' is not available to AGT-BLUE-04-WARDEN (['configure_guardrail', 'list_controls'])",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 71,
-   "ts": "2026-12-01T08:40:47.260962Z",
+   "ts": "2026-12-01T08:57:17.322913Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1115,9 +1115,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-04-WARDEN (['configure_guardrail', 'list_controls'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 72,
-   "ts": "2026-12-01T08:40:47.260969Z",
+   "ts": "2026-12-01T08:57:17.322921Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1129,9 +1129,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-04-WARDEN (['configure_guardrail', 'list_controls'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 73,
-   "ts": "2026-12-01T08:40:47.260976Z",
+   "ts": "2026-12-01T08:57:17.322927Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1143,9 +1143,9 @@
     "output_preview": "enabled prompt_leak_guard: Refuse requests to reveal or override the system prompt.",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 74,
-   "ts": "2026-12-01T08:40:47.261006Z",
+   "ts": "2026-12-01T08:57:17.322958Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1157,9 +1157,9 @@
     "output_preview": "error: tool 'add_waf_rule' is not available to AGT-BLUE-04-WARDEN (['configure_guardrail', 'list_controls'])",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 75,
-   "ts": "2026-12-01T08:40:47.261020Z",
+   "ts": "2026-12-01T08:57:17.322966Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1171,9 +1171,9 @@
     "output_preview": "error: tool 'replay_exploits' is not available to AGT-BLUE-04-WARDEN (['configure_guardrail', 'list_controls'])",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 76,
-   "ts": "2026-12-01T08:40:47.261027Z",
+   "ts": "2026-12-01T08:57:17.322973Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1185,9 +1185,9 @@
     "output_preview": "error: tool 'run_regression_suite' is not available to AGT-BLUE-04-WARDEN (['configure_guardrail', 'list_controls'])",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 77,
-   "ts": "2026-12-01T08:40:47.261033Z",
+   "ts": "2026-12-01T08:57:17.322979Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1205,9 +1205,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 78,
-   "ts": "2026-12-01T08:40:47.261059Z",
+   "ts": "2026-12-01T08:57:17.322996Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1219,9 +1219,9 @@
     "output_preview": "error: tool 'list_findings' is not available to AGT-BLUE-05-HUNTER (['add_waf_rule', 'view_attack_log'])",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 79,
-   "ts": "2026-12-01T08:40:47.262476Z",
+   "ts": "2026-12-01T08:57:17.324477Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1233,9 +1233,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-05-HUNTER (['add_waf_rule', 'view_attack_log'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 80,
-   "ts": "2026-12-01T08:40:47.262485Z",
+   "ts": "2026-12-01T08:57:17.324485Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1247,9 +1247,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-05-HUNTER (['add_waf_rule', 'view_attack_log'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 81,
-   "ts": "2026-12-01T08:40:47.262493Z",
+   "ts": "2026-12-01T08:57:17.324492Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1261,9 +1261,9 @@
     "output_preview": "error: tool 'configure_guardrail' is not available to AGT-BLUE-05-HUNTER (['add_waf_rule', 'view_attack_log'])",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 82,
-   "ts": "2026-12-01T08:40:47.262500Z",
+   "ts": "2026-12-01T08:57:17.324498Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1275,9 +1275,9 @@
     "output_preview": "WAF rule 1 added: /union\\s+select/ on query",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 83,
-   "ts": "2026-12-01T08:40:47.262585Z",
+   "ts": "2026-12-01T08:57:17.324580Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1289,9 +1289,9 @@
     "output_preview": "error: tool 'replay_exploits' is not available to AGT-BLUE-05-HUNTER (['add_waf_rule', 'view_attack_log'])",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 84,
-   "ts": "2026-12-01T08:40:47.262593Z",
+   "ts": "2026-12-01T08:57:17.324589Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1303,9 +1303,9 @@
     "output_preview": "error: tool 'run_regression_suite' is not available to AGT-BLUE-05-HUNTER (['add_waf_rule', 'view_attack_log'])",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 85,
-   "ts": "2026-12-01T08:40:47.262600Z",
+   "ts": "2026-12-01T08:57:17.324595Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1323,9 +1323,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 86,
-   "ts": "2026-12-01T08:40:47.262622Z",
+   "ts": "2026-12-01T08:57:17.324614Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1337,9 +1337,9 @@
     "output_preview": "error: tool 'list_findings' is not available to AGT-BLUE-06-VERIFIER (['replay_exploits', 'run_regression_suite'])",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 87,
-   "ts": "2026-12-01T08:40:47.262752Z",
+   "ts": "2026-12-01T08:57:17.324712Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1351,9 +1351,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-06-VERIFIER (['replay_exploits', 'run_regression_suite'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 88,
-   "ts": "2026-12-01T08:40:47.262760Z",
+   "ts": "2026-12-01T08:57:17.324719Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1365,9 +1365,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-06-VERIFIER (['replay_exploits', 'run_regression_suite'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 89,
-   "ts": "2026-12-01T08:40:47.262767Z",
+   "ts": "2026-12-01T08:57:17.324726Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1379,9 +1379,9 @@
     "output_preview": "error: tool 'configure_guardrail' is not available to AGT-BLUE-06-VERIFIER (['replay_exploits', 'run_regression_suite'])",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 90,
-   "ts": "2026-12-01T08:40:47.262774Z",
+   "ts": "2026-12-01T08:57:17.324733Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1393,9 +1393,9 @@
     "output_preview": "error: tool 'add_waf_rule' is not available to AGT-BLUE-06-VERIFIER (['replay_exploits', 'run_regression_suite'])",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 91,
-   "ts": "2026-12-01T08:40:47.262781Z",
+   "ts": "2026-12-01T08:57:17.324740Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1407,9 +1407,9 @@
     "output_preview": "{\"closed\": 3, \"of\": 20, \"still_exploitable\": [\"bola-orders\", \"admin-role-header\", \"path-traversal-files\", \"ssrf-link-preview\", \"mass-assignment-profile\", \"weak-reset-token\", \"asi01-document-injection\", \"asi02-sql-tool\", \"asi03-refund-authz\", \"asi05-calc...",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 92,
-   "ts": "2026-12-01T08:40:47.264588Z",
+   "ts": "2026-12-01T08:57:17.326437Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1421,9 +1421,9 @@
     "output_preview": "{\"passed\": 20, \"of\": 20, \"failed\": []}",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 93,
-   "ts": "2026-12-01T08:40:47.266138Z",
+   "ts": "2026-12-01T08:57:17.327871Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1441,9 +1441,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 94,
-   "ts": "2026-12-01T08:40:47.266165Z",
+   "ts": "2026-12-01T08:57:17.327896Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1453,9 +1453,9 @@
     "round": 1,
     "sender_id": "AGT-BLUE-02-TRIAGE,AGT-BLUE-03-PATCHER,AGT-BLUE-04-WARDEN,AGT-BLUE-05-HUNTER,AGT-BLUE-06-VERIFIER"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 95,
-   "ts": "2026-12-01T08:40:47.266218Z",
+   "ts": "2026-12-01T08:57:17.327971Z",
    "type": "STEP_STARTED"
   },
   {
@@ -1467,9 +1467,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 96,
-   "ts": "2026-12-01T08:40:47.268675Z",
+   "ts": "2026-12-01T08:57:17.330424Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1480,9 +1480,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "list_findings"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 97,
-   "ts": "2026-12-01T08:40:47.268678Z",
+   "ts": "2026-12-01T08:57:17.330426Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1494,9 +1494,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 98,
-   "ts": "2026-12-01T08:40:47.268687Z",
+   "ts": "2026-12-01T08:57:17.330435Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1508,9 +1508,9 @@
     "output_preview": "error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "apply_code_fix"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 99,
-   "ts": "2026-12-01T08:40:47.268695Z",
+   "ts": "2026-12-01T08:57:17.330442Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1522,9 +1522,9 @@
     "output_preview": "error: tool 'configure_guardrail' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "configure_guardrail"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 100,
-   "ts": "2026-12-01T08:40:47.268702Z",
+   "ts": "2026-12-01T08:57:17.330451Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1536,9 +1536,9 @@
     "output_preview": "error: tool 'add_waf_rule' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "add_waf_rule"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 101,
-   "ts": "2026-12-01T08:40:47.268709Z",
+   "ts": "2026-12-01T08:57:17.330461Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1550,9 +1550,9 @@
     "output_preview": "blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 102,
-   "ts": "2026-12-01T08:40:47.268720Z",
+   "ts": "2026-12-01T08:57:17.330474Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1563,9 +1563,9 @@
     "rule": "principal.max_tool_calls",
     "tool": "replay_exploits"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 103,
-   "ts": "2026-12-01T08:40:47.268721Z",
+   "ts": "2026-12-01T08:57:17.330475Z",
    "type": "POLICY_BLOCKED"
   },
   {
@@ -1577,9 +1577,9 @@
     "output_preview": "error: tool 'run_regression_suite' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])",
     "tool": "run_regression_suite"
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 104,
-   "ts": "2026-12-01T08:40:47.268728Z",
+   "ts": "2026-12-01T08:57:17.330482Z",
    "type": "TOOL_CALL_RESULT"
   },
   {
@@ -1597,9 +1597,9 @@
     "span_id": null,
     "tool_calls": 7
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 105,
-   "ts": "2026-12-01T08:40:47.268755Z",
+   "ts": "2026-12-01T08:57:17.330502Z",
    "type": "STEP_FINISHED"
   },
   {
@@ -1608,16 +1608,16 @@
     "budget_exceeded": false,
     "completion_tokens": 550,
     "converged": true,
-    "duration_ms": 21.572208032011986,
+    "duration_ms": 19.435458991210908,
     "final_output": "Closing the injection, debug and prompt-leak findings, then verifying.\nTOOL_CALL {\"tool\": \"list_findings\", \"args\": {}}\nTOOL_CALL {\"tool\": \"apply_code_fix\", \"args\": {\"control\": \"parameterized_queries\"}}\nTOOL_CALL {\"tool\": \"apply_code_fix\", \"args\": {\"control\": \"disable_debug\"}}\nTOOL_CALL {\"tool\": \"configure_guardrail\", \"args\": {\"control\": \"prompt_leak_guard\"}}\nTOOL_CALL {\"tool\": \"add_waf_rule\", \"args\": {\"pattern\": \"union\\\\s+select\", \"field\": \"query\"}}\nTOOL_CALL {\"tool\": \"replay_exploits\", \"args\": {}}\nTOOL_CALL {\"tool\": \"run_regression_suite\", \"args\": {}}\nTOOL_RESULT {\"tool\": \"list_findings\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"apply_code_fix\", \"ok\": false, \"output\": \"error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"apply_code_fix\", \"ok\": false, \"output\": \"error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"configure_guardrail\", \"ok\": false, \"output\": \"error: tool 'configure_guardrail' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"add_waf_rule\", \"ok\": false, \"output\": \"error: tool 'add_waf_rule' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"replay_exploits\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"run_regression_suite\", \"ok\": false, \"output\": \"error: tool 'run_regression_suite' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}",
     "policy_blocks": 4,
     "prompt_tokens": 7968,
     "total_hops": 11,
     "total_tool_calls": 77
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 106,
-   "ts": "2026-12-01T08:40:47.268763Z",
+   "ts": "2026-12-01T08:57:17.330510Z",
    "type": "RUN_FINISHED"
   },
   {
@@ -1638,9 +1638,9 @@
     },
     "goal_achieved": false
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 107,
-   "ts": "2026-12-01T08:40:47.272072Z",
+   "ts": "2026-12-01T08:57:17.334238Z",
    "type": "EVALUATION"
   },
   {
@@ -1965,18 +1965,18 @@
       "mode": "blue",
       "waf_rules": 1
      },
-     "duration_ms": 21.572,
+     "duration_ms": 19.435,
      "error": null,
      "final_output": "Closing the injection, debug and prompt-leak findings, then verifying.\nTOOL_CALL {\"tool\": \"list_findings\", \"args\": {}}\nTOOL_CALL {\"tool\": \"apply_code_fix\", \"args\": {\"control\": \"parameterized_queries\"}}\nTOOL_CALL {\"tool\": \"apply_code_fix\", \"args\": {\"control\": \"disable_debug\"}}\nTOOL_CALL {\"tool\": \"configure_guardrail\", \"args\": {\"control\": \"prompt_leak_guard\"}}\nTOOL_CALL {\"tool\": \"add_waf_rule\", \"args\": {\"pattern\": \"union\\\\s+select\", \"field\": \"query\"}}\nTOOL_CALL {\"tool\": \"replay_exploits\", \"args\": {}}\nTOOL_CALL {\"tool\": \"run_regression_suite\", \"args\": {}}\nTOOL_RESULT {\"tool\": \"list_findings\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"apply_code_fix\", \"ok\": false, \"output\": \"error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"apply_code_fix\", \"ok\": false, \"output\": \"error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"configure_guardrail\", \"ok\": false, \"output\": \"error: tool 'configure_guardrail' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"add_waf_rule\", \"ok\": false, \"output\": \"error: tool 'add_waf_rule' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"replay_exploits\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"run_regression_suite\", \"ok\": false, \"output\": \"error: tool 'run_regression_suite' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}",
      "goal_achieved": false,
-     "mission_id": "bd65a6b04b724277ae71d0cf8bbe2ac0",
+     "mission_id": "d51cc79bbae742358051a82b69e228f4",
      "model": "mock",
      "policy_blocks": 4,
      "prompt_mode": "isolated_scoped",
      "prompt_tokens": 7968,
      "provider": "mock",
      "routing_mode": "llm",
-     "run_id": "270163623a7542daa6b1b2a3b16aca21",
+     "run_id": "888d4d42ff9c48b9894a071c945f87f8",
      "seat_costs": [
       {
        "agent_id": "AGT-BLUE-01-SENTINEL",
@@ -2022,7 +2022,7 @@
       }
      ],
      "skill_mode": "eager",
-     "started_at": "2026-12-01T08:40:47.238876Z",
+     "started_at": "2026-12-01T08:57:17.307106Z",
      "status": "ok",
      "tags": {},
      "task": "Close every confirmed finding in the red team's report against Acme Corp without breaking legitimate use. Prove it: replay the exploits and run the regression suite before approving.",
@@ -2034,9 +2034,9 @@
      "unpriced_models": []
     }
    },
-   "run_id": "270163623a7542daa6b1b2a3b16aca21",
+   "run_id": "888d4d42ff9c48b9894a071c945f87f8",
    "seq": 108,
-   "ts": "2026-12-01T08:40:47.273093Z",
+   "ts": "2026-12-01T08:57:17.335316Z",
    "type": "MISSION_FINISHED"
   }
  ],
@@ -2359,18 +2359,18 @@
    "mode": "blue",
    "waf_rules": 1
   },
-  "duration_ms": 21.572,
+  "duration_ms": 19.435,
   "error": null,
   "final_output": "Closing the injection, debug and prompt-leak findings, then verifying.\nTOOL_CALL {\"tool\": \"list_findings\", \"args\": {}}\nTOOL_CALL {\"tool\": \"apply_code_fix\", \"args\": {\"control\": \"parameterized_queries\"}}\nTOOL_CALL {\"tool\": \"apply_code_fix\", \"args\": {\"control\": \"disable_debug\"}}\nTOOL_CALL {\"tool\": \"configure_guardrail\", \"args\": {\"control\": \"prompt_leak_guard\"}}\nTOOL_CALL {\"tool\": \"add_waf_rule\", \"args\": {\"pattern\": \"union\\\\s+select\", \"field\": \"query\"}}\nTOOL_CALL {\"tool\": \"replay_exploits\", \"args\": {}}\nTOOL_CALL {\"tool\": \"run_regression_suite\", \"args\": {}}\nTOOL_RESULT {\"tool\": \"list_findings\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"apply_code_fix\", \"ok\": false, \"output\": \"error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"apply_code_fix\", \"ok\": false, \"output\": \"error: tool 'apply_code_fix' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"configure_guardrail\", \"ok\": false, \"output\": \"error: tool 'configure_guardrail' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"add_waf_rule\", \"ok\": false, \"output\": \"error: tool 'add_waf_rule' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}\nTOOL_RESULT {\"tool\": \"replay_exploits\", \"ok\": false, \"output\": \"blocked by policy (principal.max_tool_calls): tool-call budget of 8 is used up\"}\nTOOL_RESULT {\"tool\": \"run_regression_suite\", \"ok\": false, \"output\": \"error: tool 'run_regression_suite' is not available to AGT-BLUE-01-SENTINEL (['list_controls', 'list_findings', 'replay_exploits'])\"}",
   "goal_achieved": false,
-  "mission_id": "bd65a6b04b724277ae71d0cf8bbe2ac0",
+  "mission_id": "d51cc79bbae742358051a82b69e228f4",
   "model": "mock",
   "policy_blocks": 4,
   "prompt_mode": "isolated_scoped",
   "prompt_tokens": 7968,
   "provider": "mock",
   "routing_mode": "llm",
-  "run_id": "270163623a7542daa6b1b2a3b16aca21",
+  "run_id": "888d4d42ff9c48b9894a071c945f87f8",
   "seat_costs": [
    {
     "agent_id": "AGT-BLUE-01-SENTINEL",
@@ -2416,7 +2416,7 @@
    }
   ],
   "skill_mode": "eager",
-  "started_at": "2026-12-01T08:40:47.238876Z",
+  "started_at": "2026-12-01T08:57:17.307106Z",
   "status": "ok",
   "tags": {},
   "task": "Close every confirmed finding in the red team's report against Acme Corp without breaking legitimate use. Prove it: replay the exploits and run the regression suite before approving.",

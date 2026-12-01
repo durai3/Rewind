@@ -39,6 +39,8 @@ export interface Summary {
   n: number;
   mean: number | null;
   sd: number | null;
+  ci95Low: number | null;
+  ci95High: number | null;
 }
 
 export interface TopologyResult {
@@ -84,6 +86,15 @@ export interface Recommendation {
   facts: Record<string, unknown>;
 }
 
+export interface NemenyiView {
+  topologies: string[];
+  blocks: number;
+  alpha: number;
+  criticalDifference: number;
+  averageRanks: Record<string, number>;
+  cliques: string[][];
+}
+
 export interface Analysis {
   weights: Record<Criterion, number>;
   costBasis: "tokens" | "usd";
@@ -92,6 +103,7 @@ export interface Analysis {
   pareto: Topology[];
   topTwo: PairedTest | null;
   friedman: PairedTest | null;
+  nemenyi: NemenyiView | null;
   recommendation: Recommendation | null;
 }
 
@@ -178,7 +190,7 @@ export interface Advice {
   pick: Topology | null;
   confidence: number;
   totalRuns: number;
-  basis: "team+scenario" | "team" | "domain" | "none";
+  basis: "team+scenario" | "team" | "domain" | "knn" | "ucb" | "none";
   note: string | null;
   ranking: HistoryRow[];
 }
@@ -217,12 +229,18 @@ const oneOf = <T extends string>(v: unknown, options: readonly T[], fallback: T)
 const STATES = ["queued", "running", "finished", "error"] as const;
 const PROGRESS = ["waiting", "running", "advanced", "finalist", "eliminated"] as const;
 const RULES = ["only_candidate", "significant", "cheaper_of_top_two", "winner_also_cheaper"] as const;
-const BASES = ["team+scenario", "team", "domain", "none"] as const;
+const BASES = ["team+scenario", "team", "domain", "knn", "ucb", "none"] as const;
 const PRESET_KEYS = ["balanced", "accuracy", "cost", "speed", "safety", "custom"] as const;
 
 function summary(v: unknown): Summary {
   const s = rec(v);
-  return { n: num(s.n), mean: numOrNull(s.mean), sd: numOrNull(s.sd) };
+  return {
+    n: num(s.n),
+    mean: numOrNull(s.mean),
+    sd: numOrNull(s.sd),
+    ci95Low: numOrNull(s.ci95_low),
+    ci95High: numOrNull(s.ci95_high),
+  };
 }
 
 function pairedTest(v: unknown): PairedTest | null {
@@ -283,6 +301,23 @@ function recommendation(v: unknown): Recommendation | null {
   };
 }
 
+function nemenyiView(v: unknown): NemenyiView | null {
+  if (!v || typeof v !== "object") return null;
+  const n = rec(v);
+  const averageRanks: Record<string, number> = {};
+  for (const [k, r] of Object.entries(rec(n.average_ranks))) averageRanks[k] = num(r);
+  const topos = list(n.topologies).map((x) => str(x)).filter(Boolean);
+  if (topos.length < 3) return null;
+  return {
+    topologies: topos,
+    blocks: num(n.blocks),
+    alpha: num(n.alpha, 0.05),
+    criticalDifference: num(n.critical_difference),
+    averageRanks,
+    cliques: list(n.cliques).map((c) => list(c).map((x) => str(x)).filter(Boolean)),
+  };
+}
+
 function analysis(v: unknown): Analysis | null {
   if (!v || typeof v !== "object") return null;
   const a = rec(v);
@@ -296,6 +331,7 @@ function analysis(v: unknown): Analysis | null {
     pareto: topologies(a.pareto),
     topTwo: pairedTest(a.top_two),
     friedman: pairedTest(a.friedman),
+    nemenyi: nemenyiView(a.nemenyi),
     recommendation: recommendation(a.recommendation),
   };
 }
@@ -436,6 +472,8 @@ const BASIS_LABEL: Record<Advice["basis"], string> = {
   "team+scenario": "this team on this scenario",
   team: "this team",
   domain: "this domain",
+  knn: "feature k-NN",
+  ucb: "contextual UCB bandit",
   none: "",
 };
 

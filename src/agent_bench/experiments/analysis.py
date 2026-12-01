@@ -27,7 +27,7 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 
 from agent_bench.analytics.plots import pareto_front  # noqa: E402
-from agent_bench.analytics.stats import holm_adjust  # noqa: E402
+from agent_bench.analytics.stats import bootstrap_confidence_interval, holm_adjust  # noqa: E402
 
 TOPOLOGY_ORDER = ["star", "tree", "mesh", "chain", "blackboard", "debate"]
 INK, MUTED, GRID = "#0b0b0b", "#6f6d68", "#e1e0d9"
@@ -97,8 +97,24 @@ def summary(frame: pd.DataFrame) -> pd.DataFrame:
         runs=("run_id", "count"),
         accuracy_mean=("accuracy", "mean"),
         accuracy_sd=("accuracy", "std"),
+        accuracy_ci95_low=(
+            "accuracy",
+            lambda s: bootstrap_confidence_interval(s.dropna().tolist())[0],
+        ),
+        accuracy_ci95_high=(
+            "accuracy",
+            lambda s: bootstrap_confidence_interval(s.dropna().tolist())[1],
+        ),
         goal_rate=("goal", "mean"),
         tokens_mean=("tokens", "mean"),
+        tokens_ci95_low=(
+            "tokens",
+            lambda s: bootstrap_confidence_interval(s.dropna().tolist())[0],
+        ),
+        tokens_ci95_high=(
+            "tokens",
+            lambda s: bootstrap_confidence_interval(s.dropna().tolist())[1],
+        ),
         duration_s_mean=("duration_s", "mean"),
         policy_blocks_mean=("policy_blocks", "mean"),
     ).reset_index()
