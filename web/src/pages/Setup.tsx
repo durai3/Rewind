@@ -115,10 +115,12 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
   }, [providers.data]);
 
   const guide = guides.data?.find((g) => g.key === topology);
-  const deterministicOk = guide?.supports_deterministic ?? false;
+  const deterministicOk = (auto || guide?.supports_deterministic) ?? false;
+  const decisionOk = (auto || guide?.supports_decision) ?? false;
   useEffect(() => {
     if (!deterministicOk && routing === "deterministic") setRouting("llm");
-  }, [deterministicOk, routing]);
+    if (!decisionOk && routing === "decision") setRouting("llm");
+  }, [deterministicOk, decisionOk, routing]);
 
   const meta = useMemo<Record<string, NodeMeta>>(() => {
     if (!t) return {};
@@ -327,7 +329,15 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                 <span>Routing</span>
                 <div className="segmented">
                   <button type="button" aria-pressed={routing === "llm"} onClick={() => setRouting("llm")}>
-                    LLM coordinator
+                    LLM
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={routing === "decision"}
+                    disabled={!decisionOk}
+                    onClick={() => setRouting("decision")}
+                  >
+                    Decision
                   </button>
                   <button
                     type="button"
@@ -339,9 +349,11 @@ export function Setup({ teamId, initialTopology }: { teamId: string; initialTopo
                   </button>
                 </div>
                 <small>
-                  {deterministicOk
-                    ? "Deterministic: the lead fans out and merges in code, spending zero coordination tokens."
-                    : "Deterministic routing applies to star and tree only."}
+                  {routing === "decision"
+                    ? "System-One decision router (Jev/OpenJev style): single-pass route selection with zero reasoning prose."
+                    : routing === "deterministic"
+                      ? "Deterministic: fan-out and merge in Python code, spending zero coordination tokens (star & tree)."
+                      : "LLM coordinator: generative delegation and multi-round coordination."}
                 </small>
               </label>
 

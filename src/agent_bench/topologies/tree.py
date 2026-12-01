@@ -24,6 +24,7 @@ class HierarchicalTopology(BaseTopology):
 
     min_agents = 2
     supports_deterministic = True
+    supports_decision = True
 
     def __init__(
         self,
@@ -64,6 +65,26 @@ class HierarchicalTopology(BaseTopology):
                 *(self._solve(run, self.agents[c], task, None, node.agent_id) for c in child_ids)
             )
             return format_reports(zip(child_ids, reports, strict=True))
+
+        if self.routing_mode == "decision":
+            choice = await self.decision_router().select_routes(
+                run,
+                actor_id=node.agent_id,
+                candidates={cid: self.agents[cid] for cid in child_ids},
+                task=context,
+                sender_id=upstream,
+            )
+            picked = choice.selected or list(child_ids)
+            reports = await run.gather(
+                *(self._solve(run, self.agents[c], task, None, node.agent_id) for c in picked)
+            )
+            team_reports = format_reports(zip(picked, reports, strict=True))
+            prompt = (
+                f"{context}\n\nReports from your team:\n\n{team_reports}"
+                "\n\nCombine these reports into one answer."
+            )
+            reply = await run.act(node, prompt, sender_id=",".join(picked), receiver_id=upstream)
+            return reply.content
 
         async def delegate(child_id: str) -> str:
             child = self.agents[child_id]

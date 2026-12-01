@@ -28,8 +28,8 @@ from agent_bench.analytics.stats import (  # noqa: E402
 DPI = 300
 OKABE_ITO = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#000000"]
 DOMAIN_COLORS = {"security": "#0072B2", "finance": "#009E73", "software": "#D55E00"}
-ROUTING_COLORS = {"llm": "#56B4E9", "deterministic": "#E69F00"}
-ROUTING_HATCH = {"llm": "", "deterministic": "//"}
+ROUTING_COLORS = {"llm": "#56B4E9", "deterministic": "#E69F00", "decision": "#009E73"}
+ROUTING_HATCH = {"llm": "", "deterministic": "//", "decision": ".."}
 TOPOLOGY_COLORS = dict(zip(TOPOLOGY_ORDER, OKABE_ITO))
 
 STYLE = {
@@ -61,7 +61,11 @@ FIGURES = {
 
 
 def combo_label(topology: str, routing_mode: str) -> str:
-    return f"{topology} (det)" if routing_mode == "deterministic" else topology
+    if routing_mode == "deterministic":
+        return f"{topology} (det)"
+    if routing_mode == "decision":
+        return f"{topology} (dec)"
+    return topology
 
 
 def generate_figures(analysis: AnalysisResult, out_dir: str | Path) -> dict[str, Path]:

@@ -259,7 +259,10 @@ def build_mission_router(
             | {
                 "supports_deterministic": TopologyFactory.supports_routing(
                     g.key, "deterministic"
-                )
+                ),
+                "supports_decision": TopologyFactory.supports_routing(
+                    g.key, "decision"
+                ),
             }
             for g in TOPOLOGY_GUIDE
         ]

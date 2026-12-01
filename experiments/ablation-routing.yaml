@@ -1,0 +1,18 @@
+# RQ2: what is the Pareto trade-off between generative LLM routing, System-One
+# decision routing (Jev/OpenJev style), and zero-token deterministic routing?
+id: ablation-routing
+title: Coordination routing modes — LLM vs Decision vs Deterministic
+question: When can a single-pass System-One decision router or deterministic code replace generative LLM coordination without losing accuracy?
+provider: ollama
+model: qwen3:8b
+teams:
+  - team_id: security.red
+  - team_id: finance.trading
+    scenarios: [svb-2023-masked]
+  - team_id: software.studio
+    scenarios: [todo-api]
+topologies: [star, tree, blackboard, debate]
+routing_modes: [llm, decision, deterministic]
+seeds: [7, 11, 13]
+conditions:
+  - {name: baseline}

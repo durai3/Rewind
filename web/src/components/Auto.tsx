@@ -12,10 +12,15 @@ export interface AutoChoice {
 
 export const DEFAULT_AUTO: AutoChoice = { topologies: [...TOPOLOGIES], replicates: 2, preset: "balanced", halving: true };
 
-/** The candidates a tournament can actually run: deterministic routing exists on star and tree only. */
+/** The candidates a tournament can actually run under the chosen routing mode. */
 export function autoCandidates(choice: AutoChoice, routing: RoutingMode, guides: TopologyGuide[] | null): Topology[] {
-  if (routing !== "deterministic") return choice.topologies;
-  return choice.topologies.filter((t) => guides?.find((g) => g.key === t)?.supports_deterministic);
+  if (routing === "deterministic") {
+    return choice.topologies.filter((t) => guides?.find((g) => g.key === t)?.supports_deterministic);
+  }
+  if (routing === "decision") {
+    return choice.topologies.filter((t) => guides?.find((g) => g.key === t)?.supports_decision);
+  }
+  return choice.topologies;
 }
 
 /** Mission Setup's Auto options: candidates, replicates, objective, halving, and the Advisor's hint. */
@@ -72,7 +77,10 @@ export function AutoOptions({
         <span>Candidate topologies</span>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }} role="group" aria-label="Candidate topologies">
           {TOPOLOGIES.map((t) => {
-            const unsupported = routing === "deterministic" && !guides?.find((g) => g.key === t)?.supports_deterministic;
+            const g = guides?.find((x) => x.key === t);
+            const unsupported =
+              (routing === "deterministic" && !g?.supports_deterministic) ||
+              (routing === "decision" && !g?.supports_decision);
             return (
               <button
                 key={t}

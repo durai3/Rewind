@@ -50,11 +50,12 @@ class BlackboardState:
 
 class BlackboardTopology(BaseTopology):
     """Each round, all agents concurrently read a board snapshot and append one
-    contribution. Stops after ``max_rounds`` or when every agent signals
-    consensus in the same round (round 2 at the earliest). The final output is
-    the rendered board."""
+    contribution (or, in ``decision`` mode, a System-One controller selects the
+    next 1-2 specialists per wave until sufficiency). Stops after ``max_rounds``
+    or when consensus is reached. The final output is the rendered board."""
 
     name = "blackboard"
+    supports_decision = True
 
     def edges(self) -> list[tuple[str, str]]:
         return [(aid, BLACKBOARD) for aid in self.agents]
@@ -76,6 +77,37 @@ class BlackboardTopology(BaseTopology):
             return reply.content
 
         converged = False
+        if self.routing_mode == "decision":
+            controller_id = next(iter(self.agents))
+            seen: set[str] = set()
+            max_waves = max(1, max_rounds * 2)
+            for wave in range(1, max_waves + 1):
+                snapshot_str = BlackboardState.render(await board.snapshot())
+                unseen = [aid for aid in self.agents if aid not in seen]
+                choice = await self.decision_router().select_routes(
+                    run,
+                    actor_id=controller_id,
+                    candidates=self.agents,
+                    task=task,
+                    sender_id=BLACKBOARD,
+                    receiver_id=BLACKBOARD,
+                    round_no=wave,
+                    max_picks=2,
+                    allow_stop=wave > 1 and bool(snapshot_str),
+                    context_summary=snapshot_str,
+                    prefer_unseen=unseen,
+                )
+                if choice.stop and snapshot_str:
+                    converged = True
+                    break
+                active = [self.agents[aid] for aid in choice.selected]
+                seen.update(choice.selected)
+                outputs = await run.gather(*(contribute(a, wave) for a in active))
+                if wave > 1 and outputs and all(signals_consensus(o) for o in outputs):
+                    converged = True
+                    break
+            return BlackboardState.render(await board.snapshot()), converged
+
         for round_no in range(1, max_rounds + 1):
             outputs = await run.gather(*(contribute(a, round_no) for a in self.agents.values()))
             if round_no > 1 and all(signals_consensus(o) for o in outputs):

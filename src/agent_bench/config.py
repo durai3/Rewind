@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 Topology = Literal["star", "mesh", "tree", "chain", "blackboard", "debate"]
 ProviderName = Literal["mock", "ollama", "openai", "gemini"]
 DEFAULT_OLLAMA_URL = "http://localhost:11434"
-RoutingMode = Literal["llm", "deterministic"]
+RoutingMode = Literal["llm", "deterministic", "decision"]
 # eager: full skill bodies in every prompt; progressive: names + descriptions,
 # bodies fetched on demand with the load_skill tool (see agent_bench.skills).
 SkillMode = Literal["eager", "progressive"]
@@ -149,6 +149,9 @@ class FrameworkConfig(_ConfigModel):
     # Principle ids every agent follows, ahead of each agent's own.
     principles: list[str] = Field(default_factory=list)
     base_compute_layer: ComputeConfig
+    # Optional dedicated System-One classifier endpoint (e.g. OpenJev on vLLM or Flash-Lite)
+    # used when routing_mode="decision"; None reuses the coordinator's provider.
+    decision_compute: SeatCompute | None = None
     agent_swarm_factory: list[AgentProfile] = Field(min_length=1)
     telemetry: TelemetryConfig = Field(default_factory=TelemetryConfig)
 

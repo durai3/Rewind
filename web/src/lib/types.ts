@@ -3,7 +3,7 @@
 // these types are tested against in step with the live backend.
 
 export type Topology = "star" | "tree" | "mesh" | "chain" | "blackboard" | "debate";
-export type RoutingMode = "llm" | "deterministic";
+export type RoutingMode = "llm" | "deterministic" | "decision";
 export type SkillMode = "eager" | "progressive";
 export type PromptMode = "isolated_scoped" | "shared_monolithic" | "structured_handshake";
 export type Provider = "mock" | "ollama" | "openai" | "gemini";
@@ -45,6 +45,7 @@ export interface TopologyGuide {
   pattern: string;
   summary: string;
   supports_deterministic: boolean;
+  supports_decision: boolean;
 }
 
 export interface PrincipleView {

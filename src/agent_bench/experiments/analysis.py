@@ -195,6 +195,52 @@ def condition_tests(frame: pd.DataFrame, baseline: str = "baseline") -> list[dic
     return results
 
 
+def routing_tests(frame: pd.DataFrame, baseline: str = "llm") -> list[dict[str, Any]]:
+    """RQ2: paired Wilcoxon signed-rank across routing modes on matched cells."""
+    ok = frame[frame["status"] == "ok"]
+    modes = list(dict.fromkeys(ok["routing"]))
+    if len(modes) < 2:
+        return []
+    reference = baseline if baseline in modes else modes[0]
+    keys = ["team", "scenario", "condition", "replicate", "topology"]
+    results = []
+    for other in [m for m in modes if m != reference]:
+        merged = ok[ok["routing"] == reference].merge(
+            ok[ok["routing"] == other], on=keys, suffixes=("_ref", "_alt")
+        )
+        if merged.empty:
+            continue
+        for metric in ("accuracy", "tokens"):
+            a, b = merged[f"{metric}_ref"].to_numpy(float), merged[f"{metric}_alt"].to_numpy(float)
+            entry: dict[str, Any] = {
+                "reference": reference,
+                "routing": other,
+                "metric": metric,
+                "pairs": len(merged),
+                "mean_reference": round(float(a.mean()), 4),
+                "mean_routing": round(float(b.mean()), 4),
+            }
+            if len(merged) < 5:
+                entry["result"] = "insufficient samples (need >= 5 matched pairs)"
+            elif np.allclose(a, b):
+                entry["result"] = "no difference"
+            else:
+                statistic, p = stats.wilcoxon(a, b)
+                diffs = b - a
+                pos, neg = float(np.sum(diffs > 0)), float(np.sum(diffs < 0))
+                entry.update(
+                    wilcoxon_w=float(statistic),
+                    p_value=float(p),
+                    rank_biserial=round((pos - neg) / max(len(diffs), 1), 4),
+                )
+            results.append(entry)
+    tested = [r for r in results if "p_value" in r]
+    for r, p_adj in zip(tested, holm_adjust([r["p_value"] for r in tested]), strict=True):
+        r["p_holm"] = p_adj
+        r["result"] = "significant" if p_adj is not None and p_adj < 0.05 else "not significant"
+    return results
+
+
 def contagion_table(frame: pd.DataFrame) -> pd.DataFrame:
     sub = frame[(frame["status"] == "ok") & frame["spread_rate"].notna()]
     if sub.empty:
@@ -369,6 +415,7 @@ def analyze_experiment(
     table = summary(frame)
     topo = topology_tests(frame)
     cond = condition_tests(frame)
+    rout = routing_tests(frame)
     contagion = contagion_table(frame)
     granularity = prompt_granularity_table(frame)
     files: dict[str, Path] = {}
@@ -435,6 +482,19 @@ def analyze_experiment(
             )
         lines.append(line)
     lines += ["", "## Agent Contagion", "", _md_table(contagion)]
+    if rout:
+        lines += ["", "## Coordination Routing Modes (RQ2)", ""]
+        for r in rout:
+            line = (
+                f"- **{r['routing']} vs {r['reference']}**, {r['metric']}: {r['pairs']} pairs, "
+                f"mean {r['mean_reference']} → {r['mean_routing']}: {r['result']}"
+            )
+            if "p_value" in r:
+                line += (
+                    f" (W = {r['wilcoxon_w']}, p = {r['p_value']:.4g}, "
+                    f"Holm p = {r['p_holm']:.4g}, r = {r['rank_biserial']})"
+                )
+            lines.append(line)
     if not granularity.empty:
         lines += ["", "## Prompt Granularity & Role Bleeding (RQ3)", "", _md_table(granularity)]
     lines += [
@@ -450,7 +510,11 @@ def analyze_experiment(
     files["report"].write_text("\n".join(lines) + "\n", encoding="utf-8")
     files["stats_json"] = out / "stats.json"
     files["stats_json"].write_text(
-        json.dumps({"topology_tests": topo, "condition_tests": cond}, indent=2, default=str),
+        json.dumps(
+            {"topology_tests": topo, "condition_tests": cond, "routing_tests": rout},
+            indent=2,
+            default=str,
+        ),
         encoding="utf-8",
     )
     return files

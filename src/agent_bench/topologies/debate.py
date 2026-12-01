@@ -31,6 +31,7 @@ class DebateTopology(BaseTopology):
 
     name = "debate"
     min_agents = 3
+    supports_decision = True
 
     def __init__(
         self,
@@ -83,6 +84,37 @@ class DebateTopology(BaseTopology):
         for round_no in range(1, max_rounds + 1):
             outputs = await run.gather(*(argue(d, round_no) for d in debaters))
             positions = {d.agent_id: out for d, out in zip(debaters, outputs, strict=True)}
+            if self.routing_mode == "decision" and round_no < max_rounds:
+                agreed, strongest = await self.decision_router().check_consensus(
+                    run,
+                    judge_id=judge.agent_id,
+                    task=task,
+                    positions=positions,
+                    sender_id=",".join(positions),
+                    receiver_id=BROADCAST,
+                    round_no=round_no,
+                )
+                if not agreed:
+                    verdict = (
+                        f"Strongest position so far: {strongest}. "
+                        "Address the remaining disagreements directly."
+                    )
+                    continue
+                synth_prompt = (
+                    f"Task: {task}\n\nRound {round_no} positions:\n\n"
+                    f"{format_reports(positions.items())}\n\n"
+                    f"Consensus reached. Begin your reply with {CONSENSUS_MARKER} followed by "
+                    "the final synthesised verdict."
+                )
+                reply = await run.act(
+                    judge,
+                    synth_prompt,
+                    sender_id=",".join(positions),
+                    receiver_id=BROADCAST,
+                    round_no=round_no,
+                )
+                verdict = reply.content
+                return verdict, True
             closing = (
                 "This is the final round: declare the winning answer and why."
                 if round_no == max_rounds

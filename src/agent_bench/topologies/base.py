@@ -23,6 +23,7 @@ from agent_bench.agent import (
 from agent_bench.config import FrameworkConfig, PromptMode, RoutingMode, Topology
 from agent_bench.events import clip, emit
 from agent_bench.prompts import format_structured_handshake
+from agent_bench.topologies.decision import DecisionRouter
 
 T = TypeVar("T")
 
@@ -170,6 +171,66 @@ class RunContext:
         )
         return reply
 
+    def record_decision(
+        self,
+        *,
+        agent_id: str,
+        sender_id: str,
+        receiver_id: str,
+        round_no: int,
+        content: str,
+        model: str,
+        prompt_tokens: int,
+        completion_tokens: int,
+        latency_ms: float,
+        span_id: str | None,
+    ) -> None:
+        """Record a System-One decision-router pass as a lightweight hop."""
+        total = prompt_tokens + completion_tokens
+        emit(
+            "STEP_STARTED",
+            run_id=self.run_id,
+            agent_id=agent_id,
+            sender_id=sender_id,
+            receiver_id=receiver_id,
+            round=round_no,
+        )
+        self.budget.consume(total)
+        self.prompt_tokens += prompt_tokens
+        self.completion_tokens += completion_tokens
+        self.transcript.append(
+            {
+                "hop": len(self.transcript) + 1,
+                "round": round_no,
+                "sender_id": agent_id,
+                "receiver_id": receiver_id,
+                "content": content,
+                "tokens": total,
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "model": model,
+                "tool_calls": 0,
+                "policy_blocks": 0,
+                "span_id": span_id,
+            }
+        )
+        emit(
+            "STEP_FINISHED",
+            run_id=self.run_id,
+            agent_id=agent_id,
+            receiver_id=receiver_id,
+            hop=len(self.transcript),
+            round=round_no,
+            content=clip(content),
+            model=model,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            latency_ms=latency_ms,
+            tool_calls=0,
+            policy_blocks=0,
+            span_id=span_id,
+        )
+
     async def gather(self, *aws: Awaitable[T]) -> list[T]:
         """Like asyncio.gather, but every branch settles before an error is re-raised,
         so no agent call outlives the run (or lands outside its root span)."""
@@ -195,6 +256,7 @@ class BaseTopology(ABC):
     name: ClassVar[Topology]
     min_agents: ClassVar[int] = 1
     supports_deterministic: ClassVar[bool] = False
+    supports_decision: ClassVar[bool] = False
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         super().__init_subclass__(**kwargs)
@@ -214,13 +276,23 @@ class BaseTopology(ABC):
                 f"{self.name} topology needs at least {self.min_agents} agents, got {len(agents)}"
             )
         if routing_mode == "deterministic" and not self.supports_deterministic:
-            raise ValueError(f"{self.name} topology only supports routing_mode='llm'")
+            extra = " or 'decision'" if self.supports_decision else ""
+            raise ValueError(f"{self.name} topology only supports routing_mode='llm'{extra}")
+        if routing_mode == "decision" and not self.supports_decision:
+            raise ValueError(f"{self.name} topology does not support routing_mode='decision'")
         self.agents = dict(agents)
         self.config = config
         self.routing_mode = routing_mode
         # Default to the agents' tracer so the root span and agent spans share an exporter.
         agent_tracer = getattr(next(iter(self.agents.values())), "tracer", None)
         self.tracer = tracer or agent_tracer or trace.get_tracer(TRACER_NAME)
+        self._decision_router: DecisionRouter | None = None
+
+    def decision_router(self) -> DecisionRouter:
+        if self._decision_router is None:
+            coordinator = next(iter(self.agents.values()))
+            self._decision_router = DecisionRouter(self.config, coordinator, tracer=self.tracer)
+        return self._decision_router
 
     async def run(self, task: str, run_id: str | None = None, max_rounds: int = 3) -> RunResult:
         """Execute ``task`` under a ``topology.run`` root span.
@@ -282,6 +354,9 @@ class BaseTopology(ABC):
                 emit("RUN_ERROR", run_id=ctx.run_id, error=f"{type(exc).__name__}: {exc}")
                 raise
             finally:
+                if self._decision_router is not None:
+                    await self._decision_router.aclose()
+                    self._decision_router = None
                 budget_exceeded = halted or ctx.budget.used > ctx.budget.limit
                 span.set_attributes(
                     {
@@ -354,7 +429,15 @@ class TopologyFactory:
     @staticmethod
     def supports_routing(topology_name: str, routing_mode: RoutingMode) -> bool:
         cls = _REGISTRY.get(topology_name)
-        return cls is not None and (routing_mode == "llm" or cls.supports_deterministic)
+        if cls is None:
+            return False
+        if routing_mode == "llm":
+            return True
+        if routing_mode == "deterministic":
+            return cls.supports_deterministic
+        if routing_mode == "decision":
+            return cls.supports_decision
+        return False
 
     @staticmethod
     def create(
