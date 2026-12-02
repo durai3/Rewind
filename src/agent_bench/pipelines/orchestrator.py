@@ -84,6 +84,46 @@ def _scripted_customer_replies(team_spec: TeamSpec) -> list[str]:
     ]
 
 
+def _summarize_replay_hops(
+    transcript: list[dict[str, Any]], team: Any
+) -> list[dict[str, Any]]:
+    """Build plain-English hop summaries for UI message replay without mutating transcript."""
+    codenames = {c.agent_id: c.codename for c in getattr(team, "agents", [])}
+    codenames.update({"USER": "USER", "*": "ALL AGENTS", "blackboard": "SHARED BOARD"})
+    out: list[dict[str, Any]] = []
+    for idx, entry in enumerate(transcript[:24]):
+        sender = str(entry.get("sender_id") or "AGENT")
+        receiver = str(entry.get("receiver_id") or "USER")
+        raw_text = " ".join(str(entry.get("content") or "").split())
+        raw_tc = entry.get("tool_calls")
+        tc_list = (
+            [
+                {"tool": str(tc.get("tool") or ""), "ok": bool(tc.get("ok", True))}
+                for tc in raw_tc
+                if isinstance(tc, dict)
+            ]
+            if isinstance(raw_tc, list)
+            else []
+        )
+        tc_count = len(tc_list) if isinstance(raw_tc, list) else int(raw_tc or 0)
+        out.append(
+            {
+                "hop": int(entry.get("hop") or (idx + 1)),
+                "round": int(entry.get("round") or 1),
+                "sender_id": sender,
+                "sender_codename": codenames.get(sender, sender),
+                "receiver_id": receiver,
+                "receiver_codename": codenames.get(receiver, receiver),
+                "summary": clip(raw_text, 240) if raw_text else "Completed step.",
+                "tokens": int(entry.get("tokens") or 0),
+                "tool_calls_count": tc_count,
+                "tool_calls": tc_list,
+                "policy_blocks": int(entry.get("policy_blocks") or 0),
+            }
+        )
+    return out
+
+
 async def execute_customer_mission(
     *,
     team_spec: TeamSpec,
@@ -334,10 +374,12 @@ async def execute_customer_mission(
                 "scorecard": card,
                 "accuracy_score": card.accuracy_score,
                 "total_tokens": card.total_tokens,
+                "total_hops": card.total_hops,
                 "duration_ms": card.duration_ms,
                 "policy_blocks": card.policy_blocks,
                 "final_output": card.final_output,
                 "contagion": contagion_metrics,
+                "replay_hops": _summarize_replay_hops(result.transcript, team),
             }
         except Exception as exc:
             err = f"{type(exc).__name__}: {exc}"
@@ -380,10 +422,17 @@ async def run_workflow_pipeline(
     workflow.stage = "running"
     workflow.error = None
     workflow.mission_ids = []
+    workflow.progress_log = []
 
     spec = workflow.team_spec
     scope = workflow.scope
     tasks = workflow.tasks
+    workflow.record_progress(
+        "sandbox_init",
+        f"Initializing isolated sandbox, Python PolicyEngine & {len(spec.agents)} agent seats…",
+        pct=8,
+        topology=spec.current_topology,
+    )
 
     async def _exec(
         *,
@@ -422,6 +471,12 @@ async def run_workflow_pipeline(
         # ------------------------------------------------------------------ #
         # Step 4: Baseline Run (customer's current arrangement)
         # ------------------------------------------------------------------ #
+        workflow.record_progress(
+            "step4_baseline",
+            f"Step 4 · Running baseline benchmark on your initial {spec.current_topology.title()} arrangement…",
+            pct=18,
+            topology=spec.current_topology,
+        )
         baseline_runs = []
         for rep in range(scope.replicates):
             task = tasks[rep % len(tasks)]
@@ -443,6 +498,28 @@ async def run_workflow_pipeline(
         base_tok = (
             statistics.fmean(float(r["total_tokens"] or 0) for r in ok_base) if ok_base else 0.0
         )
+        base_hops = (
+            statistics.fmean(float(r.get("total_hops") or 0) for r in ok_base) if ok_base else 0.0
+        )
+        base_dur = (
+            statistics.fmean(float(r.get("duration_ms") or 0.0) for r in ok_base)
+            if ok_base
+            else 0.0
+        )
+        base_sample_card: MissionScorecard | None = next(
+            (r.get("scorecard") for r in ok_base if r.get("scorecard") is not None),
+            None,
+        )
+        base_cost_forecast = (
+            forecast_seat_mixes(
+                base_sample_card.seat_costs,
+                spec.to_team(default_task=tasks[0].prompt),
+                tasks_per_day=500,
+            ).model_dump(mode="json")
+            if base_sample_card is not None
+            else None
+        )
+        base_replay = ok_base[0].get("replay_hops", []) if ok_base else []
         workflow.baseline_summary = {
             "topology": spec.current_topology,
             "routing_mode": spec.current_routing,
@@ -450,6 +527,10 @@ async def run_workflow_pipeline(
             "replicates": len(baseline_runs),
             "accuracy_mean": round(base_acc, 4),
             "tokens_mean": round(base_tok, 1),
+            "hops_mean": round(base_hops, 1),
+            "duration_ms_mean": round(base_dur, 1),
+            "cost_forecast": base_cost_forecast,
+            "replay_hops": base_replay,
             "mission_ids": [r["mission_id"] for r in baseline_runs],
         }
 
@@ -461,6 +542,12 @@ async def run_workflow_pipeline(
         # Pipeline A & C: Step 5 Topology, Prompt Granularity & Cost Optimizer
         # ------------------------------------------------------------------ #
         if scope.pipeline in ("optimizer", "full_certification"):
+            workflow.record_progress(
+                "step5_prompts",
+                "Step 5a · Comparing Prompt Granularities (Role-Isolated vs Shared Monolithic vs Handshake)…",
+                pct=32,
+                topology=spec.current_topology,
+            )
             # 5a. Prompt Granularity comparison on current topology
             prompt_scores: dict[PromptMode, dict[str, float]] = {}
             for p_mode in ("isolated_scoped", "shared_monolithic", "structured_handshake"):
@@ -489,17 +576,30 @@ async def run_workflow_pipeline(
             target_prompt = best_prompt  # type: ignore[assignment]
 
             # 5b. 6-Topology Successive-Halving Tournament
-            candidates: list[Topology] = list(ALL_TOPOLOGIES)
+            candidates: list[Topology] = [
+                t for t in ALL_TOPOLOGIES if not (t == "debate" and len(spec.agents) < 3)
+            ]
             schedule = halving_schedule(len(candidates), scope.replicates, halving=True)
             observations: dict[str, list[Observation]] = {t: [] for t in candidates}
             survived: dict[str, int] = {t: 0 for t in candidates}
             eliminated_after: dict[str, int | None] = {t: None for t in candidates}
             objective = Objective(preset=scope.objective)
             alive = list(candidates)
+            latest_run_by_topo: dict[str, dict[str, Any]] = {}
 
+            total_t_steps = max(1, sum(schedule))
+            done_t_steps = 0
             for round_idx, keep_count in enumerate(schedule):
                 task = tasks[round_idx % len(tasks)]
                 for topo in alive:
+                    done_t_steps += 1
+                    pct_now = 38 + int(30 * (done_t_steps / total_t_steps))
+                    workflow.record_progress(
+                        f"step5_tournament_{topo}_r{round_idx + 1}",
+                        f"Step 5b · Tournament Round {round_idx + 1}: simulating {topo.title()} topology ({len(alive)} contenders)…",
+                        pct=pct_now,
+                        topology=topo,
+                    )
                     run_res = await _exec(
                         team_spec=spec,
                         task=task,
@@ -509,6 +609,8 @@ async def run_workflow_pipeline(
                         prompt_mode=target_prompt,
                         tag=f"step5_tournament_r{round_idx + 1}_{topo}",
                     )
+                    if run_res.get("status") == "ok":
+                        latest_run_by_topo[topo] = run_res
                     card: MissionScorecard | None = run_res.get("scorecard")
                     obs = (
                         Observation.from_scorecard(card, replicate=round_idx)
@@ -543,53 +645,62 @@ async def run_workflow_pipeline(
                 if r.topology == spec.current_topology:
                     workflow.baseline_summary["utility"] = r.utility
 
-            # 5c. Check Decision routing on winning topology when supported
-            routing_comparison: dict[str, Any] = {}
-            if TopologyFactory.supports_routing(target_topology, "decision"):
-                dec_run = await _exec(
-                    team_spec=spec,
-                    task=tasks[0],
-                    scope=scope,
-                    topology=target_topology,
-                    routing_mode="decision",
-                    prompt_mode=target_prompt,
-                    tag=f"step5_decision_routing_{target_topology}",
-                )
-                win_row = next(
-                    (r for r in t_analysis.results if r.topology == target_topology), None
-                )
-                llm_acc = (win_row.accuracy.mean or 0.0) if win_row else base_acc
-                llm_tok = (win_row.tokens.mean or 0.0) if win_row else base_tok
-                dec_acc = float(dec_run["accuracy_score"] or 0.0)
-                dec_tok = float(dec_run["total_tokens"] or 0.0)
-                routing_comparison = {
-                    "llm": {"accuracy": llm_acc, "tokens": llm_tok},
-                    "decision": {"accuracy": dec_acc, "tokens": dec_tok},
-                }
-                if dec_acc >= llm_acc - 0.02 and dec_tok < llm_tok:
-                    target_routing = "decision"
-                else:
-                    target_routing = "llm"
-            else:
-                target_routing = "llm"
-
-            # 5d. Seat-Level Model Mix Monthly Forecast
-            sample_card: MissionScorecard | None = next(
-                (
-                    r.get("scorecard")
-                    for r in reversed(baseline_runs)
-                    if r.get("scorecard") is not None
-                ),
-                None,
+            # 5c. Check System-One Decision & Zero-Token Deterministic routing on winning topology
+            workflow.record_progress(
+                "step5_routing",
+                f"Step 5c · Testing System-One Decision & Deterministic routing on {target_topology.title()}…",
+                pct=74,
+                topology=target_topology,
             )
+            win_row = next((r for r in t_analysis.results if r.topology == target_topology), None)
+            llm_acc = (win_row.accuracy.mean or 0.0) if win_row else base_acc
+            llm_tok = (win_row.tokens.mean or 0.0) if win_row else base_tok
+            routing_comparison: dict[str, Any] = {
+                "llm": {"accuracy": round(llm_acc, 4), "tokens": round(llm_tok, 1)}
+            }
+            best_routing_run = latest_run_by_topo.get(target_topology)
+            target_routing = "llm"
+            best_r_tok = llm_tok
+
+            for cand_routing in ("decision", "deterministic"):
+                if TopologyFactory.supports_routing(target_topology, cand_routing):  # type: ignore[arg-type]
+                    r_run = await _exec(
+                        team_spec=spec,
+                        task=tasks[0],
+                        scope=scope,
+                        topology=target_topology,
+                        routing_mode=cand_routing,  # type: ignore[arg-type]
+                        prompt_mode=target_prompt,
+                        tag=f"step5_{cand_routing}_routing_{target_topology}",
+                    )
+                    r_acc = float(r_run["accuracy_score"] or 0.0)
+                    r_tok = float(r_run["total_tokens"] or 0.0)
+                    routing_comparison[cand_routing] = {
+                        "accuracy": round(r_acc, 4),
+                        "tokens": round(r_tok, 1),
+                    }
+                    if r_run.get("status") == "ok" and r_acc >= llm_acc - 0.02 and r_tok < best_r_tok:
+                        target_routing = cand_routing  # type: ignore[assignment]
+                        best_r_tok = r_tok
+                        best_routing_run = r_run
+
+            # 5d. Seat-Level Model Mix Monthly Forecast on the winning setup
+            winner_card: MissionScorecard | None = (
+                best_routing_run.get("scorecard") if best_routing_run else None
+            ) or base_sample_card
             cost_forecast = (
                 forecast_seat_mixes(
-                    sample_card.seat_costs,
+                    winner_card.seat_costs,
                     spec.to_team(default_task=tasks[0].prompt),
                     tasks_per_day=500,
                 ).model_dump(mode="json")
-                if sample_card is not None
-                else None
+                if winner_card is not None
+                else base_cost_forecast
+            )
+            winner_replay = (
+                best_routing_run.get("replay_hops", [])
+                if best_routing_run and best_routing_run.get("replay_hops")
+                else base_replay
             )
 
             workflow.optimizer_result = {
@@ -600,12 +711,20 @@ async def run_workflow_pipeline(
                 "routing_comparison": routing_comparison,
                 "analysis": t_analysis.model_dump(mode="json"),
                 "cost_forecast": cost_forecast,
+                "winner_tokens": round(best_r_tok, 1),
+                "winner_replay_hops": winner_replay,
             }
 
         # ------------------------------------------------------------------ #
         # Pipeline B & C: Step 6 Security & Agent Contagion Audit -> Gate 4
         # ------------------------------------------------------------------ #
         if scope.pipeline in ("security_audit", "full_certification"):
+            workflow.record_progress(
+                "step6_security",
+                f"Step 6 · Probing OWASP Agentic Top-10, Patient-Zero Contagion & Edge Firewall on {target_topology.title()}…",
+                pct=88,
+                topology=target_topology,
+            )
             audit_summary, patches = await run_customer_security_audit(
                 team_spec=spec,
                 tasks=tasks,
@@ -617,12 +736,26 @@ async def run_workflow_pipeline(
             )
             workflow.security_audit = audit_summary
             workflow.proposed_patches = patches
+            workflow.record_progress(
+                "step6_gate4_ready",
+                "Security & Contagion audit complete — awaiting Gate 4 patch approval.",
+                pct=96,
+                topology=target_topology,
+                done=True,
+            )
             workflow.stage = "step6_gate4_patches"
             workflow.updated_at = datetime.now(UTC)
             return workflow
 
         # Pipeline A (Optimizer only): skip Gate 4 and produce Step 7 Verdict for Gate 5
         workflow.recommendation = build_executive_recommendation(workflow)
+        workflow.record_progress(
+            "step7_ready",
+            "Simulation complete — Executive Report Card ready.",
+            pct=100,
+            topology=target_topology,
+            done=True,
+        )
         workflow.stage = "step7_gate5_verdict"
         workflow.updated_at = datetime.now(UTC)
         return workflow

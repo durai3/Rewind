@@ -1,8 +1,11 @@
 """Privacy-first customer intake, canonical TeamSpec, and approval-gated state."""
 
 from agent_bench.intake.parsers import (
+    DemoPresetId,
     default_tasks_for_spec,
     infer_topology_from_edges,
+    load_demo_preset,
+    parse_diagram_image,
     parse_guided_form,
     parse_langgraph_repo,
     parse_langgraph_source,
@@ -37,6 +40,7 @@ __all__ = [
     "CustomerTask",
     "CustomerToolSpec",
     "CustomerWorkflow",
+    "DemoPresetId",
     "GateApproval",
     "GateNotApprovedError",
     "GraderRule",
@@ -51,6 +55,8 @@ __all__ = [
     "default_tasks_for_spec",
     "evaluate_rule",
     "infer_topology_from_edges",
+    "load_demo_preset",
+    "parse_diagram_image",
     "parse_guided_form",
     "parse_langgraph_repo",
     "parse_langgraph_source",

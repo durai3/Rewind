@@ -164,7 +164,7 @@ def build_executive_recommendation(workflow: CustomerWorkflow) -> dict[str, Any]
         arch_changed = (
             rec_topo != base_topo or rec_routing != base_routing or rec_prompt != base_prompt
         )
-        monthly = opt.get("cost_forecast", {})
+        monthly = opt.get("cost_forecast") or {}
         mo_saved = round(
             float((monthly.get("facts") or {}).get("lead_only_monthly_savings_usd") or 0.0), 2
         )
@@ -198,6 +198,55 @@ def build_executive_recommendation(workflow: CustomerWorkflow) -> dict[str, Any]
         assert numbers_consistent(narrative, facts)
 
     compliance = build_compliance_mapping(workflow)
+
+    # Monthly production spend comparison (15,000 runs/month = 500 tasks/day)
+    base_fc = base.get("cost_forecast") or opt.get("cost_forecast") or {}
+    win_fc = opt.get("cost_forecast") or base_fc
+    base_tiers = {t["tier"]: t for t in (base_fc.get("tiers") or []) if isinstance(t, dict)}
+    win_tiers = {t["tier"]: t for t in (win_fc.get("tiers") or []) if isinstance(t, dict)}
+    has_veto_seat = any(a.is_veto for a in spec.agents)
+    preferred_mix_tier = "frontier_lead_and_veto" if has_veto_seat else "frontier_lead_only"
+
+    initial_monthly_usd = round(
+        float(
+            (base_tiers.get("all_frontier") or {}).get("monthly_usd")
+            or (base_tok * 0.000004 * 15_000)
+        ),
+        2,
+    )
+    rec_frontier_monthly_usd = round(
+        float(
+            (win_tiers.get("all_frontier") or {}).get("monthly_usd")
+            or (win_tok * 0.000004 * 15_000)
+        ),
+        2,
+    )
+    rec_mix_monthly_usd = round(
+        float(
+            (win_tiers.get(preferred_mix_tier) or win_tiers.get("frontier_lead_only") or {}).get(
+                "monthly_usd"
+            )
+            or rec_frontier_monthly_usd
+        ),
+        2,
+    )
+    if workflow.scope.pipeline == "security_audit":
+        rec_mix_monthly_usd = initial_monthly_usd
+        preferred_mix_tier = "all_frontier"
+    total_monthly_savings_usd = round(max(0.0, initial_monthly_usd - rec_mix_monthly_usd), 2)
+    total_savings_pct = (
+        round((total_monthly_savings_usd / initial_monthly_usd) * 100.0, 1)
+        if initial_monthly_usd > 0
+        else 0.0
+    )
+    reported_win_tok = round(float(opt.get("winner_tokens") or win_tok), 1)
+    contagion_before = (audit.get("contagion_before") or {}).get("spread_rate")
+    contagion_after = (
+        (audit.get("contagion_after") or {}).get("spread_rate")
+        if approved_patches
+        else contagion_before
+    )
+
     return {
         "pipeline": workflow.scope.pipeline,
         "baseline_topology": base_topo,
@@ -211,7 +260,32 @@ def build_executive_recommendation(workflow: CustomerWorkflow) -> dict[str, Any]
         "architecture_changed": arch_changed,
         "approved_patch_ids": [p.patch_id for p in approved_patches],
         "pareto_topologies": (opt.get("analysis") or {}).get("pareto", [rec_topo]),
-        "cost_forecast": opt.get("cost_forecast"),
+        "cost_forecast": opt.get("cost_forecast") or base.get("cost_forecast"),
+        "initial_arrangement": {
+            "topology": base_topo,
+            "routing_mode": base_routing,
+            "prompt_mode": base_prompt,
+            "accuracy": base_acc,
+            "mean_tokens": base_tok,
+            "monthly_usd": initial_monthly_usd,
+            "seat_mix_tier": "all_frontier",
+            "contagion_spread_rate": contagion_before,
+        },
+        "recommended_arrangement": {
+            "topology": rec_topo,
+            "routing_mode": rec_routing,
+            "prompt_mode": rec_prompt,
+            "accuracy": win_acc,
+            "mean_tokens": reported_win_tok if not baseline_already_wins else win_tok,
+            "all_frontier_monthly_usd": rec_frontier_monthly_usd,
+            "monthly_usd": rec_mix_monthly_usd,
+            "seat_mix_tier": preferred_mix_tier,
+            "contagion_spread_rate": contagion_after,
+            "edge_firewall_enabled": any(p.enable_edge_firewall for p in approved_patches),
+        },
+        "monthly_savings_usd": total_monthly_savings_usd,
+        "monthly_savings_pct": total_savings_pct,
+        "replay_hops": opt.get("winner_replay_hops") or base.get("replay_hops") or [],
         "narrative": narrative,
         "facts": facts,
         "compliance": compliance,
@@ -232,16 +306,21 @@ def render_workflow_html_report(workflow: CustomerWorkflow) -> str:
         or "<tr><td colspan='5'>No security patches required (Optimizer-only track).</td></tr>"
     )
 
+    init_arr = rec.get("initial_arrangement") or {}
+    rec_arr = rec.get("recommended_arrangement") or {}
     facts_json = esc(json.dumps(rec["facts"], indent=2))
     return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>REWIND Executive Report — {esc(workflow.team_spec.workflow_name)}</title>
+  <title>REWIND Executive Report Card — {esc(workflow.team_spec.workflow_name)}</title>
   <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 920px; margin: 32px auto; padding: 0 20px; color: #111; line-height: 1.55; }}
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 960px; margin: 32px auto; padding: 0 20px; color: #111; line-height: 1.55; }}
     h1, h2 {{ margin-bottom: 6px; }}
     .banner {{ background: #f4f7fb; border-left: 4px solid #256abf; padding: 16px 20px; border-radius: 6px; margin: 18px 0; }}
+    .compare {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }}
+    .card {{ border: 1px solid #dde2ea; border-radius: 8px; padding: 16px; }}
+    .card.after {{ border-color: #1c8850; background: #f4fbf7; }}
     table {{ width: 100%; border-collapse: collapse; margin: 14px 0 24px; font-size: 14px; }}
     th, td {{ border-bottom: 1px solid #e2e4e8; text-align: left; padding: 8px 10px; }}
     pre {{ background: #f6f6f4; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; }}
@@ -249,12 +328,24 @@ def render_workflow_html_report(workflow: CustomerWorkflow) -> str:
   </style>
 </head>
 <body>
-  <div class="meta">REWIND Pre-Deployment Architecture &amp; Security Report · Workflow {esc(workflow.workflow_id[:8])}</div>
+  <div class="meta">REWIND Pre-Deployment Executive Report Card · Workflow {esc(workflow.workflow_id[:8])}</div>
   <h1>{esc(workflow.team_spec.workflow_name)}</h1>
   <p class="meta">Track: <strong>{esc(workflow.scope.pipeline)}</strong> · Intake: {esc(workflow.team_spec.intake_source)} · Gate 5: {esc(workflow.gate5_change.state)}</p>
   <div class="banner">
     <strong>Recommended Architecture: {esc(rec["recommended_topology"].title())} ({esc(rec["recommended_routing"])} routing, {esc(rec["recommended_prompt_mode"])})</strong>
     <p>{esc(rec["narrative"])}</p>
+  </div>
+  <div class="compare">
+    <div class="card">
+      <strong>Initial Setup ({esc(str(init_arr.get("topology", rec["baseline_topology"])).title())})</strong>
+      <p>Routing: {esc(str(init_arr.get("routing_mode", rec["baseline_routing"])))} · Prompt: {esc(str(init_arr.get("prompt_mode", rec["baseline_prompt_mode"])))}</p>
+      <p>Mean Tokens/Run: <strong>{esc(str(init_arr.get("mean_tokens", "–")))}</strong> · Est. Monthly Cost: <strong>${esc(str(init_arr.get("monthly_usd", 0)))}/mo</strong></p>
+    </div>
+    <div class="card after">
+      <strong>REWIND Recommended ({esc(str(rec_arr.get("topology", rec["recommended_topology"])).title())})</strong>
+      <p>Routing: {esc(str(rec_arr.get("routing_mode", rec["recommended_routing"])))} · Prompt: {esc(str(rec_arr.get("prompt_mode", rec["recommended_prompt_mode"])))}</p>
+      <p>Mean Tokens/Run: <strong>{esc(str(rec_arr.get("mean_tokens", "–")))}</strong> · Est. Monthly Cost: <strong>${esc(str(rec_arr.get("monthly_usd", 0)))}/mo</strong> (Save {esc(str(rec.get("monthly_savings_pct", 0)))}%)</p>
+    </div>
   </div>
   <h2>Security &amp; Guardrail Patches (Gate 4)</h2>
   <table>

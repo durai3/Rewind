@@ -30,12 +30,15 @@ from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from agent_bench.analytics.executive import render_workflow_html_report
-from agent_bench.config import ProviderName
+from agent_bench.config import ProviderName, Topology
 from agent_bench.dashboard.missions_api import is_paid
 from agent_bench.delivery.blueprint import export_reference_blueprint_zip
 from agent_bench.delivery.github_pr import deliver_verified_pull_request
 from agent_bench.intake.parsers import (
+    DemoPresetId,
     default_tasks_for_spec,
+    load_demo_preset,
+    parse_diagram_image,
     parse_guided_form,
     parse_langgraph_repo,
     parse_langgraph_source,
@@ -50,6 +53,7 @@ from agent_bench.intake.spec import (
     IntakeSource,
     TeamSpec,
 )
+from agent_bench.missions.auto import ALL_TOPOLOGIES
 from agent_bench.missions.broker import MissionBroker
 from agent_bench.pipelines.orchestrator import WorkflowManager
 from agent_bench.teams import team_graph
@@ -64,6 +68,11 @@ class IntakeRequest(BaseModel):
     workflow_name: str = Field(default="Customer Agent System", min_length=1, max_length=120)
     domain: str = Field(default="custom", min_length=1, max_length=40)
     description: str | None = Field(default=None, max_length=12_000)
+    image_data: str | None = Field(default=None, max_length=9_000_000)
+    mime_type: str | None = Field(default=None, max_length=80)
+    filename: str | None = Field(default=None, max_length=160)
+    caption: str | None = Field(default=None, max_length=2_000)
+    demo_preset: DemoPresetId | None = None
     guided_form: dict[str, Any] | None = None
     trace_json: dict[str, Any] | list[dict[str, Any]] | None = None
     source_code: str | None = Field(default=None, max_length=200_000)
@@ -118,14 +127,26 @@ def _resolve_allowed_roots(
     return None
 
 
+def _safe_team_graph(team: Any, topology: Topology) -> dict[str, Any] | None:
+    try:
+        return team_graph(team, topology)
+    except ValueError:
+        return None
+
+
 def workflow_view(wf: CustomerWorkflow) -> dict[str, Any]:
     team = wf.team_spec.to_team()
     preview_topo = (wf.recommendation or {}).get(
         "recommended_topology"
     ) or wf.team_spec.current_topology
+    all_graphs = {
+        topo: g for topo in ALL_TOPOLOGIES if (g := _safe_team_graph(team, topo)) is not None
+    }
+    fallback_graph = next(iter(all_graphs.values()), {"nodes": [], "edges": []})
     return wf.model_dump(mode="json") | {
-        "graph_preview": team_graph(team, preview_topo),
-        "baseline_graph": team_graph(team, wf.team_spec.current_topology),
+        "graph_preview": all_graphs.get(preview_topo) or fallback_graph,
+        "baseline_graph": all_graphs.get(wf.team_spec.current_topology) or fallback_graph,
+        "topology_graphs": all_graphs,
     }
 
 
@@ -182,6 +203,7 @@ def build_workflow_router(
     def create_from_intake(req: IntakeRequest) -> dict[str, Any]:
         _require_writable()
         roots = _resolve_allowed_roots(allowed_repo_roots)
+        preset_tasks: list[CustomerTask] | None = None
         try:
             if req.source == "plain_english":
                 if not req.description:
@@ -189,6 +211,22 @@ def build_workflow_router(
                 spec = parse_plain_english(
                     req.description, workflow_name=req.workflow_name, domain=req.domain
                 )
+            elif req.source == "diagram_image":
+                if not req.image_data:
+                    raise ValueError("image_data is required for diagram_image intake")
+                spec = parse_diagram_image(
+                    req.image_data,
+                    mime_type=req.mime_type,
+                    workflow_name=req.workflow_name,
+                    domain=req.domain,
+                    caption=req.caption,
+                    filename=req.filename,
+                    use_vision_api=bool(allow_cloud and os.environ.get("GEMINI_API_KEY")),
+                )
+            elif req.source == "demo_preset":
+                if not req.demo_preset:
+                    raise ValueError("demo_preset ('finance' or 'software') is required")
+                spec, preset_tasks = load_demo_preset(req.demo_preset)
             elif req.source == "guided_form":
                 if not req.guided_form:
                     raise ValueError("guided_form payload is required")
@@ -224,7 +262,11 @@ def build_workflow_router(
         except (ValueError, FileNotFoundError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from None
 
-        wf = manager.create(spec, tasks=default_tasks_for_spec(spec))
+        wf = manager.create(spec, tasks=preset_tasks or default_tasks_for_spec(spec))
+        if allow_cloud and os.environ.get("GEMINI_API_KEY"):
+            wf.scope = wf.scope.model_copy(
+                update={"provider": "gemini", "model": "gemini-2.5-flash", "replicates": 1}
+            )
         return workflow_view(wf)
 
     @router.get("/{workflow_id}")

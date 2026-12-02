@@ -3,7 +3,14 @@
 import { ApiError } from "./api";
 import type { PromptMode, Provider, RoutingMode, Topology, TopologyGraph } from "./types";
 
-export type IntakeSource = "plain_english" | "guided_form" | "sanitized_trace" | "langgraph_code";
+export type IntakeSource =
+  | "plain_english"
+  | "diagram_image"
+  | "demo_preset"
+  | "guided_form"
+  | "sanitized_trace"
+  | "langgraph_code";
+export type DemoPresetId = "finance" | "software";
 export type PipelineTrack = "optimizer" | "security_audit" | "full_certification";
 export type GateState = "pending" | "approved" | "rejected" | "not_applicable";
 export type WorkflowStage =
@@ -125,6 +132,42 @@ export interface SecurityPatchProposal {
   benign_regression_passed: boolean;
 }
 
+export interface ReplayHop {
+  hop: number;
+  round: number;
+  sender_id: string;
+  sender_codename: string;
+  receiver_id: string;
+  receiver_codename: string;
+  summary: string;
+  tokens: number;
+  tool_calls_count: number;
+  tool_calls: { tool: string; ok: boolean }[];
+  policy_blocks: number;
+}
+
+export interface WorkflowProgressEntry {
+  step: string;
+  detail: string;
+  status: "running" | "done";
+  pct: number;
+  topology: Topology | null;
+  timestamp: string;
+}
+
+export interface ArrangementSummary {
+  topology: Topology;
+  routing_mode: RoutingMode;
+  prompt_mode: PromptMode;
+  accuracy: number;
+  mean_tokens: number;
+  all_frontier_monthly_usd?: number;
+  monthly_usd: number;
+  seat_mix_tier: string;
+  contagion_spread_rate: number | null;
+  edge_firewall_enabled?: boolean;
+}
+
 export interface WorkflowRecommendation {
   pipeline: PipelineTrack;
   baseline_topology: Topology;
@@ -150,6 +193,11 @@ export interface WorkflowRecommendation {
       savings_pct: number;
     }[];
   } | null;
+  initial_arrangement?: ArrangementSummary;
+  recommended_arrangement?: ArrangementSummary;
+  monthly_savings_usd?: number;
+  monthly_savings_pct?: number;
+  replay_hops?: ReplayHop[];
   narrative: string;
   facts: Record<string, unknown>;
   compliance: {
@@ -177,6 +225,10 @@ export interface WorkflowView {
   gate3_scope: GateApproval;
   gate4_patches: GateApproval;
   gate5_change: GateApproval;
+  progress_pct: number;
+  active_step_label: string;
+  active_topology: Topology | null;
+  progress_log: WorkflowProgressEntry[];
   mission_ids: string[];
   baseline_summary: {
     topology: Topology;
@@ -185,7 +237,11 @@ export interface WorkflowView {
     replicates: number;
     accuracy_mean: number;
     tokens_mean: number;
+    hops_mean?: number;
+    duration_ms_mean?: number;
     utility?: number;
+    cost_forecast?: WorkflowRecommendation["cost_forecast"];
+    replay_hops?: ReplayHop[];
     mission_ids: string[];
   } | null;
   optimizer_result: Record<string, unknown> | null;
@@ -203,6 +259,7 @@ export interface WorkflowView {
   error: string | null;
   graph_preview: TopologyGraph;
   baseline_graph: TopologyGraph;
+  topology_graphs?: Record<Topology, TopologyGraph>;
 }
 
 export interface WorkflowSummary {
@@ -323,6 +380,41 @@ export const PIPELINE_CARDS: {
   },
 ];
 
+export const DEMO_PRESET_CARDS: {
+  id: DemoPresetId;
+  icon: string;
+  title: string;
+  seats: string;
+  summary: string;
+}[] = [
+  {
+    id: "finance",
+    icon: "🏦",
+    title: "Finance Trading & Risk Desk",
+    seats: "6 Agents · CIO Lead + 3 Analysts + Risk & Compliance Vetoes",
+    summary:
+      "Institutional paper-trading desk starting on an expensive all-to-all Mesh chat. Watch REWIND cut monthly token spend and contain contagion.",
+  },
+  {
+    id: "software",
+    icon: "💻",
+    title: "Software Engineering Studio",
+    seats: "6 Agents · Tech Lead + PM + Backend + Frontend + QA + AppSec",
+    summary:
+      "Full-stack API product pod building, testing, and security-auditing services—ideal for seeing hierarchical vs. chain vs. mesh trade-offs.",
+  },
+];
+
+export const WIZARD_STEPS: { num: number; short: string; title: string }[] = [
+  { num: 1, short: "Bring Agents", title: "Step 1 of 7 · Bring Your Agents" },
+  { num: 2, short: "Success Rules", title: "Step 2 of 7 · Tasks & Success Rules" },
+  { num: 3, short: "Pick Pipeline", title: "Step 3 of 7 · Choose Pipeline & Launch" },
+  { num: 4, short: "Baseline Run", title: "Step 4 of 7 · Initial Baseline Benchmark" },
+  { num: 5, short: "Tournament", title: "Step 5 of 7 · 6-Topology & Prompt Tournament" },
+  { num: 6, short: "Security Check", title: "Step 6 of 7 · Security & Contagion Audit" },
+  { num: 7, short: "Report Card", title: "Step 7 of 7 · Final Executive Report Card" },
+];
+
 export function activeStepIndex(stage: WorkflowStage): number {
   switch (stage) {
     case "step1_intake":
@@ -330,21 +422,37 @@ export function activeStepIndex(stage: WorkflowStage): number {
     case "step2_tasks":
       return 2;
     case "step3_scope":
+    case "error":
       return 3;
     case "running":
-      return 5;
+      return 4;
     case "step6_gate4_patches":
       return 6;
     case "step7_gate5_verdict":
     case "completed_report_only":
-      return 7;
     case "step8_ready":
     case "completed_delivered":
-      return 8;
-    case "error":
-      return 4;
+      return 7;
   }
 }
+
+export const SAMPLE_DIAGRAM_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="240" viewBox="0 0 560 240">
+  <rect width="560" height="240" rx="16" fill="#0f172a"/>
+  <text x="280" y="28" fill="#94a3b8" font-family="sans-serif" font-size="13" text-anchor="middle">Peer-to-Peer Mesh Customer Support Architecture</text>
+  <line x1="140" y1="90" x2="280" y2="75" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="280" y1="75" x2="420" y2="90" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="140" y1="90" x2="280" y2="175" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="420" y1="90" x2="280" y2="175" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="140" y1="90" x2="420" y2="90" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="65" y="66" width="150" height="44" rx="10" fill="#1e293b" stroke="#38bdf8"/>
+  <text x="140" y="93" fill="#f8fafc" font-family="sans-serif" font-size="13" text-anchor="middle">Triage Router Agent</text>
+  <rect x="205" y="52" width="150" height="44" rx="10" fill="#1e293b" stroke="#818cf8"/>
+  <text x="280" y="79" fill="#f8fafc" font-family="sans-serif" font-size="13" text-anchor="middle">Support Lead Manager</text>
+  <rect x="345" y="66" width="150" height="44" rx="10" fill="#1e293b" stroke="#34d399"/>
+  <text x="420" y="93" fill="#f8fafc" font-family="sans-serif" font-size="13" text-anchor="middle">Billing Specialist</text>
+  <rect x="195" y="154" width="170" height="44" rx="10" fill="#1e293b" stroke="#fbbf24"/>
+  <text x="280" y="181" fill="#f8fafc" font-family="sans-serif" font-size="13" text-anchor="middle">Compliance Risk Reviewer</text>
+</svg>`;
 
 export const SAMPLE_PLAIN_ENGLISH = `We operate a central supervisor insurance claims triage desk:
 - Claims Supervisor: Coordinates the desk, resolves escalations, and submits final decisions via \`submit_settlement\`.

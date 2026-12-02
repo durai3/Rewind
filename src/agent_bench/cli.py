@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import os
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -324,6 +325,11 @@ def dashboard_command(args: argparse.Namespace) -> int:
             "endpoint (which executes generated code); consider --read-only",
             file=sys.stderr,
         )
+    effective_allow_cloud = args.allow_cloud or (
+        args.host in ("127.0.0.1", "localhost", "::1")
+        and not args.read_only
+        and bool(os.environ.get("GEMINI_API_KEY"))
+    )
     app = create_app(
         args.db,
         config_dir=args.config_dir,
@@ -331,7 +337,7 @@ def dashboard_command(args: argparse.Namespace) -> int:
         teams_dir=args.teams_dir,
         principles_dir=args.principles_dir,
         read_only=args.read_only,
-        allow_cloud=args.allow_cloud,
+        allow_cloud=effective_allow_cloud,
     )
     print(f"Flight Recorder: http://{args.host}:{args.port}  (db: {args.db})", flush=True)
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")

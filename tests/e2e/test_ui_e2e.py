@@ -118,7 +118,7 @@ def test_phone_layout_has_no_sideways_scroll(browser, base_url) -> None:  # type
     context = browser.new_context(viewport={"width": 390, "height": 844}, base_url=base_url)
     pg = context.new_page()
     try:
-        for route in ("/", "/#/team/finance.desk", "/#/team/software.studio/setup"):
+        for route in ("/", "/#/onboard", "/#/team/finance.desk", "/#/team/software.studio/setup"):
             pg.goto(route)
             pg.wait_for_load_state("networkidle")
             assert not pg.evaluate("document.documentElement.scrollWidth > innerWidth"), route
@@ -131,23 +131,48 @@ def test_flight_recorder_still_serves(page) -> None:  # type: ignore[no-untyped-
     assert response is not None and response.ok
 
 
-def test_eight_step_gated_customer_workflow(page) -> None:  # type: ignore[no-untyped-def]
+def test_seven_step_gated_customer_and_demo_workflow(page) -> None:  # type: ignore[no-untyped-def]
+    # Landing page has clean CTA and no Flight Recorder / Insights navbar clutter
     page.goto("/")
-    page.get_by_role("link", name="+ Bring Your Own Agent System (8-Step Gated Flow) →").click()
+    assert page.get_by_role("link", name="Flight Recorder").count() == 0
+    assert page.get_by_role("link", name="Insights").count() == 0
+
+    page.get_by_role("link", name="Start Step 1: Bring Your Agents →").click()
     page.wait_for_url("**/#/onboard")
-    page.get_by_role("button", name="Parse into Canonical Team Spec (Proceed to Gate 1) →").click()
+
+    # Verify picture upload tab + sample diagram preview works cleanly
+    page.get_by_role("button", name="🖼️ Upload Picture of Agents").click()
+    page.get_by_role("button", name="Load Sample Architecture Diagram").click()
+    page.get_by_alt_text("Uploaded agent architecture diagram").wait_for()
+
+    # Click 'Use This' on the built-in Finance Demo in the right sidebar
+    page.get_by_role("button", name="Use This (Finance) →").click()
     page.wait_for_url("**/#/workflow/*")
 
-    page.get_by_role("button", name="✋ Approve Gate 1: Yes, this is my system").click()
-    page.get_by_role("button", name="✋ Approve Gate 2: Lock tasks & deterministic rules").click()
-    page.get_by_role("button", name="✋ Approve Gate 3: Sign off scope & budget").click()
-    page.get_by_role("button", name="▶ Launch Full certification").click()
+    # Step 1 -> Step 2 -> Step 3 (one screen per step)
+    page.get_by_role("button", name="✋ Approve Gate 1 & Continue to Step 2 →").click()
+    page.get_by_role("button", name="✋ Approve Gate 2 & Continue to Step 3 →").click()
+    page.get_by_role("button", name="✋ Approve Gate 3 & Launch Simulation →").click()
+
+    # After live simulation finishes, Step 4 (Baseline) opens first -> Step 5 -> Step 6 -> Step 7
+    step4_next = page.get_by_role("button", name="Next: Step 5 Topology Tournament →")
+    step4_next.wait_for(timeout=MISSION_TIMEOUT_MS)
+    step4_next.click()
+
+    step5_next = page.get_by_role("button", name="Next: Step 6 Security & Contagion Check →")
+    step5_next.wait_for()
+    step5_next.click()
 
     gate4_btn = page.locator("button", has_text="Approve Gate 4")
-    gate4_btn.wait_for(timeout=MISSION_TIMEOUT_MS)
+    gate4_btn.wait_for()
     gate4_btn.click()
 
-    gate5_btn = page.get_by_role("button", name="✋ Gate 5 = Yes (Approve Architecture & Unlock Step 8) →")
+    # Step 7: Final Executive Report Card shows Initial vs Recommended topology diagrams & costs
+    page.get_by_text("Step 7 of 7 · Final Executive Report Card").first.wait_for()
+    assert page.get_by_text("Before · Customer Initial Setup").is_visible()
+    assert page.get_by_text("After · REWIND Optimized Arrangement").is_visible()
+
+    gate5_btn = page.get_by_role("button", name="✋ Approve & Unlock Blueprint (.zip) →")
     gate5_btn.wait_for()
     gate5_btn.click()
 

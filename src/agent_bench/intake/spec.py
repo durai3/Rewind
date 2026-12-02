@@ -34,7 +34,14 @@ from agent_bench.missions.auto import Preset
 from agent_bench.principles import Principle, RuleRef
 from agent_bench.teams import AgentCard, Team, TopologySeats
 
-IntakeSource = Literal["plain_english", "guided_form", "sanitized_trace", "langgraph_code"]
+IntakeSource = Literal[
+    "plain_english",
+    "diagram_image",
+    "demo_preset",
+    "guided_form",
+    "sanitized_trace",
+    "langgraph_code",
+]
 PipelineTrack = Literal["optimizer", "security_audit", "full_certification"]
 GateState = Literal["pending", "approved", "rejected", "not_applicable"]
 WorkflowStage = Literal[
@@ -346,6 +353,15 @@ class GateApproval(BaseModel):
     selected_ids: list[str] = Field(default_factory=list)
 
 
+class WorkflowProgressEntry(BaseModel):
+    step: str
+    detail: str
+    status: Literal["running", "done"] = "running"
+    pct: int = 0
+    topology: Topology | None = None
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
 class CustomerWorkflow(BaseModel):
     """Stateful 8-step customer onboarding, benchmarking, security audit, and delivery record."""
 
@@ -366,6 +382,12 @@ class CustomerWorkflow(BaseModel):
     )
     gate5_change: GateApproval = Field(default_factory=lambda: GateApproval(gate="gate5_change"))
 
+    # Live backend execution progress (drives the interactive telemetry loading screen)
+    progress_pct: int = 0
+    active_step_label: str = ""
+    active_topology: Topology | None = None
+    progress_log: list[WorkflowProgressEntry] = Field(default_factory=list)
+
     # Execution artifacts populated by Steps 4-8
     mission_ids: list[str] = Field(default_factory=list)
     baseline_summary: dict[str, Any] | None = None
@@ -375,6 +397,33 @@ class CustomerWorkflow(BaseModel):
     recommendation: dict[str, Any] | None = None
     delivery_result: dict[str, Any] | None = None
     error: str | None = None
+
+    def record_progress(
+        self,
+        step: str,
+        detail: str,
+        *,
+        pct: int,
+        topology: Topology | None = None,
+        done: bool = False,
+    ) -> None:
+        for entry in self.progress_log:
+            if entry.status == "running":
+                entry.status = "done"
+        self.progress_pct = max(0, min(100, pct))
+        self.active_step_label = detail
+        if topology is not None:
+            self.active_topology = topology
+        self.progress_log.append(
+            WorkflowProgressEntry(
+                step=step,
+                detail=detail,
+                status="done" if done else "running",
+                pct=self.progress_pct,
+                topology=self.active_topology,
+            )
+        )
+        self.updated_at = datetime.now(UTC)
 
     def tasks_digest(self) -> str:
         return _canonical_digest([t.model_dump(mode="json") for t in self.tasks])

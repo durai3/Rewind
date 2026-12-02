@@ -26,6 +26,8 @@ from agent_bench.intake import (
     GraderRule,
     GuardrailScope,
     default_tasks_for_spec,
+    load_demo_preset,
+    parse_diagram_image,
     parse_guided_form,
     parse_langgraph_repo,
     parse_langgraph_source,
@@ -472,3 +474,98 @@ def test_workflows_http_api_and_security_guards(tmp_path: Path) -> None:
 
         bp = c.get(f"/api/v2/workflows/{wid}/blueprint.zip")
         assert bp.status_code == 200 and bp.headers["content-type"] == "application/zip"
+
+
+def test_diagram_image_intake_demo_presets_and_before_after_report_card(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import base64
+
+    # 1. SVG diagram extraction & XXE safety rejection
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg"><text>Mesh Architecture</text>'
+        "<text>Support Supervisor Lead</text><text>Billing Specialist</text>"
+        "<text>Compliance Risk Reviewer</text></svg>"
+    )
+    svg_b64 = "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+    spec_svg = parse_diagram_image(svg_b64, workflow_name="Support Diagram")
+    assert spec_svg.intake_source == "diagram_image"
+    assert spec_svg.current_topology == "mesh"
+    assert len(spec_svg.agents) >= 3
+
+    malicious_svg = '<!DOCTYPE svg [<!ENTITY xxe "boom">]><svg><text>&xxe;</text></svg>'
+    bad_b64 = "data:image/svg+xml;base64," + base64.b64encode(malicious_svg.encode()).decode()
+    with pytest.raises(ValueError, match="DOCTYPE"):
+        parse_diagram_image(bad_b64)
+
+    # 2. PNG fallback & Gemini cloud auto-default over HTTP
+    fake_png = b"\x89PNG\r\n\x1a\n" + b"0" * 64
+    png_b64 = "data:image/png;base64," + base64.b64encode(fake_png).decode()
+    monkeypatch.setenv("GEMINI_API_KEY", "test-enterprise-key")
+    app = create_app(
+        tmp_path / "demo.db",
+        config_dir=ROOT / "configs",
+        skills_dir=ROOT / "skills",
+        teams_dir=ROOT / "teams",
+        principles_dir=ROOT / "principles",
+        allow_cloud=True,
+        mock_latency_ms=0,
+    )
+    with TestClient(app) as c:
+        fin = c.post(
+            "/api/v2/workflows/intake",
+            json={"source": "demo_preset", "demo_preset": "finance"},
+        )
+        assert fin.status_code == 201
+        fin_data = fin.json()
+        assert fin_data["team_spec"]["intake_source"] == "demo_preset"
+        assert len(fin_data["team_spec"]["agents"]) == 6
+        assert fin_data["scope"]["provider"] == "gemini"
+        assert set(fin_data["topology_graphs"].keys()) == {
+            "star",
+            "tree",
+            "chain",
+            "mesh",
+            "blackboard",
+            "debate",
+        }
+
+        diag = c.post(
+            "/api/v2/workflows/intake",
+            json={
+                "source": "diagram_image",
+                "workflow_name": "Whiteboard Sketch",
+                "image_data": png_b64,
+                "caption": "Central supervisor with Research Analyst and Compliance Reviewer",
+            },
+        )
+        assert diag.status_code == 201
+        assert diag.json()["team_spec"]["intake_source"] == "diagram_image"
+
+    # 3. Built-in Software demo full run -> verify progress telemetry, replay_hops & cost savings
+    swe_spec, swe_tasks = load_demo_preset("software")
+    wf_swe = CustomerWorkflow(
+        team_spec=swe_spec,
+        tasks=swe_tasks,
+        scope=GuardrailScope(pipeline="optimizer", replicates=1, max_rounds=1),
+    )
+    wf_swe.approve_gate1()
+    wf_swe.approve_gate2()
+    wf_swe.approve_gate3()
+    asyncio.run(
+        run_workflow_pipeline(
+            wf_swe,
+            skills_dir=ROOT / "skills",
+            principles_dir=ROOT / "principles",
+            db_path=tmp_path / "swe.db",
+        )
+    )
+    assert wf_swe.stage == "step7_gate5_verdict"
+    assert wf_swe.progress_pct == 100 and len(wf_swe.progress_log) >= 4
+    rec = wf_swe.recommendation
+    assert rec is not None
+    assert rec["initial_arrangement"]["topology"] == "mesh"
+    assert rec["initial_arrangement"]["monthly_usd"] >= rec["recommended_arrangement"]["monthly_usd"]
+    assert len(rec["replay_hops"]) >= 1
+    assert numbers_consistent(rec["narrative"], rec["facts"])
+
